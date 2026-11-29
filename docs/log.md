@@ -3529,7 +3529,8 @@ Gebaut mit `uv run build` (Schritt `stop_ranking`, `src/sbb_delays/stop_ranking.
 `notebooks/18_halte_rangliste_pruefung.py` nach der Entscheidung und der Hypothese oben (Commit `70e40b1`, gepusht
 um 19:44:44 MEZ, vor Test, Code und Bau; die ganze Reihenfolge steht im Eintrag «KI-Einsatz» unten). Basis wie
 Befund #46: Halte im Kanton Zürich laut Schnappschuss, 1.8.2025 bis 31.7.2026, Regeln 1 bis 7 aus #46. Datei
-`stop_ranking_2025-08_2026-07_157bd6b0.parquet`: 1'976 Zeilen = 152 Halte × 13 Fenster, jede mit Wert oder Grund;
+`stop_ranking_2025-08_2026-07_b8f2387e.parquet` (Prüfsumme über die Dateien mit LF-Zeilenenden, wie im Repo; zur
+lokalen Abweichung siehe den Nachtrag unten): 1'976 Zeilen = 152 Halte × 13 Fenster, jede mit Wert oder Grund;
 im ganzen Zeitraum 7'616'139 Halteereignisse, wie im Befund #46. Die Werte von Notebook 12 kommen aus Notebook 12
 selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
 
@@ -3685,7 +3686,15 @@ selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
   - Test und Fixture `72e5628` gepusht 20:07:06 (rot).
   - Code und Build-Schritt `e43c62e` gepusht 20:17:20.
   - Build gestartet 21:37:10, `stop_ranking_2025-08_2026-07_157bd6b0.parquet` geschrieben 21:43:02 (5 min 52 s).
+    Lokaler Name unter Windows, siehe Nachtrag 2026-11-29.
   - Danach Notebook 18 und dieser Befund.
+- **Nachtrag 2026-11-29 (Review Hn1016):** Bei Hn1016 heisst die Datei `…_b8f2387e.parquet`, bei mir
+  `…_157bd6b0.parquet`, bei gleichen Zahlen. Ursache ist kein anderer Code, sondern die Zeilenenden: `rules_hash` in
+  `build.py` hasht die Rohbytes. Mit `core.autocrlf=true` lagen bei mir `quality.py` und `ranking.py` mit CRLF vor,
+  `stop_ranking.py` (neu angelegt) mit LF. Nachgerechnet über die drei Dateien: alle LF `b8f2387e`, alle CRLF
+  `9786fb1c`, meine Mischung `157bd6b0`. Der Name im Befund ist darum auf `b8f2387e` korrigiert. Dass der Dateiname
+  vom Betriebssystem abhängt, betrifft auch die anderen Schritte; das ist nicht Teil dieses PRs. Delegated: Ursache
+  gesucht und Prüfsummen nachgerechnet hat Claude Code.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen in `src`. Es sind 250 (`stop_ranking.py` 206, `build.py` 44). Dazu
   kommen der Test (260), die Fixture (120, etwa die Hälfte Kommentare mit den Rechnungen), die Tests in
   `test_build.py` (+64, davon 16 in bestehenden Tests), Notebook 18 und das Log.
