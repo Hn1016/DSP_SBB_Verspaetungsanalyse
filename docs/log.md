@@ -3595,7 +3595,8 @@ selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
   - (a) ist eine Rechenprobe gegen Notebook 12. Sie zeigt, dass `stop_ranking.py` gleich filtert, kappt, Klassen
     bildet und den Referenzwert abzieht, nicht, dass die Regeln selbst richtig sind. Tagesmittel, Intervall, Klasse,
     Gründe und Rang haben auf den echten Daten keine zweite Rechnung; sie sind nur durch die Fixture geprüft (Fälle
-    und Handrechnung von Claude Code).
+    und Handrechnung von Claude Code; drei Fälle davon hat hasan8953 nach dem Review nachgerechnet, siehe
+    «KI-Einsatz»).
   - Wer Verstärker ist, entscheidet fast immer `MIN_EFFECT`: 122 der 133 neutralen Halte haben ein Intervall ohne 0.
     Die Grenze bei 0.25 min ist hart; Dietikon (Tagesmittel 0.225 min) fehlt im ganzen Zeitraum knapp. Das ist
     dieselbe Lage wie bei den Abschnitten (Befund #38), aber mit weit weniger Verstärkern (4 von 152 statt 142 von
@@ -3647,9 +3648,19 @@ selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
   - die Regeln für den Befund: Hypothese unverändert, je Erwartung «gehalten» oder «nicht gehalten» mit Zahlen;
     scheitert (a) am Code, nichts reparieren und anhalten; A8 bleibt «offen», wenn der Befund zu «misst den
     Betrieb» nichts Neues zeigt; A10 nicht ändern (hasan8953).
+  - Nachtrag 2026-11-29 (Review Hn1016): drei Fälle der Fixture von Hand nachgerechnet, ohne Code und ohne die
+    Kommentare der Fixture anzusehen (hasan8953). Alle drei stimmen mit den Erwartungswerten überein:
+    - 8500005, gekappte frühe Ankunft: an −2.0, ab +0.5; Halt 0.5 − max(−2.0, 0) = 0.5 (ungekappt 2.5);
+      Zuwachs 4 × 0.5 = 2.0 (ungekappt 10.0).
+    - 8500006, Referenzwert Klasse 2: Halt roh 1.0, minus Klassenmittel 0.5 = 0.5; Zuwachs 2.0; Verstärker, weil
+      0.5 > 0.25 und das Intervall [0.5, 0.5] die 0 nicht enthält.
+    - 8500004, Intervall: Tageswerte +2, −1, +2, −1; Mittel 0.5; s = √(4 × 1.5² / 3) = √3 = 1.732; halbe Breite
+      3.1824 × 1.732 / 2 = 2.756; Intervall [−2.256, 3.256]; Zuwachs 2.0; neutral, weil das Intervall die 0
+      enthält. Der t-Wert 3.1824 war vorgegeben.
 - **Delegated:** Claude Code hat die Werte der Fixture gewählt und von Hand gerechnet
   (`tests/fixtures/stop_ranking_cases.csv`, 14 Halte, Rechnungen im Kopf der Datei). Das Issue verlangt die
-  Handrechnung von hasan8953; sie stammt von Claude Code und ist von hasan8953 nicht nachgerechnet. Claude Code hat
+  Handrechnung von hasan8953; sie stammt von Claude Code. Nach dem Review hat hasan8953 drei Fälle nachgerechnet
+  (siehe «Mine»), die übrigen elf nicht; Claude Code hat dafür die Rechenschritte vorgegeben. Claude Code hat
   ausserdem `tests/test_stop_ranking.py`, die neuen Tests in `tests/test_build.py`, `src/sbb_delays/stop_ranking.py`,
   den Schritt in `build.py`, `notebooks/18_halte_rangliste_pruefung.py` und diesen Befund geschrieben. Entscheide des
   Agenten:
