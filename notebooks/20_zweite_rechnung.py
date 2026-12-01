@@ -177,7 +177,7 @@ def _(KEY, build, pl, service_points_snapshot, sm, t):
     )
     fahrten = (
         pl.scan_parquet(build.sections_parquet())
-        .select("a_id", "b_id", "ab_delay_a", "section_delay", "scheduled_min")
+        .select("a_id", "b_id", "BETRIEBSTAG", "ab_delay_a", "section_delay", "scheduled_min")
         .filter(pl.col("a_id").is_in(zh_halte) & pl.col("b_id").is_in(zh_halte))
         .with_columns(klasse=pl.col("scheduled_min").clip(upper_bound=5))
         .collect()
@@ -214,7 +214,89 @@ def _(KEY, build, pl, service_points_snapshot, sm, t):
         }
     )
     steigung.head()
-    return (steigung,)
+    return fahrten, referenz, steigung
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## (1b) Spearman aus der Abschnittsdatei
+
+    Review Hn1016 in PR #68: (1) liest dieselbe Ranglisten-Datei wie das Original und prüft
+    darum nur die Formel. Hier wird der Zuwachs je Zürcher Abschnitt und Fahrplan selbst aus
+    der Abschnittsdatei gerechnet (Referenzwert je Klasse aus (3), Fahrplan 2026 ab
+    14.12.2025, mindestens 100 Fahrten und 30 Betriebstage im ganzen Zeitraum, 20 Betriebstage
+    im Fahrplan), je Abschnitt mit der Rangliste verglichen und davon die Rangkorrelation
+    genommen. Erwartung im Nachtrag zur Hypothese (Commit `bc0e409`): 390 Abschnitte,
+    Zuwachs je Abschnitt und Spearman höchstens 1e-6 vom Original.
+    """)
+    return
+
+
+@app.cell
+def _(KEY, fahrten, pl, referenz):
+    z = fahrten.join(referenz, on="klasse").with_columns(
+        dr=pl.col("section_delay") - pl.col("m"),
+        fahrplan=pl.when(pl.col("BETRIEBSTAG") < pl.date(2025, 12, 14))
+        .then(pl.lit("Fahrplan 2025"))
+        .otherwise(pl.lit("Fahrplan 2026")),
+    )
+    ganz = z.group_by(KEY).agg(fahrten=pl.len(), tage=pl.col("BETRIEBSTAG").n_unique())
+    je_fahrplan = z.group_by([*KEY, "fahrplan"]).agg(
+        zuwachs=pl.col("dr").sum(), tage=pl.col("BETRIEBSTAG").n_unique()
+    )
+    ok_ganz = ganz.filter((pl.col("fahrten") >= 100) & (pl.col("tage") >= 30)).select(KEY)
+    ok_fp = je_fahrplan.filter(pl.col("tage") >= 20)
+    beide_eigen = (
+        ok_fp.filter(pl.col("fahrplan") == "Fahrplan 2025")
+        .join(ok_fp.filter(pl.col("fahrplan") == "Fahrplan 2026"), on=KEY, suffix="_2026")
+        .join(ok_ganz, on=KEY)
+    )
+    return (beide_eigen,)
+
+
+@app.cell
+def _(KEY, beide_eigen, np, pl, t):
+    r25 = t.filter((pl.col("fenster") == "Fahrplan 2025") & pl.col("grund").is_null()).select(
+        *KEY, zuwachs_rl=pl.col("zuwachs")
+    )
+    r26 = t.filter((pl.col("fenster") == "Fahrplan 2026") & pl.col("grund").is_null()).select(
+        *KEY, zuwachs_rl_2026=pl.col("zuwachs")
+    )
+    beide_rl = r25.join(r26, on=KEY)
+    vergleich = beide_eigen.join(beide_rl, on=KEY, how="full", coalesce=True)
+    leer = vergleich.select("zuwachs", "zuwachs_2026", "zuwachs_rl", "zuwachs_rl_2026").null_count()
+    max_abw_2025 = (vergleich["zuwachs"] - vergleich["zuwachs_rl"]).abs().max()
+    max_abw_2026 = (vergleich["zuwachs_2026"] - vergleich["zuwachs_rl_2026"]).abs().max()
+
+    _r = beide_eigen.select(
+        pl.col("zuwachs").rank("average").alias("r25"),
+        pl.col("zuwachs_2026").rank("average").alias("r26"),
+    )
+    rho_eigen = np.corrcoef(_r["r25"], _r["r26"])[0, 1]
+    # Notebook 13, spearmanr(...).statistic ungerundet, abgelesen 2026-12-01
+    _original = 0.9787982220082365
+    _nur_eine_seite = sum(leer.row(0))
+    spearman_b = pl.DataFrame(
+        {
+            "abschnitte": [vergleich.height],
+            "nur_eine_seite": [_nur_eine_seite],
+            "max_abw_2025": [max_abw_2025],
+            "max_abw_2026": [max_abw_2026],
+            "spearman": [round(rho_eigen, 3)],
+            "ungerundet": [rho_eigen],
+            "abweichung": [rho_eigen - _original],
+            "gehalten": [
+                vergleich.height == 390
+                and _nur_eine_seite == 0
+                and max_abw_2025 <= 1e-6
+                and max_abw_2026 <= 1e-6
+                and abs(rho_eigen - _original) <= 1e-6
+            ],
+        }
+    )
+    spearman_b.head()
+    return (spearman_b,)
 
 
 if __name__ == "__main__":
