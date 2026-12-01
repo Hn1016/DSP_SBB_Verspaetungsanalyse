@@ -4164,3 +4164,23 @@ Alle drei Zahlen stimmen mit dem zweiten Rechenweg überein.
   Spalte «gehalten» und das `assert` auf eindeutige Namen ergänzt, `marimo check` und `ruff` laufen lassen, die
   Commits gemacht und den Befund formuliert (von hasan8953 gelesen und freigegeben). `uv add pyproj` hat Claude
   Code ausgeführt.
+
+## 2026-12-01 — Nachtrag zur Hypothese: zweiter Rechenweg (Issue #64, Review PR #68, vor der Analyse notiert)
+
+Anlass: Review Hn1016 in PR #68. (1) las dieselbe Ranglisten-Datei mit demselben Filter wie das Original; ohne gleiche
+Ränge ist Pearson der Ränge dieselbe Rechnung wie Spearman, die Prüfung konnte also nur einen Abschreibfehler finden.
+Und «gehalten» verglich gerundete Werte. Die Hypothese vom Vormittag bleibt, wie sie gepusht ist.
+
+- **Erwartung (hasan8953):**
+  - **(1b) Spearman aus der Abschnittsdatei.** Zuwachs je Zürcher Abschnitt und Fahrplan selbst gerechnet, ohne die
+    Ranglisten-Datei: Summe über die Fahrten von Streckenverspätung minus Referenzwert der Klasse (Soll-Fahrzeit 0
+    bis 4, 5 und mehr; Mittel über alle Zürcher Fahrten). Fahrplan 2025 bis 13.12.2025, Fahrplan 2026 ab 14.12.2025.
+    Wert nur mit mindestens 100 Fahrten und 30 Betriebstagen im ganzen Zeitraum und 20 Betriebstagen im Fahrplan.
+    Erwartung: 390 Abschnitte; der Zuwachs je Abschnitt und Fahrplan weicht höchstens 1e-6 Minuten von der
+    Ranglisten-Datei ab; Spearman höchstens 1e-6 vom ungerundeten Original.
+  - **Zusatzspalte (1) bis (3):** Vergleich mit dem ungerundeten Original aus Notebook 13 und 15, Toleranz 1e-6
+    (Spearman, Steigung in Minuten pro Minute; Kugel in km, also 1 mm).
+- **Was die Prüfung kann:** (1b) scheitert, wenn der Build der Fahrplan-Fenster, die Mindestwerte, die Klassen oder der
+  Referenzwert im Original anders sind als in den Regeln beschrieben, oder wenn mein Nachbau davon abweicht. Die
+  Abweichung je Abschnitt zeigt dann, wo.
+- *Folge bei Widerlegung:* Nichts reparieren; Befund mit beiden Werten und möglicher Erklärung, das Team entscheidet.
