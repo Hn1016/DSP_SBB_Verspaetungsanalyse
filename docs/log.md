@@ -3756,6 +3756,14 @@ ergänzt hat, sind so markiert.
    - *Begründung:* hell und ohne kräftige Farben, damit Rot, Blau und Grau der Klassen lesbar bleiben.
    - *Alternative (vom Agenten ergänzt):* OpenStreetMap-Standard. Verworfen: bunte Hintergrundkarte, Bahnlinien und
      Strassen in ähnlichen Farben wie die Klassen.
+   - *Nachtrag 2026-12-01 (schwagia, nach dem Push der Hypothese `9d994ca`):* CartoDB Positron liefert ohne
+     API-Schlüssel nur Platzhalter-Kacheln mit «API KEY REQUIRED» (getestet: Abruf einer Kachel und Screenshot der
+     Karte, siehe Befund). Darum Esri World Light Gray Canvas (`Esri.WorldGrayCanvas`), hellgrau wie Positron, ohne
+     Schlüssel. Die Änderung betrifft nur die Darstellung, nicht die Prüfung: Die Zählung der Linien und Punkte hängt
+     nicht vom Hintergrund ab.
+     - *Verworfen:* swisstopo Landeskarte grau (zu dicht), OpenStreetMap-Standard (zu bunt), Positron mit Schlüssel
+       (der Schlüssel stünde öffentlich in `docs/karte.html`).
+     - *Quellenangabe:* Die Karte nennt Esri unten rechts («Tiles © Esri — Esri, DeLorme, NAVTEQ»).
 8. **Namen:** aus dem Schnappschuss (`designationOfficial`), wie in Notebook 07, zusammen mit den Koordinaten
    (`wgs84East`, `wgs84North`).
    - *Alternative (vom Agenten ergänzt):* Namen aus den Istdaten (`HALTESTELLEN_NAME`). Verworfen: Die
@@ -3833,6 +3841,7 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   «API KEY REQUIRED» (HTTP 200, darum kein Fehler; folium warnt beim Lauf «CartoDB tiles now require an API key»).
   Gesehen auf einem Screenshot der ersten Fassung. Entscheid schwagia am 2026-12-01: Esri World Light Gray Canvas
   (`Esri.WorldGrayCanvas`), hellgrau wie Positron, ohne Schlüssel.
+  Als Nachtrag beim Entscheid 7 eingetragen.
   - *Alternativen:* swisstopo Landeskarte grau (frei, mit Ortsnamen, aber dichter und dunkler; die hellgrauen
     neutralen Linien heben sich weniger ab), OpenStreetMap-Standard (bunt, schon im Entscheid verworfen), Positron
     mit Schlüssel (der Schlüssel stünde in `docs/karte.html`).
