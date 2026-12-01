@@ -4109,6 +4109,9 @@ Code.
    muss neu bauen.
    - *Alternative (vom Agenten ergänzt):* die Prüfsumme über eine neue Fassung (z. B. mit Versionspräfix) bilden.
      Verworfen: Alle müssten neu bauen, ohne dass sich eine Zahl ändert.
+   - *Nachtrag (Review Hn1016, 2026-12-01):* gilt für Mac und Linux. Wer unter Windows mit `core.autocrlf` vor #66
+     gebaut hat, baut einmal neu (z. B. hasan8953, `stop_ranking_…_157bd6b0`, Nachtrag #61). Von schwagia
+     übersehen.
 4. **Test der Prüfsumme dauerhaft, nicht mit festen Hashes (schwagia):** Der Test in `tests/test_build.py` prüft mit
    temporären Dateien, dass für eine Datei mit LF `rules_hash == sha256(rohe Bytes)[:8]` gilt und dieselbe Datei mit
    CRLF denselben Wert ergibt. Die heutigen Namen werden einmal nach der Änderung geprüft, das Ergebnis steht im
@@ -4211,8 +4214,22 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
     Open Data lautet «Die Publikation der aufbereiteten Daten und der Analysen hat unter dem Namen der
     Datennutzerin/des Datennutzers zu erfolgen.» Das README gab den Sinn richtig, aber nicht wörtlich wieder; jetzt
     als Zitat.
-- **Grenzen:** Ein Windows-Clone ist nicht geprüft; (a) zeigt es nur an temporären Dateien. Der frische Clone lief
-  ohne Daten und ohne Build (Entscheid 7).
+- **Nach dem Review Hn1016 (PR #67, 2026-12-01):**
+  - Windows: Ein Clone, der vor #66 mit `core.autocrlf` gebaut hat, hat Dateien mit der alten Prüfsumme und baut
+    einmal neu (Nachtrag zu Entscheid 3). README im Abschnitt Windows nachgeführt. Geprüft in `build.py`: Jeder der
+    drei Schritte `sections`, `ranking`, `stop_ranking` baut, wenn die Datei mit der aktuellen Prüfsumme fehlt, und
+    löscht danach alle anderen Dateien mit demselben Präfix (`<Schritt>_<Start>_<Ende>*.parquet`). Weil unter
+    Windows alle Regel-Dateien CRLF hatten, sind alle drei Prüfsummen betroffen.
+  - data.sbb.ch: README ergänzt, dass `fetch_sbb_dataset` den neuesten lokalen Schnappschuss nimmt und sonst den
+    aktuellen Stand lädt, und dass die Notebooks 11 und 15 nur mit dem Stand vom 2026-11-14 die Zahlen des Befunds
+    #42 ergeben. Datum und Prüfsummen geprüft: `497f0e22…` und `5da2d8bf…` stehen gleich in
+    `data/raw/manifest.csv` (Abruf 2026-11-14) und in Notebook 11 (`FINDING_SHA256`); Notebook 15 prüft nur
+    `linie-mit-betriebspunkten`, weil es nur diesen Datensatz liest. Im Log steht bei #42 nur «Prüfsummen in
+    `data/raw/manifest.csv`», nicht die Werte. Beide Notebooks zeigen bei anderer Prüfsumme den Hinweis «Anderer
+    Stand als im Befund #42». Tabelle «Befehle je Ergebnis» um die Notebooks 11 (#42) und 16 (#54) ergänzt.
+  - Auszug im Release für data.sbb.ch als eigenes Issue (Entscheid schwagia nach Review Hn1016).
+- **Grenzen:** Ein Windows-Clone ist nicht geprüft; (a) zeigt es nur an temporären Dateien. Auch der einmalige
+  Neubau unter Windows nach #66 ist nicht geprüft. Der frische Clone lief ohne Daten und ohne Build (Entscheid 7).
 
 ## 2026-12-01 — KI-Einsatz: Issue #66
 
@@ -4233,11 +4250,17 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
   - die Prüfung der Nutzungsbedingungen von data.sbb.ch und von §5.3 bei opentransportdata.swiss im Browser
     (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft, 2026-12-01; Wortlaut im Befund), und
     der Satz im README zum Schnappschuss als fester Stand mit Verweis auf §5.2 und die offene Frage #28 (schwagia).
+  - das Review zum PR #67 (Hn1016): Neubau unter Windows nach #66, Stand der Daten von data.sbb.ch, Notebooks 11
+    und 16 in der Tabelle. Die Annahme der beiden Review-Punkte von Hn1016 und der Entscheid, den Release-Auszug in
+    ein eigenes Issue zu verschieben (schwagia).
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann Test und Code
     (schwagia).
 - **Delegated:** Claude Code hat den Plan, die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag), den
   Test, die Änderung an `rules_hash`, `.gitattributes` und das README geschrieben und den frischen Clone durchgeführt.
   Claude (Chat) hat beide Seiten über Claude in Chrome als Gegenprüfung gelesen, gleicher Inhalt.
+  Nach dem Review hat Claude Code das Löschen in `build.py` und Datum und Prüfsummen in Manifest und Notebooks geprüft
+  und die README-Sätze geschrieben; dabei präzisiert: `fetch_sbb_dataset` lädt den aktuellen Stand nur, wenn lokal
+  kein Schnappschuss liegt, und Notebook 15 prüft nur `linie-mit-betriebspunkten`.
   Entscheide des Agenten:
   - Normalisiert wird nur `\r\n`, nicht einzelnes `\r`, damit eine Datei mit LF genau die bisherige Prüfsumme behält.
   - Testdatei mit Leerzeile, Kommentar und Einrückung, damit mehrere Zeilenenden ersetzt werden.
@@ -4265,4 +4288,4 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
   16:56:08. Die Erwartung ist nicht geändert.
 - **Grösse:** Das Issue schätzt 40–100 Zeilen README und wenige Zeilen Code und Test. Es waren im README 68 Zeilen
   neu und 27 gestrichen (mit den Nutzungsbedingungen von data.sbb.ch), im Code 6 neu und 2 gestrichen, im Test
-  12 Zeilen, `.gitattributes` 4 Zeilen.
+  12 Zeilen, `.gitattributes` 4 Zeilen. Nach dem Review Hn1016 im README 80 Zeilen neu und 28 gestrichen.
