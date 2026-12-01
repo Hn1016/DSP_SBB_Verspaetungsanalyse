@@ -3709,3 +3709,87 @@ selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen in `src`. Es sind 250 (`stop_ranking.py` 206, `build.py` 44). Dazu
   kommen der Test (260), die Fixture (120, etwa die Hälfte Kommentare mit den Rechnungen), die Tests in
   `test_build.py` (+64, davon 16 in bestehenden Tests), Notebook 18 und das Log.
+
+## 2026-12-01 — Entscheidung: Interaktive Netzkarte, Werkzeug und Darstellung (Issue #63)
+
+Anlass: Issue #63 (schwagia), Output der Aufgabenstellung «Interaktive Netzkarte mit Verstärker- und
+Absorber-Abschnitten»; v3, Präsentation: «Zahlen und Karten sind selbsterklärend (Bezugsgrösse, Legende)». Grundlage
+sind die Ranglisten-Dateien der Abschnitte (#38) und Halte (#61) im Fenster «ganzer Zeitraum», die Regel der Top 10
+(#45) und die Koordinaten aus dem Schnappschuss (#54). Alle Entscheide von schwagia; Alternativen, die der Agent
+ergänzt hat, sind so markiert.
+
+1. **Werkzeug folium (Leaflet):** Das Notebook erzeugt die Karte mit folium und speichert sie mit `map.save()` als eine
+   HTML-Datei `docs/karte.html`, mit Tooltips und Ebenen, ohne Server.
+   - *Alternative:* plotly (`scattermap`). Verworfen: schwerere Datei, eher für Diagramme gedacht.
+   - *Alternative (vom Agenten ergänzt):* statische Karte mit matplotlib/geopandas. Verworfen: keine Tooltips, nicht
+     interaktiv, wie es die Aufgabenstellung verlangt.
+   - *Abhängigkeit:* folium steht seit dem Projektgerüst (`fad54cc`) in `pyproject.toml` (`folium>=0.20.0`) und in
+     `uv.lock`, wurde aber bisher nicht verwendet. `uv add folium` am 2026-12-01 ändert keine der beiden Dateien.
+   - *Folge:* Leaflet, folium-Skripte und Kartenkacheln lädt die Seite beim Öffnen aus dem Internet (CDN). Das Issue
+     verlangt «ohne weitere Dateien (ausser Kartenkacheln)»; die Skripte vom CDN sind eine Abweichung, im PR unter
+     «Was vom Issue abweicht».
+2. **Richtungen:** A→B und B→A sind getrennte Abschnitte mit eigener Klasse. Sie werden als zwei Linien seitlich
+   versetzt gezeichnet (`folium.plugins.PolyLineOffset`, wenige Pixel, in Fahrtrichtung rechts).
+   - *Alternative (vom Agenten ergänzt):* eine Linie je Paar mit Pfeil oder beiden Werten im Tooltip. Verworfen: Eine
+     Linie kann nur eine Farbe haben, die beiden Richtungen haben oft verschiedene Klassen.
+   - *Alternative (vom Agenten ergänzt):* gebogene Linien je Richtung. Verworfen: Der Versatz hält die Linie auf der
+     Luftlinie und bleibt beim Zoomen gleich breit.
+3. **Farben:** Verstärker rot, Absorber blau, neutral hellgrau, ohne Wert grau gestrichelt.
+   - *Begründung:* Rot und Blau sind die beiden Richtungen der Abweichung (mehr bzw. weniger Verspätung als der
+     Vergleich); neutral tritt in den Hintergrund. «Ohne Wert» ist kein Messwert und darum gestrichelt, damit es
+     nicht als neutral gelesen wird.
+   - *Alternative (vom Agenten ergänzt):* Farbverlauf nach dem Mittel pro Fahrt. Verworfen: Die Klasse (Intervall und
+     `MIN_EFFECT`, #38) ist die Aussage der Rangliste; ein Verlauf zeigt auch Abschnitte rot, die die Regel neutral
+     nennt (vgl. #45).
+4. **Strichstärke und Punktgrösse:** nach der Wurzel des Betrags des Zuwachses (Hauptkennzahl, Minuten im
+   Zeitraum), skaliert auf 1 bis 8 px; Abschnitte ohne Wert 1 px.
+   - *Begründung:* Der Zuwachs reicht über mehrere Grössenordnungen; linear wären fast alle Linien 1 px.
+   - *Alternative (vom Agenten ergänzt):* linear oder logarithmisch. Verworfen: linear wie eben; logarithmisch
+     macht kleine Werte fast so breit wie grosse und ist bei 0 nicht definiert.
+5. **Hervorhebung:** Die Top 10 der Verstärker-Abschnitte (Regel #45: die zehn Verstärker mit der grössten
+   Hauptkennzahl) bekommen einen dunklen Rand und ihre Nummer 1 bis 10 als Beschriftung. Die 4 Verstärker-Halte (#61)
+   sind grosse Punkte mit Namen.
+   - *Alternative (vom Agenten ergänzt):* Top 10 nach der Hauptkennzahl allein. Verworfen mit #45.
+6. **Ebenen:** Abschnitte, Halte und «ohne Wert» lassen sich einzeln ein- und ausblenden (`LayerControl`).
+   - *Begründung:* Die 130 Abschnitte ohne Wert und die Halte verdecken sonst die Abschnitte im Zentrum von Zürich.
+7. **Hintergrund:** CartoDB Positron.
+   - *Begründung:* hell und ohne kräftige Farben, damit Rot, Blau und Grau der Klassen lesbar bleiben.
+   - *Alternative (vom Agenten ergänzt):* OpenStreetMap-Standard. Verworfen: bunte Hintergrundkarte, Bahnlinien und
+     Strassen in ähnlichen Farben wie die Klassen.
+8. **Namen:** aus dem Schnappschuss (`designationOfficial`), wie in Notebook 07, zusammen mit den Koordinaten
+   (`wgs84East`, `wgs84North`).
+   - *Alternative (vom Agenten ergänzt):* Namen aus den Istdaten (`HALTESTELLEN_NAME`). Verworfen: Die
+     Ranglisten-Dateien haben nur `BPUIC`; der Schnappschuss liefert Name und Koordinaten aus einer Quelle.
+
+- **Legende:** die Klassen mit ihren Farben, «Strichstärke = Zuwachs», die Bezugsgrösse «mehr bzw. weniger Verspätung
+  als ein vergleichbarer Abschnitt gleicher Soll-Fahrzeit (bzw. Halt gleicher Soll-Haltezeit)» und der Hinweis
+  «gerade Linien von Halt zu Halt, keine Gleisgeometrie».
+- **Tooltip:** Name, Klasse, Zuwachs, Mittel pro Fahrt, Fahrten, Rang oder Grund. Bei den Top 10 der
+  Verstärker-Abschnitte zusätzlich «Top 10 Verstärker Nr. k», bei den 4 Verstärker-Halten «Verstärker-Halt Nr. k»
+  (k nach der Hauptkennzahl). Der «Rang» ist der Rang nach der Hauptkennzahl über alle Abschnitte bzw. Halte mit Wert
+  aus der Ranglisten-Datei.
+- **Fenster:** nur «ganzer Zeitraum». Keine Auswahl der Zeitfenster (Issue, «Nicht Teil davon»).
+- **Ausgabe:** `docs/karte.html` ist die folium-Karte selbst, nicht der HTML-Export des Notebooks. Das Notebook
+  schreibt die Datei beim Ausführen, auch als Skript (`uv run python notebooks/19_karte.py`).
+- **Halte-Rangliste:** Sie ist lokal nicht gebaut und wird mit `build.build_stop_ranking()` aus den Tagesdateien in
+  `data/processed/istdaten_rail/` gebaut, weil die Monatsarchive lokal gelöscht sind (wie bei #42). Erwarteter
+  Dateiname `stop_ranking_2025-08_2026-07_b8f2387e.parquet` (Befund #61); ein anderer Name wird gemeldet.
+
+## 2026-12-01 — Hypothese: Interaktive Netzkarte (Issue #63, vor der Analyse notiert)
+
+Basis: Ranglisten-Dateien der Abschnitte (`build.ranking_parquet()`) und Halte (`build.stop_ranking_parquet()`),
+Fenster «ganzer Zeitraum», Darstellung nach dem Eintrag «Entscheidung» oben.
+
+- **Erwartung (schwagia):** Die Karte zeigt je Klasse so viele Linien wie die Ranglisten-Datei der Abschnitte
+  (142 Verstärker, 124 Absorber, 128 neutral, 130 ohne Wert) und so viele Punkte wie die der Halte (4 Verstärker,
+  15 Absorber, 133 neutral). Geprüft im Notebook mit `assert`, gezählt an den Objekten, die auf die Karte gelegt
+  werden, nicht an der Tabelle.
+- **Was schon bekannt ist:** die Klassenzahlen beider Dateien (Befunde #38 und #61). Die Erwartung prüft
+  also nicht die Rangliste, sondern dass beim Zeichnen nichts verloren geht oder doppelt erscheint.
+- **Was die Prüfung kann:** Sie scheitert, wenn ein Halt keine Koordinaten im Schnappschuss hat und die Linie oder der
+  Punkt darum wegfällt, wenn der Filter auf das Fenster falsch ist, wenn ein Join Zeilen verdoppelt oder verliert,
+  oder wenn A→B und B→A zu einer Linie zusammenfallen.
+- **Stichprobe von Hand (schwagia, nach dem Lauf):** Top 3 der Verstärker-Abschnitte und Zürich Hardbrücke, Tooltip
+  gegen die Befunde #53 und #61.
+- *Folge bei Widerlegung:* Der Unterschied wird im Befund erklärt (welche Abschnitte oder Halte, warum); die Erwartung
+  und die Ranglisten werden nicht angepasst.
