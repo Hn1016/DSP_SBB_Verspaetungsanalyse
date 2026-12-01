@@ -27,7 +27,9 @@ Bei jedem Pull Request und jedem Push auf `main` laufen die Tests automatisch (G
 
 - Zeilenenden: `.gitattributes` legt LF für alle Textdateien fest (`* text=auto eol=lf`, Issue #66); ein neuer
   Clone hat darum auch unter Windows LF. Die Prüfsumme im Dateinamen (`build.rules_hash`) liest zudem CRLF als LF:
-  Ein bestehender Clone mit `core.autocrlf` ergibt dieselben Dateinamen wie Mac und Linux und muss nicht neu bauen.
+  Ab jetzt ergibt auch ein Clone mit `core.autocrlf` dieselben Dateinamen wie Mac und Linux. Wer unter Windows vor
+  Issue #66 gebaut hat, hat Dateien mit der alten Prüfsumme (z. B. `stop_ranking_…_157bd6b0`); `uv run build` baut
+  `sections`, `ranking` und `stop_ranking` einmal neu und löscht die alten Dateien desselben Zeitraums.
 - `uv run pytest` läuft seit Issue #51 ohne `PYTHONUTF8`.
 
 ## Datenbeschaffung
@@ -98,6 +100,7 @@ jeweiligen Issue.
 | Rangliste der Abschnitte mit Referenzwert (Issue #23) | `uv run marimo edit notebooks/07_rangliste_referenzwert.py` |
 | Prüfung der Rangliste aus dem Build (Issue #38) | `uv run marimo edit notebooks/10_rangliste_pruefung.py` |
 | Kennzahlen der Rangliste (Issue #53) | `uv run marimo edit notebooks/15_kennzahlen.py` |
+| Zuordnung der Abschnitte zu data.sbb.ch (Issue #42) | `uv run marimo edit notebooks/11_zuordnung_data_sbb.py` |
 | Stabilität der Rangliste (Issue #48) | `uv run marimo edit notebooks/13_stabilitaet.py` |
 | Muster über Tageszeit, Wochentag und Jahreszeit (Issue #59) | `uv run marimo edit notebooks/17_zeitfenster.py` |
 | Halte: Referenzwert je Soll-Haltezeit (Issue #46) | `uv run marimo edit notebooks/12_referenzwert_halte.py` |
@@ -105,6 +108,7 @@ jeweiligen Issue.
 | Halt und folgender Abschnitt (Issue #55) | `uv run marimo edit notebooks/14_halt_und_abschnitt.py` |
 | Interaktive Netzkarte `docs/karte.html` (Issue #63) | `uv run python notebooks/19_karte.py` |
 | Datenqualität (H1–H5) | `uv run marimo edit notebooks/02_data_quality.py` |
+| Halte im Zeitraum, die im Schnappschuss fehlen (Issue #54) | `uv run marimo edit notebooks/16_schnappschuss_abdeckung.py` |
 | Tests | `uv run pytest` |
 | Linting | `uv run ruff check . && uv run ruff format --check .` |
 
@@ -146,5 +150,12 @@ Aus den Nutzungsbedingungen für die Überlassung von als Open Data definierten 
 - Ziff. 1: Die Daten dürfen aufbereitet, analysiert und publiziert werden.
 - Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»
 - Ziff. 4.3: Publikation unter dem Namen der Datennutzerin bzw. des Datennutzers.
+
+Stand der Daten von data.sbb.ch: Der Anbieter bietet nur den aktuellen Stand an. `download.fetch_sbb_dataset` nimmt
+den neuesten Schnappschuss in `data/raw/data_sbb/` und lädt den aktuellen Stand, wenn dort noch keiner liegt (in einem
+frischen Clone also immer). Die Zahlen der Notebooks 11 und 15 kommen nur mit dem Stand vom 2026-11-14 gleich heraus
+wie im Befund #42 (SHA-256 `linie-mit-betriebspunkten` `497f0e22…`, `zugzahlen` `5da2d8bf…`, vollständig in
+`data/raw/manifest.csv` und Notebook 11; Notebook 15 verwendet nur `linie-mit-betriebspunkten`). Bei einem anderen
+Stand zeigen die Notebooks einen Hinweis «Anderer Stand als im Befund #42».
 
 Die Auslegung stammt vom Team und ist nicht rechtlich geprüft.
