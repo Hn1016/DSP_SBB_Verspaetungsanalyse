@@ -80,6 +80,7 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
 | Alles aus den Rohdaten bauen | `uv run build` (`--force`: `data/processed` neu) |
 | Stichprobe ansehen | `uv run marimo edit notebooks/01_sample.py` |
 | Datenqualität (H1–H5) | `uv run marimo edit notebooks/02_data_quality.py` |
+| Interaktive Netzkarte `docs/karte.html` (Issue #63) | `uv run python notebooks/19_karte.py` |
 | Tests | `uv run pytest` |
 | Linting | `uv run ruff check . && uv run ruff format --check .` |
 | Notebook bearbeiten | `uv run marimo edit notebooks/<name>.py` |

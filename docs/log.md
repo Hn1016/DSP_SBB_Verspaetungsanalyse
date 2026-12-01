@@ -3793,3 +3793,123 @@ Fenster «ganzer Zeitraum», Darstellung nach dem Eintrag «Entscheidung» oben.
   gegen die Befunde #53 und #61.
 - *Folge bei Widerlegung:* Der Unterschied wird im Befund erklärt (welche Abschnitte oder Halte, warum); die Erwartung
   und die Ranglisten werden nicht angepasst.
+
+## 2026-12-01 — Befund: Interaktive Netzkarte (Issue #63)
+
+Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte selbst, mit `map.save()`), erzeugt mit
+`uv run python notebooks/19_karte.py`. Basis: `ranking_2025-08_2026-07_b176f2ef.parquet` und
+`stop_ranking_2025-08_2026-07_b8f2387e.parquet`, Fenster «ganzer Zeitraum».
+
+- **Halte-Rangliste gebaut:** mit `build.build_stop_ranking()` aus den Tagesdateien (Monatsarchive lokal gelöscht),
+  12 s. Der Dateiname ist `…_b8f2387e`, wie im Befund #61 erwartet; im ganzen Zeitraum 152 Halte mit Wert.
+- **Erwartung gehalten.** Gezählt in der geschriebenen Datei `docs/karte.html` an der CSS-Klasse jeder Linie und
+  jedes Punkts (`class_name`), nicht an der Tabelle:
+
+  | Objekt | Klasse | auf der Karte | erwartet | Ranglisten-Datei |
+  |---|---|---|---|---|
+  | Linien (Abschnitte) | Verstärker | 142 | 142 | 142 |
+  | | Absorber | 124 | 124 | 124 |
+  | | neutral | 128 | 128 | 128 |
+  | | ohne Wert | 130 | 130 | 130 |
+  | Punkte (Halte) | Verstärker | 4 | 4 | 4 |
+  | | Absorber | 15 | 15 | 15 |
+  | | neutral | 133 | 133 | 133 |
+
+  Alle 394 + 130 Abschnitte und 152 Halte haben Koordinaten im Schnappschuss; keine Linie und kein Punkt fällt weg.
+  Daneben liegen 10 dunkle Ränder der Top 10 (Klasse `rand`) und 14 Beschriftungen (10 Nummern, 4 Namen), die nicht
+  mitzählen.
+- **Die Prüfung kann scheitern:** Mit der Erwartung 141 statt 142 Verstärker-Abschnitte in einer Kopie des Notebooks
+  bricht `uv run python` mit `AssertionError` und Exit-Code 1 ab. Ein Fehler bleibt beim Lauf als Skript also nicht
+  still.
+- **Top 10 der Verstärker-Abschnitte (Regel #45), wie auf der Karte nummeriert:** 1 Zürich HB → Zürich Oerlikon
+  (70'872 min), 2 Zürich Oerlikon → Zürich Hardbrücke (65'570), 3 Zürich Flughafen → Zürich Oerlikon (47'814),
+  4 Effretikon → Dietlikon, 5 Zürich HB → Zürich Wiedikon, 6 Winterthur → Stettbach, 7 Thalwil → Zürich Enge,
+  8 Uster → Zürich Stadelhofen, 9 Zürich Stadelhofen → Stettbach, 10 Zürich Stadelhofen → Uster. Die Nummer folgt
+  dem Rang nach der Hauptkennzahl (Ränge 1–6 und 8–11; Rang 7 ist das neutrale Zürich HB → Zürich Hardbrücke, #45).
+  Verstärker-Halte: 1 Zürich Hardbrücke, 2 Zürich Flughafen, 3 Dietikon Stoffelbach, 4 Horgen Oberdorf.
+- **Stichprobe von Hand (schwagia):** Top 3 und Zürich Hardbrücke, Tooltip gegen die Befunde #53 und #61. Offen; vom
+  Agenten nicht gemacht.
+- **Abweichung von Entscheid 7, Hintergrund:** CartoDB Positron liefert ohne API-Schlüssel nur Platzhalter-Kacheln mit
+  «API KEY REQUIRED» (HTTP 200, darum kein Fehler; folium warnt beim Lauf «CartoDB tiles now require an API key»).
+  Gesehen auf einem Screenshot der ersten Fassung. Entscheid schwagia am 2026-12-01: Esri World Light Gray Canvas
+  (`Esri.WorldGrayCanvas`), hellgrau wie Positron, ohne Schlüssel.
+  - *Alternativen:* swisstopo Landeskarte grau (frei, mit Ortsnamen, aber dichter und dunkler; die hellgrauen
+    neutralen Linien heben sich weniger ab), OpenStreetMap-Standard (bunt, schon im Entscheid verworfen), Positron
+    mit Schlüssel (der Schlüssel stünde in `docs/karte.html`).
+  - *Folge:* Der Hintergrund hat bei den Zoomstufen der Karte kaum Ortsnamen; die Namen der Halte und Abschnitte
+    stehen in den Tooltips.
+- **Dateigrösse:** `docs/karte.html` 663'198 Bytes (648 KB).
+- **Grenzen:**
+  - Gerade Linien von Halt zu Halt, keine Gleisgeometrie (steht in der Legende). Abschnitte ohne Zwischenhalt,
+    etwa von Schnellzügen, erscheinen als lange Sehnen quer über das Netz.
+  - Die Datei braucht Internet: Kacheln (Esri), Leaflet, folium-Skripte, Bootstrap und das Plugin
+    `leaflet-polylineoffset` kommen vom CDN (jsdelivr, cdnjs). Ohne Netz bleibt die Seite leer. Das Issue erlaubt nur
+    die Kacheln von aussen; die Skripte sind eine Abweichung.
+  - Der Versatz der beiden Richtungen ist in Pixeln (3 px) und darum auch bei kleinem Zoom zu sehen; im Zentrum von
+    Zürich überlagern sich die Linien und die Nummern der Top 10 trotzdem, bis man hineinzoomt.
+  - «Rechts der Fahrtrichtung» ist aus dem Quelltext von `leaflet-polylineoffset` 1.1.1 abgeleitet (positiver
+    Versatz: Winkel des Segments B→A minus 90°, in Bildschirmkoordinaten rechts), nicht am Bildschirm mit einem
+    bekannten Abschnitt nachgesehen.
+  - Strichstärke und Punktgrösse sind je für Abschnitte und Halte auf den grössten Betrag skaliert (8 px =
+    88'031 min bzw. 67'501 min); Linien und Punkte sind darum in der Grösse nicht direkt vergleichbar. Die Legende
+    nennt beide Werte.
+  - Nur das Fenster «ganzer Zeitraum».
+
+## 2026-12-01 — KI-Einsatz: Issue #63
+
+- **Aufgabe:** interaktive Netzkarte der Zürcher Verstärker und Absorber aus den Ranglisten-Dateien der Abschnitte
+  und Halte, als `docs/karte.html`, mit Prüfung der Zählungen und Befund.
+- **Mine:**
+  - das Issue (schwagia).
+  - die acht Entscheide zu Werkzeug und Darstellung (folium, Versatz der Richtungen, Farben, Wurzel-Skala 1–8 px,
+    Top 10 und Verstärker-Halte hervorgehoben, Ebenen, Hintergrund, Namen aus dem Schnappschuss), Legende, Tooltip und
+    Fenster (schwagia). Die als «vom Agenten ergänzt» markierten Alternativen stammen von Claude Code.
+  - dass `docs/karte.html` die Karte selbst ist und nicht der HTML-Export des Notebooks, und dass der Befehl im
+    README das Notebook als Skript laufen lässt (schwagia, nach dem Plan).
+  - die Zusätze im Tooltip «Top 10 Verstärker Nr. k» (Vorschlag Claude Code) und «Verstärker-Halt Nr. k»
+    (schwagia).
+  - die Erwartung an die Zählungen (142/124/128/130 und 4/15/133) und dass sie im Notebook als `assert` geprüft wird
+    (schwagia).
+  - der Ersatz für CartoDB Positron: Esri Light Gray (schwagia, aus vier Optionen, die Claude Code vorgelegt hat).
+  - die Stichprobe von Hand: Top 3 und Zürich Hardbrücke, Tooltip gegen #53 und #61 (schwagia, nach dem Lauf; noch
+    offen).
+  - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
+    (schwagia).
+- **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
+  `notebooks/19_karte.py` und die README-Zeile geschrieben und die Halte-Rangliste gebaut. Entscheide des Agenten:
+  - Gezählt wird in der geschriebenen HTML-Datei über die CSS-Klasse (`class_name`) jeder Linie und jedes Punkts,
+    nicht an der Tabelle oder an Python-Objekten. Zusätzlich prüft ein zweites `assert`, dass die Ranglisten-Dateien
+    selbst die erwarteten Zahlen haben.
+  - Fehlen einem Halt Koordinaten, wird die Linie oder der Punkt ausgelassen statt geraten; die Zählung schlägt dann
+    fehl.
+  - Strichstärke und Punktgrösse je eigene Skala (Abschnitte, Halte), weil der Zuwachs an Halten und Abschnitten
+    nicht dieselbe Grösse misst; Abschnitte ohne Wert 1 px. Die Verstärker-Halte haben einen festen Radius von 12 px
+    statt der Skala, damit sie «gross» sind.
+  - Die Top 10 werden über die Schlüssel (`a_id`, `b_id` bzw. `BPUIC`) verbunden, nicht über den Rang.
+  - Versatz 3 px; Farben `#c62828` (rot), `#1f5fa8` (blau), `#c8c8c8` (hellgrau), `#8a8a8a` gestrichelt; Nummern der
+    Top 10 als dunkle Kreise in der Mitte der Linie; die Karte öffnet auf den Ausschnitt aller Halte (`fit_bounds`).
+  - In der Legende zusätzlich der Zeitraum (aus `period.py`), die Werte für 8 px und «Je Richtung eine Linie, rechts
+    der Fahrtrichtung».
+  - Pfad `paths.ROOT / "docs" / "karte.html"`; `paths.py` hat kein `DOCS`, und das Issue schliesst Code in `src`
+    aus.
+- **Prüfung:**
+  - Vorzeichen des Versatzes im JavaScript-Quelltext von `leaflet-polylineoffset` 1.1.1 nachgelesen (siehe
+    Grenzen im Befund).
+  - `uv run python notebooks/19_karte.py` erzeugt `docs/karte.html` (Datei vorher gelöscht, danach vorhanden, Exit-Code
+    0). Negativprobe: mit falscher Erwartung Exit-Code 1.
+  - Screenshot der Karte mit Chrome headless: Dabei fielen die Platzhalter-Kacheln von CartoDB auf. Nach dem Wechsel
+    zu Esri zeigt der Screenshot Hintergrund, Linien, Punkte, Legende und Ebenen-Steuerung.
+  - Abruf je einer Kachel von CartoDB, Esri und swisstopo ohne Schlüssel; alle HTTP 200, nur CartoDB mit Platzhalter.
+  - `marimo check`, `uv run pytest`, `ruff check` und `ruff format --check` grün.
+  - Nicht geprüft: die Tooltips von Hand gegen die Befunde (Stichprobe schwagia).
+- **Übernommen und verworfen:**
+  - Verworfen: CartoDB Positron, weil die Kacheln ohne Schlüssel Platzhalter sind (siehe Befund).
+  - Verworfen (vom Agenten, vor der ersten Fassung): den HTML-Export des Notebooks als Karte zu nehmen; nach der
+    Präzisierung von schwagia ist die Karte die Datei von `map.save()`.
+  - Abweichung vom Issue übernommen: `uv add folium` ändert nichts, weil folium seit `fad54cc` in `pyproject.toml` und
+    `uv.lock` steht; Leaflet und die Skripte kommen vom CDN.
+- **Reihenfolge:** Entscheid und Hypothese `9d994ca` gepusht 2026-12-01 09:39:57 (Reflog von
+  `origin/feat/issue-63-karte`); Halte-Rangliste geschrieben 09:40:35; danach Notebook und Karte. Die Erwartung ist
+  nicht geändert.
+- **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es sind 361, davon rund 90 für Legende, Tooltip und die
+  Beschriftungen der Top 10 und der Halte.
