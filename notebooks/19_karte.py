@@ -217,7 +217,7 @@ def _(math, pl, section_map, stop_map):
     # Grey names for orientation and their side of the node (schwagia, after the check by hand):
     # «Zürich Altstetten» above, so that it does not cover the point of Dietikon Stoffelbach
     # (review Hn1016). «Zürich HB» right: on the left (and above) it covers the point of Zürich
-    # Hardbrücke at zoom 10 and 11 (agent, after the check below; to be confirmed by schwagia).
+    # Hardbrücke at zoom 10 and 11 (agent, after the check below; confirmed by schwagia).
     ORIENTATION = {
         "Zürich HB": "rechts",
         "Zürich Oerlikon": "oben",

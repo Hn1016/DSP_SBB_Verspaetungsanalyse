@@ -3845,7 +3845,7 @@ ergänzt hat, sind so markiert.
   3. **Box «Top 10»** mit drittem Block «Verstärker-Halte»: Name und Zuwachs der vier Halte aus #61. **«Zürich
      Altstetten» oberhalb statt links vom Knoten**, damit der Name den Punkt von Dietikon Stoffelbach nicht
      verdeckt. Die Punkte der Verstärker-Halte sind Hindernisse für die grauen Namen.
-     - *Folge, vom Agenten gelöst (von schwagia zu bestätigen):* Das Notebook prüft jetzt für Zoom 10 bis 12, dass
+     - *Folge, vom Agenten gelöst (von schwagia bestätigt):* Das Notebook prüft jetzt für Zoom 10 bis 12, dass
        kein grauer Name einen Punkt eines Verstärker-Halts berührt. Gerechnet wird mit dem gezeichneten Kreis
        (Radius 12 px plus halber Rand, 13 px) gegen das Rechteck des Namens. Dabei fiel «Zürich HB» links vom Knoten
        durch: Der Name liegt bei Zoom 10 und 11 über dem Punkt von Zürich Hardbrücke. Oberhalb geht es auch nicht.
@@ -4038,7 +4038,7 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     Nummer.
   - Nach dem Review Hn1016: Die grauen Namen werden für Zoom 10 bis 12 mit `assert` gegen die gezeichneten Kreise
     der Verstärker-Halte geprüft. «Zürich HB» steht rechts vom Knoten, weil links und oben die Prüfung scheitern (von
-    schwagia zu bestätigen). Die fünf Abschnitte des Hinweises aus #55 werden mit `assert` gesucht. Die Werte sind
+    schwagia bestätigt). Die fünf Abschnitte des Hinweises aus #55 werden mit `assert` gesucht. Die Werte sind
     als Tabelle im Notebook abgeschrieben, nicht aus Notebook 14 eingelesen.
   - Gezählt wird in der geschriebenen HTML-Datei über die CSS-Klasse (`class_name`) jeder Linie und jedes Punkts,
     nicht an der Tabelle oder an Python-Objekten. Zusätzlich prüft ein zweites `assert`, dass die Ranglisten-Dateien
