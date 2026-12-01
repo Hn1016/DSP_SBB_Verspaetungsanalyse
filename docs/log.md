@@ -3799,8 +3799,11 @@ ergänzt hat, sind so markiert.
   5. **Orientierung:** dezente graue Namen für die grossen Knoten Zürich HB, Zürich Oerlikon, Zürich Stadelhofen,
      Zürich Altstetten, Winterthur und Uster, unabhängig von der Klasse und kleiner als die Namen der
      Verstärker-Halte, weil der Hintergrund keine Ortsnamen hat. In der Legende «Graue Namen: Orientierung». Wahl
-     des Agenten: immer sichtbar, 10 px grau, unter den Beschriftungen V/A (z-index) und ohne Mausereignisse, damit
-     sie keinen Tooltip verdecken.
+     des Agenten: immer sichtbar, 10 px grau, ohne Mausereignisse, damit sie keinen Tooltip verdecken.
+     - *Nachtrag (schwagia):* Die vier Zürcher Namen nicht ausblenden, sondern lesbar machen: weisser Schein um die
+       Namen (CSS `text-shadow`) und Namen etwas über statt auf den Knoten. Umsetzung des Agenten: zentriert 7 px
+       über dem Knoten, Schein aus acht 1-px-Schatten und zwei weichen 3-px-Schatten, über Linien und Beschriftungen
+       V/A (z-index). Vorher lagen die Namen unter den Beschriftungen V/A und waren beim Öffnen kaum lesbar.
   - Die Legende nennt V1–V10 und A1–A10, die Zoomstufe der Namen, die grauen Namen und dass die Abschnitte ohne Wert
     ausgeblendet sind.
 
@@ -3901,10 +3904,14 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   - **Grenze:** Beim Öffnen überlagern sich im Zentrum von Zürich die Beschriftungen V1, V2 und A1 bis A3
     gegenseitig, bis man hineinzoomt.
   - **Orientierung (Punkt 5):** 6 graue Namen (Klasse `ort`), alle sechs Knoten in der Halte-Rangliste gefunden
-    (im Notebook mit `assert` geprüft). Zählungen danach unverändert. Screenshot: bei Zoom 12 alle sechs lesbar;
-    beim Öffnen Winterthur und Uster lesbar, die vier Zürcher Namen liegen unter den Beschriftungen V/A und sind
-    kaum lesbar, bis man hineinzoomt.
-  - **Dateigrösse:** `docs/karte.html` jetzt 718'792 Bytes (702 KB).
+    (im Notebook mit `assert` geprüft). Zählungen danach unverändert. In der ersten Fassung lagen die vier Zürcher
+    Namen beim Öffnen unter den Beschriftungen V/A und waren kaum lesbar. Mit weissem Schein und über dem Knoten
+    (Nachtrag schwagia) zeigt der Screenshot beim Öffnen und bei Zoom 12 alle sechs Namen lesbar, auch über den
+    Linien. Zählungen nach dieser Änderung wieder unverändert.
+  - **Grenze:** Beim Öffnen liegen die Namen jetzt über Teilen der Beschriftungen V1, V2, A1 bis A3 (Zürich HB,
+    Stadelhofen, Altstetten) und über dem oberen Rand von A10 (Winterthur); diese Beschriftungen überlagerten sich
+    dort schon vorher gegenseitig. Bei Zoom 12 überdeckt kein Name eine Beschriftung.
+  - **Dateigrösse:** `docs/karte.html` jetzt 720'076 Bytes (703 KB).
 
 ## 2026-12-01 — KI-Einsatz: Issue #63
 
@@ -3928,7 +3935,9 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     Hinweis aus #55, Halte nur mit Namen, Ebene ohne Wert beim Öffnen ausgeblendet, Namen ohne Überdeckung der
     Nummern (schwagia). Wahl des Agenten innerhalb der Vorgabe: Namen ab Zoomstufe 12.
   - die grauen Namen zur Orientierung für Zürich HB, Oerlikon, Stadelhofen, Altstetten, Winterthur und Uster und
-    der Text in der Legende (schwagia). Wahl des Agenten: Grösse, Farbe, immer sichtbar, unter den Beschriftungen.
+    der Text in der Legende (schwagia). Wahl des Agenten: Grösse, Farbe, immer sichtbar. Danach die Vorgabe, die
+    Zürcher Namen mit weissem Schein und über dem Knoten lesbar zu machen statt auszublenden (schwagia); Abstand und
+    Schein gewählt vom Agenten.
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
     (schwagia).
 - **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
@@ -3971,4 +3980,4 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   `origin/feat/issue-63-karte`); Halte-Rangliste geschrieben 09:40:35; danach Notebook und Karte. Die Erwartung ist
   nicht geändert.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
-  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 434.
+  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440.

@@ -266,8 +266,8 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
             ).add_to(stop_layer)
 
     # Grey names of the large nodes for orientation, independent of the class: the background has
-    # no place names at these zoom levels (schwagia, after the check by hand). Drawn under the
-    # labels V/A (z-index) and without mouse events, so that they hide no tooltip.
+    # no place names at these zoom levels (schwagia, after the check by hand). Above the node with
+    # a white halo, above lines and labels V/A (z-index), no mouse events (hides no tooltip).
     ORIENTATION = [
         "Zürich HB",
         "Zürich Oerlikon",
@@ -276,19 +276,25 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
         "Winterthur",
         "Uster",
     ]
+    HALO = ",".join(
+        [f"{x}px {y}px 0 #fff" for x in (-1, 0, 1) for y in (-1, 0, 1)] + ["0 0 3px #fff"] * 2
+    )
     places = stop_map.filter(pl.col("name").is_in(ORIENTATION))
     assert places.height == len(ORIENTATION), places["name"].to_list()
     for row in places.iter_rows(named=True):
         folium.Marker(
             [row["lat"], row["lon"]],
-            z_index_offset=-1000,
+            z_index_offset=1000,
             interactive=False,
             icon=folium.DivIcon(
                 class_name="ort",
+                icon_size=(1, 1),
+                icon_anchor=(0, 0),
+                # centred above the node, with a white halo so that it stays readable on lines
                 html=(
-                    '<div style="font:10px sans-serif;color:#6b6b6b;white-space:nowrap;'
-                    'margin:-16px 0 0 -4px;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff">'
-                    f"{row['name']}</div>"
+                    '<div style="position:absolute;left:0;bottom:7px;transform:translateX(-50%);'
+                    "font:10px sans-serif;color:#5f5f5f;white-space:nowrap;"
+                    f'text-shadow:{HALO}">{row["name"]}</div>'
                 ),
             ),
         ).add_to(stop_layer)
