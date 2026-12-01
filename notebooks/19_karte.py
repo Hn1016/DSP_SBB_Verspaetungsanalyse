@@ -155,8 +155,16 @@ def _(escape):
     def number(x: float, digits: int = 0) -> str:
         return f"{x:,.{digits}f}".replace(",", "'")
 
-    # Note from #55 for the absorbers starting at these stops (log 2026-11-22, finding #55).
-    DWELL_NOTE = {"Zürich Hardbrücke", "Zürich Wiedikon"}
+    # Note from #55 per section (review Hn1016): mean per trip as the unit «arrival A -> arrival
+    # B» and its class, copied from the table «Im Review ergänzt» in finding #55 (log 2026-11-22,
+    # notebook 14), not recomputed here.
+    DWELL_NOTE = {
+        ("Zürich Hardbrücke", "Zürich HB"): (-0.32, "Absorber"),
+        ("Zürich Hardbrücke", "Zürich Altstetten"): (-0.43, "Absorber"),
+        ("Zürich Hardbrücke", "Zürich Oerlikon"): (-0.01, "neutral"),
+        ("Zürich Wiedikon", "Zürich Enge"): (-1.09, "Absorber"),
+        ("Zürich Wiedikon", "Zürich HB"): (-0.66, "Absorber"),
+    }
 
     def tooltip(row: dict, name: str, total: int, top_label: str) -> str:
         lines = [f"<b>{escape(name)}</b>", f"Klasse: {row['klasse'] or 'ohne Wert'}"]
@@ -172,14 +180,16 @@ def _(escape):
             lines.append(f"Grund: {escape(row['grund'])}")
         if row["top"] is not None:
             lines.append(f"<b>{top_label} Nr. {row['top']}</b>")
-        if row["klasse"] == "Absorber" and row.get("a_name") in DWELL_NOTE:
+        note = DWELL_NOTE.get((row.get("a_name"), row.get("b_name")))
+        if row["klasse"] == "Absorber" and note is not None:
+            unit, klasse = note
             lines.append(
-                "<i>Ein Teil des Werts ist der Abbau der Haltezeit davor (etwa die Hälfte an"
-                " Hardbrücke, ein Fünftel an Wiedikon).</i>"
+                f"<i>Als Einheit Ankunft A → Ankunft B: {number(unit, 2).replace('-', '−')}"
+                f" (Klasse {klasse}); ein Teil des Werts ist der Abbau der Haltezeit davor.</i>"
             )
         return '<div style="max-width:300px;white-space:normal">' + "<br>".join(lines) + "</div>"
 
-    return number, tooltip
+    return DWELL_NOTE, number, tooltip
 
 
 @app.cell
@@ -201,15 +211,18 @@ def _(math, pl, section_map, stop_map):
     OPEN_ZOOM = 10  # zoom of fit_bounds in a window of 1400 x 1000
     NAME_ZOOM = 12  # from here on: names of the amplifier stops, second set of label positions
     BADGE_W, BADGE_H = 30, 21  # label 27 x 18 px incl. border, plus a gap
+    BIG_RADIUS = 13  # point of an amplifier stop: radius 12 plus half of the 2 px border
     ALONG = (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88)
     ON_LINE_PENALTY = 30  # px of leader length a spot off other top-10 lines is worth
     # Grey names for orientation and their side of the node (schwagia, after the check by hand):
-    # «Zürich HB» and «Zürich Altstetten» left of the node, so that V9 and V2 do not cover them.
+    # «Zürich Altstetten» above, so that it does not cover the point of Dietikon Stoffelbach
+    # (review Hn1016). «Zürich HB» right: on the left (and above) it covers the point of Zürich
+    # Hardbrücke at zoom 10 and 11 (agent, after the check below; to be confirmed by schwagia).
     ORIENTATION = {
-        "Zürich HB": "links",
+        "Zürich HB": "rechts",
         "Zürich Oerlikon": "oben",
         "Zürich Stadelhofen": "unten",  # above: into «Zürich HB»; right: on the line to Uster
-        "Zürich Altstetten": "links",
+        "Zürich Altstetten": "oben",
         "Winterthur": "oben",
         "Uster": "oben",
     }
@@ -218,6 +231,8 @@ def _(math, pl, section_map, stop_map):
         w, h = 5.6 * len(name) + 4, 13  # 10 px sans-serif
         if side == "links":
             return x - 8 - w / 2, y, w, h
+        if side == "rechts":
+            return x + 8 + w / 2, y, w, h
         if side == "unten":
             return x, y + 7 + h / 2, w, h
         return x, y - 7 - h / 2, w, h
@@ -230,13 +245,24 @@ def _(math, pl, section_map, stop_map):
             y = math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat)))
             return (lon + 180) / 360 * size, (1 - y / math.pi) / 2 * size
 
-        obstacles = [  # centre x, centre y, width, height
+        big_stops = [  # centre x, centre y, width, height
             (*to_px(r["lat"], r["lon"]), 28, 28)
             for r in stop_map.filter(pl.col("top").is_not_null()).iter_rows(named=True)
-        ] + [
-            name_box(*to_px(r["lat"], r["lon"]), r["name"], ORIENTATION[r["name"]])
-            for r in stop_map.filter(pl.col("name").is_in(list(ORIENTATION))).iter_rows(named=True)
         ]
+        grey_names = {
+            r["name"]: name_box(*to_px(r["lat"], r["lon"]), r["name"], ORIENTATION[r["name"]])
+            for r in stop_map.filter(pl.col("name").is_in(list(ORIENTATION))).iter_rows(named=True)
+        }
+        # The points of the amplifier stops are obstacles for the grey names (review Hn1016):
+        # drawn circle, radius 12 plus half of the 2 px border, against the box of the name.
+        covered = [
+            name
+            for name, (nx, ny, nw, nh) in grey_names.items()
+            for ox, oy, _, _ in big_stops
+            if math.hypot(max(abs(ox - nx) - nw / 2, 0), max(abs(oy - ny) - nh / 2, 0)) < BIG_RADIUS
+        ]
+        assert not covered, f"zoom {zoom}: grey name over an amplifier stop: {covered}"
+        obstacles = big_stops + list(grey_names.values())
         if zoom >= NAME_ZOOM:  # bold names right of the amplifier stops (12 px, 15 px out)
             for r in stop_map.filter(pl.col("top").is_not_null()).iter_rows(named=True):
                 x, y = to_px(r["lat"], r["lon"])
@@ -454,6 +480,7 @@ def _(
     SIDE = {
         "oben": "left:0;bottom:7px;transform:translateX(-50%)",
         "links": "right:8px;top:0;transform:translateY(-50%)",
+        "rechts": "left:8px;top:0;transform:translateY(-50%)",
         "unten": "left:0;top:7px;transform:translateX(-50%)",
     }
     places = stop_map.filter(pl.col("name").is_in(list(ORIENTATION)))
@@ -549,8 +576,9 @@ def _(
       Ranglisten-Fenster «ganzer Zeitraum» ({first:%-d.%-m.%Y}–{last:%-d.%-m.%Y})<br>
       {swatch(COLOURS["Verstärker"])}Verstärker<br>
       {swatch(COLOURS["Absorber"])}Absorber<br>
-      {swatch(COLOURS["neutral"])}neutral<br>
-      {swatch(COLOURS[None], dashed=True)}ohne Wert (zu wenige Fahrten)<br>
+      {swatch(COLOURS["neutral"])}neutral: im Mittel weniger als 0.25 min pro Fahrt über bzw.
+      unter dem Vergleichswert, oder nicht sicher von 0 verschieden<br>
+      {swatch(COLOURS[None], dashed=True)}ohne Wert (zu wenige Fahrten oder Betriebstage)<br>
       <div style="margin-top:6px">
         Strichstärke bzw. Punktgrösse = Zuwachs (Minuten im Zeitraum), nach der Wurzel;
         8 px = {number(section_map["zuwachs"].abs().max())} min (Abschnitt) bzw.
@@ -589,6 +617,13 @@ def _(
             for r in top.iter_rows(named=True)
         )
 
+    # third block (review Hn1016): the amplifier stops of #61 with name and zuwachs
+    stop_rows = "".join(
+        f"<tr><td></td><td>{escape(r['name'])}</td>"
+        f'<td style="text-align:right;padding-left:8px;white-space:nowrap">'
+        f"{number(r['zuwachs'])}</td></tr>"
+        for r in stop_map.filter(pl.col("top").is_not_null()).sort("top").iter_rows(named=True)
+    )
     head = '<tr><th colspan="3" style="text-align:left;padding-top:6px">{}</th></tr>'
     top_box = f"""
     <details open style="position:fixed;top:128px;right:12px;z-index:9999;background:#fff;
@@ -598,6 +633,7 @@ def _(
       <table style="border-collapse:collapse">
         {head.format("Verstärker (Zuwachs in min)")}{top_rows("Verstärker")}
         {head.format("Absorber (Zuwachs in min)")}{top_rows("Absorber")}
+        {head.format("Verstärker-Halte (Zuwachs in min)")}{stop_rows}
       </table>
     </details>
     """
@@ -627,7 +663,14 @@ def _(mo):
 
 
 @app.cell
-def _(out, pl, re, section_map, stop_map):
+def _(DWELL_NOTE, out, pl, re, section_map, stop_map):
+    # every section of the note from #55 is found and is an absorber (review Hn1016)
+    noted = section_map.filter(
+        pl.struct("a_name", "b_name").map_elements(
+            lambda r: (r["a_name"], r["b_name"]) in DWELL_NOTE, return_dtype=pl.Boolean
+        )
+    )
+    assert noted["klasse"].to_list() == ["Absorber"] * len(DWELL_NOTE), noted
     found = re.findall(r'"className": "((?:abschnitt|halt)-[a-z-]+)"', out.read_text())
     drawn = pl.DataFrame({"objekt": found}).group_by("objekt").len().sort("objekt")
 
