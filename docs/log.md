@@ -4107,3 +4107,29 @@ Werkzeug oder einer anderen Formel gerechnet als im Original, ohne dessen Funkti
   geschätzt.
 - *Folge bei Widerlegung:* Nichts reparieren. Der Befund nennt die abweichende Zahl mit beiden Werten und einer
   möglichen Erklärung; das Team entscheidet.
+
+## 2026-12-01 — Befund: Zentrale Zahlen mit einem zweiten Rechenweg (Issue #64)
+
+Notebook `notebooks/20_zweite_rechnung.py`. Erwartung im Eintrag davor (Commit `d9ff683`, vor dem Rechnen gepusht).
+Alle drei Zahlen stimmen mit dem zweiten Rechenweg überein.
+
+- **(1) Spearman zwischen den Fahrplänen: gehalten.** Ohne scipy (Ränge mit polars, Pearson der Ränge mit numpy):
+  390 Abschnitte und 0.979 (ungerundet 0.97880), wie im Original. In beiden Fahrplänen hat jeder der 390 Abschnitte
+  einen anderen Zuwachs, es gibt also keine gleichen Ränge. Die Prüfung konnte deshalb einen Fehler bei gleichen
+  Rängen nicht finden, wohl aber einen anderen Satz Abschnitte oder eine andere Spalte.
+- **(2) Luftlinie der Top 3: gehalten.** pyproj (Ellipsoid WGS84) minus Kugel mit 6371 km: Zürich HB → Zürich
+  Oerlikon −0.5 m, Zürich Oerlikon → Zürich Hardbrücke +3.1 m, Zürich Flughafen → Zürich Oerlikon +0.6 m (erwartet
+  höchstens 10 m). Die Kugel-Formel in Python nachgebaut ergibt gerundet 3.72 / 3.56 / 4.53 km wie das Original
+  in SQL. Die Schätzung von 3 bis 13 m war zu hoch; die Richtung stimmt: am kleinsten bei den eher nord-südlichen
+  Abschnitten, am grössten bei Oerlikon → Hardbrücke (nach Südwesten). Die Namen im Schnappschuss sind eindeutig
+  (33'031 Zeilen, 33'031 Namen), die Zuordnung über den Namen trifft also dieselben Halte wie das Original über die
+  Nummer.
+- **(3) Steigung innerhalb der Abschnitte: gehalten.** Mit polars zentriert und mit statsmodels OLS gerechnet:
+  7'738'519 Fahrten auf 394 Abschnitten, −0.017 Minuten pro Minute (ungerundet −0.01663), wie im Original. x und y
+  haben keine leeren Werte; DuckDB (überspringt sie) und statsmodels (gibt sonst `nan`) rechnen also auf denselben
+  Fahrten. Die Klasse der Soll-Fahrzeit ist hier mit `clip(upper_bound=5)` gebildet statt mit `case when`, mit
+  denselben sechs Klassen.
+- **(4) Anteil der Top 10, 21.58 %: nicht nachgerechnet** (Entscheid hasan8953 in #64). Die Gegenrechnung in SQL aus
+  der Abschnittsdatei steht im Befund #53 (Abweichung 0.000 Prozentpunkte).
+- **Folge für den Bericht:** Die drei Zahlen können so stehen bleiben. Für (1) und (3) gilt die Übereinstimmung auf
+  3 Nachkommastellen, für (2) auf 10 m.
