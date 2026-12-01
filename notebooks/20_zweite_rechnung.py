@@ -11,12 +11,13 @@ def _():
     import marimo as mo
     import numpy as np
     import polars as pl
+    import statsmodels.api as sm
     from pyproj import Geod
 
     from sbb_delays import build
     from sbb_delays.download import service_points_snapshot
 
-    return Geod, build, math, mo, np, pl, service_points_snapshot
+    return Geod, build, math, mo, np, pl, service_points_snapshot, sm
 
 
 @app.cell
@@ -137,6 +138,66 @@ def _(build, np, pl):
     )
     spearman.head()
     return KEY, spearman, t
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## (3) Steigung innerhalb der Abschnitte
+
+    Original (`notebooks/15_kennzahlen.py`): DuckDB `regr_slope` nach Zentrieren je Abschnitt,
+    7'738'519 Fahrten, −0.017 Minuten pro Minute. Hier: Filter, Referenzwert je Klasse und
+    Zentrieren mit polars, Steigung mit `statsmodels` OLS. x = Abfahrtsverspätung an A,
+    y = Streckenverspätung minus Referenzwert der Klasse (Soll-Fahrzeit 0 bis 4, 5 und mehr).
+    Erwartung: 7'738'519 Fahrten und −0.017 auf 3 Nachkommastellen.
+    """)
+    return
+
+
+@app.cell
+def _(KEY, build, pl, service_points_snapshot, sm, t):
+    zh_halte = (
+        pl.read_csv(service_points_snapshot(), separator=";", infer_schema=False)
+        .filter(pl.col("cantonAbbreviation") == "ZH")
+        .get_column("number")
+        .cast(pl.Int64)
+        .to_list()
+    )
+    fahrten = (
+        pl.scan_parquet(build.sections_parquet())
+        .select("a_id", "b_id", "ab_delay_a", "section_delay", "scheduled_min")
+        .filter(pl.col("a_id").is_in(zh_halte) & pl.col("b_id").is_in(zh_halte))
+        .with_columns(klasse=pl.col("scheduled_min").clip(upper_bound=5))
+        .collect()
+    )
+    referenz = fahrten.group_by("klasse").agg(m=pl.col("section_delay").mean())
+    mit_wert = t.filter(
+        (pl.col("fenster") == "ganzer Zeitraum") & pl.col("grund").is_null()
+    ).select(KEY)
+    d = (
+        fahrten.join(referenz, on="klasse")
+        .join(mit_wert, on=KEY, how="semi")
+        .with_columns(x=pl.col("ab_delay_a"), y=pl.col("section_delay") - pl.col("m"))
+        .with_columns(
+            xc=pl.col("x") - pl.col("x").mean().over(KEY),
+            yc=pl.col("y") - pl.col("y").mean().over(KEY),
+        )
+    )
+    modell = sm.OLS(d["yc"].to_numpy(), d["xc"].to_numpy()).fit()
+    steigung = pl.DataFrame(
+        {
+            "fahrten": [d.height],
+            "abschnitte": [d.select(KEY).n_unique()],
+            # Empty x or y would make OLS return nan; DuckDB would skip them instead.
+            "leer_x": [d["x"].null_count()],
+            "leer_y": [d["y"].null_count()],
+            "steigung": [round(modell.params[0], 3)],
+            "ungerundet": [modell.params[0]],
+            "gehalten": [d.height == 7_738_519 and round(modell.params[0], 3) == -0.017],
+        }
+    )
+    steigung.head()
+    return (steigung,)
 
 
 if __name__ == "__main__":
