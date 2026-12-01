@@ -4184,3 +4184,39 @@ Und «gehalten» verglich gerundete Werte. Die Hypothese vom Vormittag bleibt, w
   Referenzwert im Original anders sind als in den Regeln beschrieben, oder wenn mein Nachbau davon abweicht. Die
   Abweichung je Abschnitt zeigt dann, wo.
 - *Folge bei Widerlegung:* Nichts reparieren; Befund mit beiden Werten und möglicher Erklärung, das Team entscheidet.
+
+## 2026-12-01 — Nachtrag zum Befund: zweiter Rechenweg (Issue #64, Review PR #68)
+
+Erwartung im Nachtrag zur Hypothese (Commit `bc0e409`, vor dem Rechnen gepusht). Beide Teile gehalten.
+
+- **(1b) Spearman aus der Abschnittsdatei: gehalten.** Zuwachs je Abschnitt und Fahrplan selbst aus der
+  Abschnittsdatei gerechnet, ohne die Ranglisten-Datei: dieselben 390 Abschnitte (full join, keiner nur auf einer
+  Seite), grösste Abweichung beim Zuwachs je Abschnitt 3e-11 bis 1e-10 Minuten (schwankt zwischen Läufen, polars
+  summiert parallel; Zuwächse bis rund ±55'000 Minuten), Spearman 0.97880, gleich wie das Original. Damit sind
+  neben der Formel auch Fahrplangrenze, Mindestwerte, Klassen und Referenzwert der Rangliste nachgerechnet.
+- **Zusatzspalte «wie_original» (1) bis (3): gehalten.** Gegen die ungerundeten Originale aus Notebook 13 und 15
+  (als Konstanten abgelesen am 01.12.): Spearman Abweichung 0, Luftlinie unter 0.001 mm, Steigung 6e-16. Die
+  Steigung des Originals ändert sich zwischen zwei Läufen in der 16. Stelle (DuckDB summiert parallel); darum der
+  Vergleich mit Toleranz statt mit `==`. «gehalten» bleibt die Prüfung der Hypothese vom Vormittag; «wie_original»
+  steht als eigene Spalte daneben und geht nicht in «gehalten» ein.
+- **Was die Prüfung nicht absichert:** Original und zweiter Weg rechnen aus derselben Abschnittsdatei
+  (`sections.sections()` mit den Regeln aus `quality.delays()`). Ein Fehler dort stünde in beiden Wegen. Die
+  Konstanten gelten für den Build vom 01.12.; nach einem neuen Build müssen sie neu abgelesen werden.
+- **Folge für den Bericht:** Wie im Befund vom Vormittag; für (1) gilt jetzt «unabhängig aus der Abschnittsdatei
+  nachgerechnet», nicht nur «Formel nachgerechnet».
+
+## 2026-12-01 — KI-Einsatz: Nachtrag Issue #64 (Review PR #68)
+
+- **Mine (hasan8953):** die Entscheide: (b) statt nur eines Satzes im Befund, Vergleich auch je Abschnitt, Originale
+  als feste Konstanten, Toleranz 1e-6, «wie_original» als eigene Spalte ausserhalb von «gehalten». Den Nachtrag zur
+  Hypothese übernommen und selbst gepusht. Die Originalwerte für die Luftlinie zusätzlich selbst über
+  `runpy` und `app.run()` nachgeprüft. Der Code aller neuen Zeilen selbst geschrieben: Konstanten und
+  «wie_original»/«abweichung» bei (1) bis (3), in (1b) Referenzwert anhängen, Fahrplan, Zählen, Mindestwerte,
+  Verbinden, Vergleich mit der Rangliste und Spearman. Dabei selbst `r25` und `r26` zuerst verbunden, damit die
+  Ranglisten-Seite wie im Original nur Abschnitte mit Wert in beiden Fahrplänen hat (Claude Codes Gerüst hatte
+  zwei full joins). Begründet, warum der eigene Referenzwert statt `ranking.class_means()` und warum `how="full"`.
+- **Delegated:** Claude Code hat den Text des Nachtrags zur Hypothese entworfen, ein Hilfsskript zum Ablesen der
+  ungerundeten Originale geschrieben (Notebook 15 als Kopie mit einer zusätzlichen `print`-Zeile), Gerüste mit
+  Lücken für den Code vorgegeben, den Code von hasan8953 ins Notebook übertragen, eine Erklärzelle zu (1b)
+  ergänzt, `ruff`, `marimo check` und das Notebook laufen lassen, die Commits gemacht und diesen Befund aus den
+  Stichworten von hasan8953 formuliert (von hasan8953 gelesen und freigegeben).
