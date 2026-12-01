@@ -183,8 +183,162 @@ def _(escape):
 
 
 @app.cell
-def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
+def _(mo):
+    mo.md("""
+    ## Lage der Beschriftungen V1–V10 und A1–A10
+
+    Damit alle 20 Beschriftungen beim Öffnen lesbar sind, wird ihre Lage in Pixeln der
+    Öffnungs-Zoomstufe gerechnet (Zoom 10, wie `fit_bounds` sie im Fenster 1400×1000 wählt).
+    Zuerst entlang der Linie (Anteil `t` von A nach B); ist dort kein Platz, daneben mit
+    einer feinen Hinweislinie zur Mitte der Linie, in festem Pixelabstand. Hindernisse: schon
+    gesetzte Beschriftungen, die grossen Punkte der Verstärker-Halte und die grauen Namen.
+    """)
+    return
+
+
+@app.cell
+def _(math, pl, section_map, stop_map):
+    OPEN_ZOOM = 10  # zoom of fit_bounds in a window of 1400 x 1000
+    NAME_ZOOM = 12  # from here on: names of the amplifier stops, second set of label positions
+    BADGE_W, BADGE_H = 30, 21  # label 27 x 18 px incl. border, plus a gap
+    ALONG = (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88)
+    ON_LINE_PENALTY = 30  # px of leader length a spot off other top-10 lines is worth
+    # Grey names for orientation and their side of the node (schwagia, after the check by hand):
+    # «Zürich HB» and «Zürich Altstetten» left of the node, so that V9 and V2 do not cover them.
+    ORIENTATION = {
+        "Zürich HB": "links",
+        "Zürich Oerlikon": "oben",
+        "Zürich Stadelhofen": "unten",  # above: into «Zürich HB»; right: on the line to Uster
+        "Zürich Altstetten": "links",
+        "Winterthur": "oben",
+        "Uster": "oben",
+    }
+
+    def name_box(x: float, y: float, name: str, side: str) -> tuple[float, float, float, float]:
+        w, h = 5.6 * len(name) + 4, 13  # 10 px sans-serif
+        if side == "links":
+            return x - 8 - w / 2, y, w, h
+        if side == "unten":
+            return x, y + 7 + h / 2, w, h
+        return x, y - 7 - h / 2, w, h
+
+    def placements(zoom: int) -> dict:
+        """(a_id, b_id) -> (t, dx, dy) for the 20 labels, in pixels of zoom."""
+
+        def to_px(lat: float, lon: float) -> tuple[float, float]:
+            size = 256 * 2**zoom
+            y = math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat)))
+            return (lon + 180) / 360 * size, (1 - y / math.pi) / 2 * size
+
+        obstacles = [  # centre x, centre y, width, height
+            (*to_px(r["lat"], r["lon"]), 28, 28)
+            for r in stop_map.filter(pl.col("top").is_not_null()).iter_rows(named=True)
+        ] + [
+            name_box(*to_px(r["lat"], r["lon"]), r["name"], ORIENTATION[r["name"]])
+            for r in stop_map.filter(pl.col("name").is_in(list(ORIENTATION))).iter_rows(named=True)
+        ]
+        if zoom >= NAME_ZOOM:  # bold names right of the amplifier stops (12 px, 15 px out)
+            for r in stop_map.filter(pl.col("top").is_not_null()).iter_rows(named=True):
+                x, y = to_px(r["lat"], r["lon"])
+                w = 7.2 * len(r["name"])
+                obstacles.append((x + 15 + w / 2, y, w, 16))
+        lines = []  # (length, row, ax, ay, bx, by), short lines first
+        for r in section_map.filter(pl.col("top").is_not_null()).iter_rows(named=True):
+            ax, ay = to_px(r["a_lat"], r["a_lon"])
+            bx, by = to_px(r["b_lat"], r["b_lon"])
+            lines.append((math.dist((ax, ay), (bx, by)), r, ax, ay, bx, by))
+        lines.sort(key=lambda item: item[0])
+        spots = {}
+
+        def free(x: float, y: float) -> bool:
+            return all(
+                abs(x - ox) >= (BADGE_W + ow) / 2 or abs(y - oy) >= (BADGE_H + oh) / 2
+                for ox, oy, ow, oh in obstacles
+            )
+
+        def off_lines(x: float, y: float, own: dict) -> bool:
+            """At least 8 px from every other top-10 line (no wrong reading)."""
+
+            def dist(ax: float, ay: float, bx: float, by: float) -> float:
+                length2 = (bx - ax) ** 2 + (by - ay) ** 2
+                u = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length2))
+                return math.dist((x, y), (ax + u * (bx - ax), ay + u * (by - ay)))
+
+            return all(
+                dist(ax, ay, bx, by) >= 8
+                for _, o, ax, ay, bx, by in lines
+                if {o["a_id"], o["b_id"]} != {own["a_id"], own["b_id"]}
+            )
+
+        def put(r: dict, x: float, y: float, spot: tuple[float, float, float]) -> None:
+            obstacles.append((x, y, BADGE_W, BADGE_H))
+            spots[(r["a_id"], r["b_id"])] = spot
+
+        # First pass: every label on its own line, where there is room.
+        for _, r, ax, ay, bx, by in lines:
+            t = next((t for t in ALONG if free(ax + t * (bx - ax), ay + t * (by - ay))), None)
+            if t is not None:
+                put(r, ax + t * (bx - ax), ay + t * (by - ay), (t, 0, 0))
+        # Second pass: the rest beside the middle of the line, with a leader. Longer lines
+        # first: their middle lies further out, so they take the outer spots and the short
+        # lines around Zürich HB keep the near ones.
+        for _, r, ax, ay, bx, by in reversed(lines):
+            if (r["a_id"], r["b_id"]) in spots:
+                continue
+            mx, my = (ax + bx) / 2, (ay + by) / 2
+            fits = [
+                (0.5, round(d * math.cos(a), 1), round(d * math.sin(a), 1))
+                for d in range(20, 121, 4)
+                for a in (math.radians(deg) for deg in range(0, 360, 20))
+                if free(mx + d * math.cos(a), my + d * math.sin(a))
+            ]
+            # shortest leader, with a penalty for a spot on another top-10 line
+            spot = min(
+                fits,
+                key=lambda c: (
+                    math.hypot(c[1], c[2])
+                    + (0 if off_lines(mx + c[1], my + c[2], r) else ON_LINE_PENALTY)
+                ),
+            )
+            put(r, mx + spot[1], my + spot[2], spot)
+        assert len(spots) == 20, len(spots)
+        return spots
+
+    # One set of positions per zoom from OPEN_ZOOM to NAME_ZOOM; the map shows the set of its
+    # zoom (below OPEN_ZOOM the first, above NAME_ZOOM the last).
+    LABEL_ZOOMS = tuple(range(OPEN_ZOOM, NAME_ZOOM + 1))
+    badges = {zoom: placements(zoom) for zoom in LABEL_ZOOMS}
+    pl.DataFrame(
+        [
+            {"zoom": z, "a_id": a, "b_id": b, "t": t, "leader_px": round(math.hypot(dx, dy))}
+            for z, spots in badges.items()
+            for (a, b), (t, dx, dy) in spots.items()
+        ]
+    ).join(section_map.select("a_id", "b_id", "klasse", "top"), on=["a_id", "b_id"]).sort(
+        "zoom", "klasse", "top"
+    )
+    return LABEL_ZOOMS, NAME_ZOOM, ORIENTATION, badges
+
+
+@app.cell
+def _(
+    COLOURS,
+    LABEL_ZOOMS,
+    NAME_ZOOM,
+    ORIENTATION,
+    PolyLineOffset,
+    badges,
+    folium,
+    math,
+    pl,
+    section_map,
+    stop_map,
+    tooltip,
+):
     OFFSET_PX = 3  # positive: right of the direction of travel (Leaflet.PolylineOffset)
+    # Stacking of the markers (Leaflet adds the pixel row, so the steps are large):
+    # leaders under grey names under labels V/A.
+    Z_LEADER, Z_NAME, Z_BADGE = 10_000, 50_000, 100_000
 
     def css_class(prefix: str, klasse: str | None) -> str:
         return f"{prefix}-{(klasse or 'ohne-wert').lower().replace('ä', 'ae')}"
@@ -220,21 +374,47 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
             class_name=css_class("abschnitt", row["klasse"]),
             tooltip=tooltip(row, name, n_sections, f"Top 10 {row['klasse']}"),
         ).add_to(layer)
-        if row["top"] is not None:  # label V1-V10 or A1-A10 in the middle of the line
-            mid = [(coords[0] + coords[2]) / 2, (coords[1] + coords[3]) / 2]
-            folium.Marker(
-                mid,
-                icon=folium.DivIcon(
-                    class_name="nr-abschnitt",
-                    html=(
-                        '<div style="font:bold 10px sans-serif;color:#fff;'
-                        f"background:{COLOURS[row['klasse']]};border:1.5px solid #222;"
-                        "border-radius:8px;width:24px;height:15px;line-height:15px;"
-                        'text-align:center;margin:-9px 0 0 -13px">'
-                        f"{row['klasse'][0]}{row['top']}</div>"
+        if row["top"] is not None:  # label V1-V10 / A1-A10, two sets placed in the cell above
+            for zoom, spots in badges.items():
+                t, dx, dy = spots[(row["a_id"], row["b_id"])]
+                point = [
+                    coords[0] + t * (coords[2] - coords[0]),
+                    coords[1] + t * (coords[3] - coords[1]),
+                ]
+                if dx or dy:  # thin line from the middle of the section to the label
+                    leader = (
+                        '<div style="position:absolute;left:0;top:0;height:1.5px;'
+                        f"background:#222;width:{math.hypot(dx, dy):.1f}px;"
+                        "transform-origin:0 50%;"
+                        f'transform:rotate({math.degrees(math.atan2(dy, dx)):.1f}deg)"></div>'
+                    )
+                    folium.Marker(  # under the grey names and all labels V/A
+                        point,
+                        z_index_offset=Z_LEADER,
+                        interactive=False,
+                        icon=folium.DivIcon(
+                            class_name=f"leader lage lage-{zoom}",
+                            icon_size=(1, 1),
+                            icon_anchor=(0, 0),
+                            html=leader,
+                        ),
+                    ).add_to(section_layer)
+                folium.Marker(
+                    point,
+                    z_index_offset=Z_BADGE,
+                    icon=folium.DivIcon(
+                        class_name=f"nr-abschnitt lage lage-{zoom}",
+                        icon_size=(1, 1),
+                        icon_anchor=(0, 0),
+                        html=(
+                            '<div style="position:absolute;font:bold 10px sans-serif;color:#fff;'
+                            f"background:{COLOURS[row['klasse']]};border:1.5px solid #222;"
+                            "border-radius:8px;width:24px;height:15px;line-height:15px;"
+                            f'text-align:center;left:{dx - 13.5}px;top:{dy - 9}px">'
+                            f"{row['klasse'][0]}{row['top']}</div>"
+                        ),
                     ),
-                ),
-            ).add_to(section_layer)
+                ).add_to(section_layer)
 
     n_stops = stop_map["rang"].max()
     for row in stop_map.sort("px").iter_rows(named=True):
@@ -266,33 +446,29 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
             ).add_to(stop_layer)
 
     # Grey names of the large nodes for orientation, independent of the class: the background has
-    # no place names at these zoom levels (schwagia, after the check by hand). Above the node with
-    # a white halo, above lines and labels V/A (z-index), no mouse events (hides no tooltip).
-    ORIENTATION = [
-        "Zürich HB",
-        "Zürich Oerlikon",
-        "Zürich Stadelhofen",
-        "Zürich Altstetten",
-        "Winterthur",
-        "Uster",
-    ]
+    # no place names at these zoom levels (schwagia, after the check by hand). White halo, above
+    # lines (z-index), no mouse events (hides no tooltip); side of the node as in ORIENTATION.
     HALO = ",".join(
         [f"{x}px {y}px 0 #fff" for x in (-1, 0, 1) for y in (-1, 0, 1)] + ["0 0 3px #fff"] * 2
     )
-    places = stop_map.filter(pl.col("name").is_in(ORIENTATION))
+    SIDE = {
+        "oben": "left:0;bottom:7px;transform:translateX(-50%)",
+        "links": "right:8px;top:0;transform:translateY(-50%)",
+        "unten": "left:0;top:7px;transform:translateX(-50%)",
+    }
+    places = stop_map.filter(pl.col("name").is_in(list(ORIENTATION)))
     assert places.height == len(ORIENTATION), places["name"].to_list()
     for row in places.iter_rows(named=True):
         folium.Marker(
             [row["lat"], row["lon"]],
-            z_index_offset=1000,
+            z_index_offset=Z_NAME,
             interactive=False,
             icon=folium.DivIcon(
                 class_name="ort",
                 icon_size=(1, 1),
                 icon_anchor=(0, 0),
-                # centred above the node, with a white halo so that it stays readable on lines
                 html=(
-                    '<div style="position:absolute;left:0;bottom:7px;transform:translateX(-50%);'
+                    f'<div style="position:absolute;{SIDE[ORIENTATION[row["name"]]]};'
                     "font:10px sans-serif;color:#5f5f5f;white-space:nowrap;"
                     f'text-shadow:{HALO}">{row["name"]}</div>'
                 ),
@@ -303,20 +479,30 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
         group.add_to(fmap)
     folium.LayerControl(collapsed=False).add_to(fmap)
     # Names of the amplifier stops only from NAME_ZOOM on, so that they do not cover the labels
-    # V1-V10 / A1-A10 in the centre of Zurich (after the check by hand, schwagia).
-    NAME_ZOOM = 12
+    # V1-V10 / A1-A10 in the centre of Zurich (after the check by hand, schwagia); from there on
+    # also the second set of label positions.
     fmap.get_root().header.add_child(
         folium.Element(
             "<style>.leaflet-marker-icon.name-halt{visibility:hidden}"
-            ".namen-sichtbar .leaflet-marker-icon.name-halt{visibility:visible}</style>"
+            ".namen-sichtbar .leaflet-marker-icon.name-halt{visibility:visible}"
+            # labels V/A and leaders: only the set of positions for the current zoom
+            ".leaflet-marker-icon.lage{visibility:hidden}"
+            + "".join(
+                f".zoom-{z} .leaflet-marker-icon.lage-{z}{{visibility:visible}}"
+                for z in LABEL_ZOOMS
+            )
+            + "</style>"
         )
     )
     fmap.get_root().html.add_child(
         folium.Element(
             f"""<script>window.addEventListener("load", function () {{
               var m = {fmap.get_name()};
+              var first = {LABEL_ZOOMS[0]}, last = {LABEL_ZOOMS[-1]};
               function names() {{
-                m.getContainer().classList.toggle("namen-sichtbar", m.getZoom() >= {NAME_ZOOM});
+                var c = m.getContainer(), z = Math.min(Math.max(m.getZoom(), first), last);
+                c.classList.toggle("namen-sichtbar", m.getZoom() >= {NAME_ZOOM});
+                for (var i = first; i <= last; i++) c.classList.toggle("zoom-" + i, i === z);
               }}
               m.on("zoomend", names); names();
             }});</script>"""
@@ -328,11 +514,24 @@ def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
             [stop_map["lat"].max(), stop_map["lon"].max()],
         ]
     )
-    return NAME_ZOOM, fmap
+    return (fmap,)
 
 
 @app.cell
-def _(COLOURS, END, NAME_ZOOM, START, fmap, folium, number, period_days, section_map, stop_map):
+def _(
+    COLOURS,
+    END,
+    NAME_ZOOM,
+    START,
+    escape,
+    fmap,
+    folium,
+    number,
+    period_days,
+    pl,
+    section_map,
+    stop_map,
+):
     first, last = period_days(START, END)
 
     def swatch(colour: str, dashed: bool = False) -> str:
@@ -378,6 +577,31 @@ def _(COLOURS, END, NAME_ZOOM, START, fmap, folium, number, period_days, section
     </div>
     """
     fmap.get_root().html.add_child(folium.Element(legend))
+
+    # Box «Top 10» (schwagia): every label V/A with its section and zuwachs, collapsible.
+    def top_rows(klasse: str) -> str:
+        top = section_map.filter(pl.col("klasse") == klasse).sort("top").drop_nulls("top")
+        return "".join(
+            f'<tr><td style="padding:0 6px 0 0"><b style="color:{COLOURS[klasse]}">'
+            f"{klasse[0]}{r['top']}</b></td><td>{escape(r['a_name'])} → {escape(r['b_name'])}</td>"
+            f'<td style="text-align:right;padding-left:8px;white-space:nowrap">'
+            f"{number(r['zuwachs']).replace('-', '−')}</td></tr>"
+            for r in top.iter_rows(named=True)
+        )
+
+    head = '<tr><th colspan="3" style="text-align:left;padding-top:6px">{}</th></tr>'
+    top_box = f"""
+    <details open style="position:fixed;top:128px;right:12px;z-index:9999;background:#fff;
+                padding:8px 10px;border:1px solid #bbb;border-radius:6px;max-width:330px;
+                font:11px/1.4 sans-serif;color:#222">
+      <summary style="cursor:pointer;font-weight:bold;font-size:12px">Top 10</summary>
+      <table style="border-collapse:collapse">
+        {head.format("Verstärker (Zuwachs in min)")}{top_rows("Verstärker")}
+        {head.format("Absorber (Zuwachs in min)")}{top_rows("Absorber")}
+      </table>
+    </details>
+    """
+    fmap.get_root().html.add_child(folium.Element(top_box))
     return
 
 

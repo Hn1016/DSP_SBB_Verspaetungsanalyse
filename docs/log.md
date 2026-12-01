@@ -3804,6 +3804,27 @@ ergänzt hat, sind so markiert.
        Namen (CSS `text-shadow`) und Namen etwas über statt auf den Knoten. Umsetzung des Agenten: zentriert 7 px
        über dem Knoten, Schein aus acht 1-px-Schatten und zwei weichen 3-px-Schatten, über Linien und Beschriftungen
        V/A (z-index). Vorher lagen die Namen unter den Beschriftungen V/A und waren beim Öffnen kaum lesbar.
+  6. **Box «Top 10»** (schwagia): einklappbar, oben rechts unter der Ebenen-Auswahl, beim Öffnen offen; V1–V10 und
+     A1–A10 je mit Abschnitt (A → B) und Zuwachs in Minuten, damit jede Nummer zuordenbar ist, auch wenn sie im
+     Zentrum verdeckt ist.
+  7. **Alle 20 Nummern beim Öffnen sichtbar** (schwagia: überdeckte Nummern entlang der Linie verschieben; beim
+     Öffnen waren V5, V10, A4 und A7 nicht lesbar, A7 lag unter A8). Umsetzung des Agenten, weil «entlang der Linie»
+     allein nicht reicht: Bei Zoom 10 sind A4 (5 px), A9 (8 px), A2 (10 px) und V5/A3 (14 px) kürzer als eine
+     Beschriftung (27 px), und V2/A7, V5/A3 und V8/V10 sind dieselbe Strecke in beiden Richtungen.
+     - Die Lage wird je Zoomstufe 10, 11 und 12 in Pixeln gerechnet (Web-Mercator); die Karte zeigt die Lage ihrer
+       Zoomstufe (unter 10 die von 10, über 12 die von 12). Zoom 10 ist die Stufe, die `fit_bounds` im Fenster
+       1400×1000 wählt.
+     - Erster Durchgang: jede Beschriftung auf ihrer Linie, an der ersten freien Stelle (Anteil 0.5, 0.4, 0.6 … von
+       A nach B). Zweiter Durchgang für den Rest, längere Linien zuerst: daneben, mit einer feinen Hinweislinie zur
+       Mitte der Linie, in festem Pixelabstand; gewählt wird die kürzeste Hinweislinie, mit einem Abzug von 30 px für
+       eine Stelle, die näher als 8 px an einer anderen Top-10-Linie liegt (falsche Zuordnung).
+     - Hindernisse: schon gesetzte Beschriftungen, die grossen Punkte der Verstärker-Halte, die grauen Namen und ab
+       Zoom 12 die Namen der Verstärker-Halte. Hinweislinien liegen unter den grauen Namen, diese unter den
+       Beschriftungen.
+     - Ergebnis: beim Öffnen 15 der 20 Beschriftungen mit Hinweislinie, bei Zoom 11 6, bei Zoom 12 2.
+  8. **«Zürich HB» und «Zürich Altstetten» links vom Knoten** (schwagia, damit V9 und V2 sie nicht verdecken), mit
+     weissem Schein. Folge, vom Agenten gelöst: «Zürich Stadelhofen» lief dann in «Zürich HB» und steht darum unter
+     dem Knoten; rechts davon lag der Name auf der Linie nach Uster und nahm V8 und V10 den Platz.
   - Die Legende nennt V1–V10 und A1–A10, die Zoomstufe der Namen, die grauen Namen und dass die Abschnitte ohne Wert
     ausgeblendet sind.
 
@@ -3911,7 +3932,24 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   - **Grenze:** Beim Öffnen liegen die Namen jetzt über Teilen der Beschriftungen V1, V2, A1 bis A3 (Zürich HB,
     Stadelhofen, Altstetten) und über dem oberen Rand von A10 (Winterthur); diese Beschriftungen überlagerten sich
     dort schon vorher gegenseitig. Bei Zoom 12 überdeckt kein Name eine Beschriftung.
-  - **Dateigrösse:** `docs/karte.html` jetzt 720'076 Bytes (703 KB).
+  - **Punkte 6 bis 8 (Box «Top 10», Lage der Nummern, Namen links):** Zählungen danach unverändert, beide `assert`
+    halten (Exit-Code 0); `docs/karte.html` hat je 20 Beschriftungen für Zoom 10, 11 und 12 und 15, 6 bzw. 2
+    Hinweislinien (Klassen `nr-abschnitt` und `leader`, zählen nicht mit). Screenshots (Chrome headless, 1400×1000):
+    beim Öffnen alle 20 Nummern sichtbar und lesbar, keine liegt unter einer anderen; die Box «Top 10» zeigt alle 20
+    mit Abschnitt und Zuwachs und deckt keine Linie ab; die sechs grauen Namen lesbar. Bei Zoom 11 und 12 keine
+    Überdeckung zwischen Nummern und Namen.
+    - Unterwegs gesehen und korrigiert: In der ersten Fassung führten Hinweislinien quer durch andere Nummern (eigene
+      Schicht darunter), kurze Linien belegten die Plätze langer Linien (zwei Durchgänge), V1 landete südlich von
+      Stadelhofen (Abzug statt harter Regel, längere Linien zuerst) und bei Zoom 12 überlappten V1 und V2 (eigene
+      Lage je Zoomstufe).
+  - **Grenzen der Lage:**
+    - Gerechnet für die Zoomstufen 10 bis 12. In einem kleineren Fenster öffnet die Karte mit Zoom 9 und zeigt die
+      Lage von Zoom 10; dort können sich Nummern wieder überdecken. Geprüft ist nur das Fenster 1400×1000.
+    - Beim Öffnen haben 15 Nummern eine Hinweislinie, die längste rund 70 px. A2 (Wiedikon → Enge, südlich von
+      Zürich HB) und V2 (Oerlikon → Hardbrücke) stehen auf der anderen Seite von Zürich HB als ihre Linie; die
+      Zuordnung geht über die Hinweislinie und die Box.
+    - Die Breite der grauen Namen ist geschätzt (5.6 px je Zeichen), nicht gemessen.
+  - **Dateigrösse:** `docs/karte.html` jetzt 776'628 Bytes (758 KB).
 
 ## 2026-12-01 — KI-Einsatz: Issue #63
 
@@ -3938,10 +3976,17 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     der Text in der Legende (schwagia). Wahl des Agenten: Grösse, Farbe, immer sichtbar. Danach die Vorgabe, die
     Zürcher Namen mit weissem Schein und über dem Knoten lesbar zu machen statt auszublenden (schwagia); Abstand und
     Schein gewählt vom Agenten.
+  - die Box «Top 10», dass alle 20 Nummern beim Öffnen sichtbar sein müssen (am Screenshot geprüft), und «Zürich HB»
+    und «Zürich Altstetten» links oder oberhalb des Knotens (schwagia).
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
     (schwagia).
 - **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
   `notebooks/19_karte.py` und die README-Zeile geschrieben und die Halte-Rangliste gebaut. Entscheide des Agenten:
+  - Lage der Nummern V/A (Punkt 7 im Nachtrag zur Entscheidung): Rechnung je Zoomstufe 10 bis 12 mit zwei
+    Durchgängen, Hinweislinien statt nur Verschieben entlang der Linie, Abzug für Stellen auf anderen Top-10-Linien,
+    Umschalten der Lage per CSS-Klasse nach der Zoomstufe; «Zürich Stadelhofen» unter dem Knoten. Die Hinweislinien
+    weichen von der Vorgabe «entlang der Linie verschieben» ab, weil fünf Linien bei Zoom 10 kürzer sind als eine
+    Nummer.
   - Gezählt wird in der geschriebenen HTML-Datei über die CSS-Klasse (`class_name`) jeder Linie und jedes Punkts,
     nicht an der Tabelle oder an Python-Objekten. Zusätzlich prüft ein zweites `assert`, dass die Ranglisten-Dateien
     selbst die erwarteten Zahlen haben.
@@ -3980,4 +4025,5 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   `origin/feat/issue-63-karte`); Halte-Rangliste geschrieben 09:40:35; danach Notebook und Karte. Die Erwartung ist
   nicht geändert.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
-  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440.
+  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
+  Lage der Nummern je Zoomstufe und der Box «Top 10» 664.
