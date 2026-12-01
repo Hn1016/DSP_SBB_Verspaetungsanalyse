@@ -183,7 +183,7 @@ def _(escape):
 
 
 @app.cell
-def _(COLOURS, PolyLineOffset, folium, section_map, stop_map, tooltip):
+def _(COLOURS, PolyLineOffset, folium, pl, section_map, stop_map, tooltip):
     OFFSET_PX = 3  # positive: right of the direction of travel (Leaflet.PolylineOffset)
 
     def css_class(prefix: str, klasse: str | None) -> str:
@@ -265,6 +265,34 @@ def _(COLOURS, PolyLineOffset, folium, section_map, stop_map, tooltip):
                 ),
             ).add_to(stop_layer)
 
+    # Grey names of the large nodes for orientation, independent of the class: the background has
+    # no place names at these zoom levels (schwagia, after the check by hand). Drawn under the
+    # labels V/A (z-index) and without mouse events, so that they hide no tooltip.
+    ORIENTATION = [
+        "Zürich HB",
+        "Zürich Oerlikon",
+        "Zürich Stadelhofen",
+        "Zürich Altstetten",
+        "Winterthur",
+        "Uster",
+    ]
+    places = stop_map.filter(pl.col("name").is_in(ORIENTATION))
+    assert places.height == len(ORIENTATION), places["name"].to_list()
+    for row in places.iter_rows(named=True):
+        folium.Marker(
+            [row["lat"], row["lon"]],
+            z_index_offset=-1000,
+            interactive=False,
+            icon=folium.DivIcon(
+                class_name="ort",
+                html=(
+                    '<div style="font:10px sans-serif;color:#6b6b6b;white-space:nowrap;'
+                    'margin:-16px 0 0 -4px;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff">'
+                    f"{row['name']}</div>"
+                ),
+            ),
+        ).add_to(stop_layer)
+
     for group in (no_value, section_layer, stop_layer):
         group.add_to(fmap)
     folium.LayerControl(collapsed=False).add_to(fmap)
@@ -331,6 +359,9 @@ def _(COLOURS, END, NAME_ZOOM, START, fmap, folium, number, period_days, section
         Dunkler Rand: Top 10, V1–V10 der Verstärker-Abschnitte (grösster Zuwachs), A1–A10 der
         Absorber-Abschnitte (negativster Zuwachs). Grosser Punkt: Verstärker-Halt, Name ab
         Zoomstufe {NAME_ZOOM}. Je Richtung eine Linie, rechts der Fahrtrichtung.
+      </div>
+      <div style="margin-top:6px">
+        <span style="color:#6b6b6b">Graue Namen: Orientierung.</span>
       </div>
       <div style="margin-top:6px">
         Abschnitte ohne Wert sind ausgeblendet; einblenden über die Ebenen oben rechts.
