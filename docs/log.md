@@ -4080,3 +4080,30 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
 - **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
   Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
   Lage der Nummern je Zoomstufe und der Box «Top 10» 664; nach dem Review Hn1016 707.
+
+## 2026-12-01 — Hypothese: Zentrale Zahlen mit einem zweiten Rechenweg (Issue #64, vor der Analyse notiert)
+
+Basis wie in den Originalen: Zürcher Abschnitte mit Wert, 1.8.2025 bis 31.7.2026. Jede Zahl wird mit einem anderen
+Werkzeug oder einer anderen Formel gerechnet als im Original, ohne dessen Funktion aufzurufen.
+
+- **Erwartung (hasan8953):**
+  - **(1) Spearman zwischen den Fahrplänen**, Original 0.979 über 390 Abschnitte mit `scipy.stats.spearmanr`
+    (`notebooks/13_stabilitaet.py`). Zweiter Weg: Ränge mit polars (`rank("average")`), dann Pearson der Ränge mit
+    numpy. Erwartung: 0.979 und 390 Abschnitte, gleich auf 3 Nachkommastellen.
+  - **(2) Luftlinie der Top 3 Verstärker-Abschnitte**, Original Grosskreis auf einer Kugel mit 6371 km
+    (`notebooks/15_kennzahlen.py`): 3.72, 3.56 und 4.53 km. Zweiter Weg: `pyproj.Geod` auf dem Ellipsoid WGS84.
+    Erwartung: Abweichung je Abschnitt höchstens 10 m. Die Formeln rechnen mit verschiedenen Erdformen; bei 47° N
+    liegt der Unterschied je nach Richtung bei etwa 0.1 bis 0.3 %, also 3 bis 13 m. Eher nord-südlich verlaufende
+    Abschnitte (wie die Top 3) liegen am unteren Rand.
+  - **(3) Steigung innerhalb der Abschnitte**, Original −0.017 Minuten pro Minute über 7'738'519 Fahrten mit DuckDB
+    `regr_slope` nach Zentrieren je Abschnitt. Zweiter Weg: Zentrieren mit polars, Steigung mit `statsmodels` OLS.
+    Erwartung: −0.017 und 7'738'519 Fahrten, gleich auf 3 Nachkommastellen.
+- **Nicht nachgerechnet:** der Anteil der Top 10 am positiven Zuwachs (21.58 %). Er wurde im Original mit polars
+  gerechnet und im Befund #53 schon in SQL aus der Abschnittsdatei gegengerechnet (Abweichung 0.000 Prozentpunkte).
+  Ein Weg mit polars wäre der Originalweg (Kommentar hasan8953 in #64).
+- **Was die Prüfung kann:** (1) und (3) scheitern bei einem Fehler in Basis, Filter oder Formel des Originals oder
+  des zweiten Wegs, z. B. andere Behandlung gleicher Ränge oder ein anderer Satz Abschnitte. (2) scheitert, wenn die
+  Koordinaten oder die Formel im Original falsch sind, oder wenn der Unterschied der Erdformen grösser ist als
+  geschätzt.
+- *Folge bei Widerlegung:* Nichts reparieren. Der Befund nennt die abweichende Zahl mit beiden Werten und einer
+  möglichen Erklärung; das Team entscheidet.
