@@ -72,6 +72,12 @@ def _(Geod, math, p, pl):
         ("Zürich Oerlikon", "Zürich Hardbrücke"): 3.56,
         ("Zürich Flughafen", "Zürich Oerlikon"): 4.53,
     }
+    # Notebook 15, luftlinie_km ungerundet, über app.run() abgelesen 2026-12-01
+    _original_ungerundet = {
+        ("Zürich HB", "Zürich Oerlikon"): 3.720489759089,
+        ("Zürich Oerlikon", "Zürich Hardbrücke"): 3.564732306613,
+        ("Zürich Flughafen", "Zürich Oerlikon"): 4.533662355397,
+    }
     _rows = []
     for (_a, _b), _orig in _original.items():
         _, _, _m = geod.inv(*p[_a], *p[_b])
@@ -83,6 +89,8 @@ def _(Geod, math, p, pl):
                 "pyproj_km": round(_m / 1000, 4),
                 "differenz_m": round(_m - kugel(_a, _b) * 1000, 1),
                 "kugel_wie_original": round(kugel(_a, _b), 2) == _orig,
+                "wie_original": abs(kugel(_a, _b) - _original_ungerundet[(_a, _b)]) <= 1e-6,
+                "abweichung_mm": round((kugel(_a, _b) - _original_ungerundet[(_a, _b)]) * 1e6, 3),
                 "gehalten": abs(_m - kugel(_a, _b) * 1000) <= 10,
             }
         )
@@ -125,11 +133,15 @@ def _(build, np, pl):
         pl.col("zuwachs_2026").rank("average").alias("r26"),
     )
     rho = np.corrcoef(r["r25"], r["r26"])[0, 1]
+    # Notebook 13, spearmanr(...).statistic ungerundet, abgelesen 2026-12-01
+    _original = 0.9787982220082365
     spearman = pl.DataFrame(
         {
             "abschnitte": [beide.height],
             "spearman": [round(rho, 3)],
             "ungerundet": [rho],
+            "wie_original": [abs(rho - _original) <= 1e-6],
+            "abweichung": [rho - _original],
             # Distinct values per timetable: equal to the number of sections means no tied ranks.
             "verschieden_2025": [beide["zuwachs"].n_unique()],
             "verschieden_2026": [beide["zuwachs_2026"].n_unique()],
@@ -184,6 +196,9 @@ def _(KEY, build, pl, service_points_snapshot, sm, t):
         )
     )
     modell = sm.OLS(d["yc"].to_numpy(), d["xc"].to_numpy()).fit()
+    # Notebook 15, _within ungerundet, zweiter Lauf 2026-12-01; DuckDB summiert parallel,
+    # darum ändern sich die letzten Stellen zwischen Läufen
+    _original = -0.016629730425876826
     steigung = pl.DataFrame(
         {
             "fahrten": [d.height],
@@ -193,6 +208,8 @@ def _(KEY, build, pl, service_points_snapshot, sm, t):
             "leer_y": [d["y"].null_count()],
             "steigung": [round(modell.params[0], 3)],
             "ungerundet": [modell.params[0]],
+            "wie_original": [abs(modell.params[0] - _original) <= 1e-6],
+            "abweichung": [modell.params[0] - _original],
             "gehalten": [d.height == 7_738_519 and round(modell.params[0], 3) == -0.017],
         }
     )
