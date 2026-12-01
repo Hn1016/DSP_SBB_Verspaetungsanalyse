@@ -96,8 +96,9 @@ def _(mo):
     ## Darstellung
 
     Strichstärke und Punktgrösse nach der Wurzel des Betrags des Zuwachses, 1 bis 8 px, je für
-    Abschnitte und Halte auf den grössten Betrag skaliert. Top 10 der Verstärker-Abschnitte nach
-    #45 (Klasse «Verstärker», grösster Zuwachs), ebenso die Verstärker-Halte.
+    Abschnitte und Halte auf den grössten Betrag skaliert. Top 10 nach #45: V1–V10 die
+    Verstärker-Abschnitte mit dem grössten Zuwachs, A1–A10 die Absorber-Abschnitte mit dem
+    negativsten Zuwachs (Nachtrag nach der Stichprobe von Hand); dazu die Verstärker-Halte.
     """)
     return
 
@@ -121,20 +122,25 @@ def _(math, pl, sections, stops):
         )
 
     def with_top(df: pl.DataFrame, keys: list[str], n: int | None) -> pl.DataFrame:
-        top = (
-            df.filter(pl.col("klasse") == "Verstärker")
-            .sort("zuwachs", descending=True)
+        """Top n amplifiers (largest zuwachs) and absorbers (most negative), rule #45."""
+        tops = [
+            df.filter(pl.col("klasse") == klasse)
+            .sort("zuwachs", descending=klasse == "Verstärker")
             .head(n if n is not None else df.height)
             .with_row_index("top", offset=1)
-            .select(pl.exclude("top"), pl.col("top").cast(pl.Int32))
-        )
-        return df.join(top.select(*keys, "top"), on=keys, how="left")
+            .select(*keys, pl.col("top").cast(pl.Int32))
+            for klasse in ("Verstärker", "Absorber")
+        ]
+        return df.join(pl.concat(tops), on=keys, how="left")
 
     section_map = with_top(with_width(sections), ["a_id", "b_id"], 10)
-    stop_map = with_top(with_width(stops), ["BPUIC"], None)
-    top_sections = section_map.filter(pl.col("top").is_not_null()).sort("top")
+    # Stops: only the amplifiers are highlighted (decision 5).
+    stop_map = with_top(with_width(stops), ["BPUIC"], None).with_columns(
+        top=pl.when(pl.col("klasse") == "Verstärker").then("top")
+    )
+    top_sections = section_map.filter(pl.col("top").is_not_null()).sort("klasse", "top")
     top_sections.select(
-        "top",
+        pl.concat_str(pl.col("klasse").str.head(1), "top").alias("nr"),
         pl.concat_str("a_name", pl.lit(" → "), "b_name").alias("abschnitt"),
         "rang",
         "fahrten",
@@ -148,6 +154,9 @@ def _(math, pl, sections, stops):
 def _(escape):
     def number(x: float, digits: int = 0) -> str:
         return f"{x:,.{digits}f}".replace(",", "'")
+
+    # Note from #55 for the absorbers starting at these stops (log 2026-11-22, finding #55).
+    DWELL_NOTE = {"Zürich Hardbrücke", "Zürich Wiedikon"}
 
     def tooltip(row: dict, name: str, total: int, top_label: str) -> str:
         lines = [f"<b>{escape(name)}</b>", f"Klasse: {row['klasse'] or 'ohne Wert'}"]
@@ -163,7 +172,12 @@ def _(escape):
             lines.append(f"Grund: {escape(row['grund'])}")
         if row["top"] is not None:
             lines.append(f"<b>{top_label} Nr. {row['top']}</b>")
-        return "<br>".join(lines)
+        if row["klasse"] == "Absorber" and row.get("a_name") in DWELL_NOTE:
+            lines.append(
+                "<i>Ein Teil des Werts ist der Abbau der Haltezeit davor (etwa die Hälfte an"
+                " Hardbrücke, ein Fünftel an Wiedikon).</i>"
+            )
+        return '<div style="max-width:300px;white-space:normal">' + "<br>".join(lines) + "</div>"
 
     return number, tooltip
 
@@ -180,7 +194,7 @@ def _(COLOURS, PolyLineOffset, folium, section_map, stop_map, tooltip):
     # (schwagia, 2026-12-01, log «Befund» issue #63).
     fmap = folium.Map(location=zurich, zoom_start=10, tiles=None)
     folium.TileLayer("Esri.WorldGrayCanvas", name="Hintergrund (Esri Light Gray)").add_to(fmap)
-    no_value = folium.FeatureGroup(name="Abschnitte ohne Wert")
+    no_value = folium.FeatureGroup(name="Abschnitte ohne Wert", show=False)
     section_layer = folium.FeatureGroup(name="Abschnitte")
     stop_layer = folium.FeatureGroup(name="Halte")
 
@@ -204,18 +218,21 @@ def _(COLOURS, PolyLineOffset, folium, section_map, stop_map, tooltip):
             opacity=0.9,
             dash_array=None if row["klasse"] else "4 4",
             class_name=css_class("abschnitt", row["klasse"]),
-            tooltip=tooltip(row, name, n_sections, "Top 10 Verstärker"),
+            tooltip=tooltip(row, name, n_sections, f"Top 10 {row['klasse']}"),
         ).add_to(layer)
-        if row["top"] is not None:
+        if row["top"] is not None:  # label V1-V10 or A1-A10 in the middle of the line
             mid = [(coords[0] + coords[2]) / 2, (coords[1] + coords[3]) / 2]
             folium.Marker(
                 mid,
                 icon=folium.DivIcon(
+                    class_name="nr-abschnitt",
                     html=(
-                        '<div style="font:bold 11px sans-serif;color:#fff;background:#222;'
-                        "border-radius:8px;width:16px;height:16px;line-height:16px;"
-                        f'text-align:center;margin:-8px 0 0 -8px">{row["top"]}</div>'
-                    )
+                        '<div style="font:bold 10px sans-serif;color:#fff;'
+                        f"background:{COLOURS[row['klasse']]};border:1.5px solid #222;"
+                        "border-radius:8px;width:24px;height:15px;line-height:15px;"
+                        'text-align:center;margin:-9px 0 0 -13px">'
+                        f"{row['klasse'][0]}{row['top']}</div>"
+                    ),
                 ),
             ).add_to(section_layer)
 
@@ -239,28 +256,49 @@ def _(COLOURS, PolyLineOffset, folium, section_map, stop_map, tooltip):
             folium.Marker(
                 [row["lat"], row["lon"]],
                 icon=folium.DivIcon(
+                    class_name="name-halt",
                     html=(
                         '<div style="font:bold 12px sans-serif;white-space:nowrap;'
                         'margin:-8px 0 0 15px;text-shadow:0 0 3px #fff,0 0 3px #fff">'
-                        f"{row['top']}. {row['name']}</div>"
-                    )
+                        f"{row['name']}</div>"
+                    ),
                 ),
             ).add_to(stop_layer)
 
     for group in (no_value, section_layer, stop_layer):
         group.add_to(fmap)
     folium.LayerControl(collapsed=False).add_to(fmap)
+    # Names of the amplifier stops only from NAME_ZOOM on, so that they do not cover the labels
+    # V1-V10 / A1-A10 in the centre of Zurich (after the check by hand, schwagia).
+    NAME_ZOOM = 12
+    fmap.get_root().header.add_child(
+        folium.Element(
+            "<style>.leaflet-marker-icon.name-halt{visibility:hidden}"
+            ".namen-sichtbar .leaflet-marker-icon.name-halt{visibility:visible}</style>"
+        )
+    )
+    fmap.get_root().html.add_child(
+        folium.Element(
+            f"""<script>window.addEventListener("load", function () {{
+              var m = {fmap.get_name()};
+              function names() {{
+                m.getContainer().classList.toggle("namen-sichtbar", m.getZoom() >= {NAME_ZOOM});
+              }}
+              m.on("zoomend", names); names();
+            }});</script>"""
+        )
+    )
     fmap.fit_bounds(
         [
             [stop_map["lat"].min(), stop_map["lon"].min()],
             [stop_map["lat"].max(), stop_map["lon"].max()],
         ]
     )
-    return (fmap,)
+    return NAME_ZOOM, fmap
 
 
 @app.cell
-def _(COLOURS, END, START, fmap, folium, number, period_days, section_map, stop_map):
+def _(COLOURS, END, NAME_ZOOM, START, fmap, folium, number, period_days, section_map, stop_map):
     first, last = period_days(START, END)
 
     def swatch(colour: str, dashed: bool = False) -> str:
@@ -290,8 +328,12 @@ def _(COLOURS, END, START, fmap, folium, number, period_days, section_map, stop_
         gleicher Soll-Fahrzeit (bzw. Halt gleicher Soll-Haltezeit).
       </div>
       <div style="margin-top:6px">
-        Zahl mit dunklem Rand: Top 10 der Verstärker-Abschnitte. Grosser Punkt mit Namen:
-        Verstärker-Halt. Je Richtung eine Linie, rechts der Fahrtrichtung.
+        Dunkler Rand: Top 10, V1–V10 der Verstärker-Abschnitte (grösster Zuwachs), A1–A10 der
+        Absorber-Abschnitte (negativster Zuwachs). Grosser Punkt: Verstärker-Halt, Name ab
+        Zoomstufe {NAME_ZOOM}. Je Richtung eine Linie, rechts der Fahrtrichtung.
+      </div>
+      <div style="margin-top:6px">
+        Abschnitte ohne Wert sind ausgeblendet; einblenden über die Ebenen oben rechts.
       </div>
       <div style="margin-top:6px;color:#555">
         Gerade Linien von Halt zu Halt, keine Gleisgeometrie.
