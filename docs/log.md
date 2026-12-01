@@ -4153,3 +4153,97 @@ Code.
   Bytes hasht als bisher oder wenn `.gitattributes` beim Checkout eine Datei umschreibt.
 - *Folge bei Widerlegung:* (a) `rules_hash` wird korrigiert, nicht der Test. (b) oder (c) Der Befund nennt die Datei
   und den Grund; vor dem Merge wird entschieden, ob neu gebaut wird oder ob die Normalisierung falsch ist.
+
+## 2026-12-01 — Befund: README und Zeilenenden (Issue #66)
+
+Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
+
+- **(a) Zeilenenden: hält.** Der neue Test `test_rules_hash_ignores_line_endings` in `tests/test_build.py` (Commit
+  `7c60327`) war vor der Änderung rot, wie erwartet nur an der Zeile CRLF gegen LF (`assert '37ea4843' ==
+  'c13072c1'`); die Zeile mit den rohen Bytes war schon grün. Nach der Änderung an `rules_hash` (Commit `b3bc286`,
+  `read_bytes().replace(b"\r\n", b"\n")`) grün.
+- **(b) Dateinamen: hält.** Nach der Änderung, einmal geprüft mit `build.sections_parquet()`, `ranking_parquet()` und
+  `stop_ranking_parquet()`: `sections_2025-08_2026-07_a62f7773`, `ranking_2025-08_2026-07_b176f2ef`,
+  `stop_ranking_2025-08_2026-07_b8f2387e`, gleich wie die Dateien in `data/processed/`. Dieselben drei Namen im
+  frischen Clone.
+- **(c) Build: hält.** `uv run build` im bestehenden Ordner nach allen Änderungen: fünfmal `übersprungen`
+  (`download`, `load`, `sections`, `ranking`, `stop_ranking`), 0.5 s.
+- **`git add --renormalize .`** (nach `.gitattributes`, Commit `36acfb8`): ändert keine Datei; gestaged war danach
+  nur `.gitattributes`. `git ls-files --eol` zeigt danach alle Textdateien mit `i/lf` ausser `data/raw/manifest.csv`
+  (`i/mixed`, `attr/-text`, wie entschieden) und drei leeren `.gitkeep`. Die Commits von Hn1016 unter Windows haben
+  also LF im Repository; CRLF entstand nur im Arbeitsverzeichnis durch `core.autocrlf`.
+- **Frischer Clone** (Mac, leerer Ordner im Scratchpad, 2026-12-01):
+  - `git clone https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse.git` und `cd DSP_SBB_Verspaetungsanalyse` wie
+    im README. Weil nur Commit `f0d3212` gepusht war, holte der Agent den Branch mit `git fetch` aus dem lokalen
+    Repository und prüfte `c10acc8` aus (README-Commit).
+  - `uv sync --locked`: ohne Fehler. Der Cache von uv auf dem Rechner war gefüllt, darum dauerte es 0.4 s. Ein
+    Rechner ohne Cache lädt die Pakete; das ist nicht geprüft.
+  - `uv run pytest`: `92 passed, 30 skipped`, alle 30 übersprungenen aus `tests/test_data.py` («derived data not
+    built»). Im bestehenden Ordner mit Daten: `120 passed, 2 xfailed`.
+  - `git ls-files --eol` im Clone wie oben, `git status` leer.
+  - Was hakte: nichts am README. Einzige Meldung war `VIRTUAL_ENV=… does not match the project environment path`,
+    weil die Shell des Agenten die Umgebung des bestehenden Ordners aktiviert hatte; uv ignoriert sie und nimmt die
+    `.venv` im Clone. In einer neuen Shell erscheint die Meldung nicht.
+- **README** (Commit `c10acc8`): fünf Build-Schritte mit `stop_ranking` und seinen Prüfsummen-Dateien, Clone-Ordner
+  `DSP_SBB_Verspaetungsanalyse`, `uv sync --locked`, Beispiel-Dateiname des Zeitraums statt `2026-09`. «September
+  2026: 61 MB» ersetzt durch den Zeitraum (365 Dateien, 0.85 GB, gemessen 2026-12-01), dazu die Grösse der Archive
+  (1.17 bis 1.44 GB je Monat, 16 GB `data/raw`, Messung schwagia 2026-11-12) statt «ca. 1.4 GB als ZIP und ca. 19 GB
+  entpackt». Tabelle «Befehle je Ergebnis» mit den Notebooks 07, 10, 15, 13, 17, 12, 18, 14 und 19
+  (`docs/karte.html`); Abschnitt Windows.
+- **Lizenzen** (abgerufen 2026-12-01):
+  - IstDaten und Haltestellen: Die Datensatz-Seiten
+    [ist-daten-v2](https://data.opentransportdata.swiss/dataset/ist-daten-v2) und
+    [service-point-v2](https://data.opentransportdata.swiss/dataset/service-point-v2) nennen keine Lizenz, sondern
+    die «Nutzungsbedingungen opentransportdata.swiss» ([terms-of-use](https://opentransportdata.swiss/de/terms-of-use/)).
+    Die Seite zeigt keine Version und kein Datum. Im README mit §1, §5.1, §5.2 und §5.3.
+  - data.sbb.ch (`linie-mit-betriebspunkten`, `zugzahlen`, nur Notebooks 11 und 15): Die Metadaten beider Datensätze
+    (API `…/catalog/datasets/<id>`) verweisen im Feld `license` auf `https://data.sbb.ch/page/licence`. Der Text dieser
+    Seite lädt nur mit JavaScript und war weder per Abruf noch über die API lesbar. Im README als **offen**
+    markiert; an schwagia gemeldet.
+- **Grenzen:** Ein Windows-Clone ist nicht geprüft; (a) zeigt es nur an temporären Dateien. Der frische Clone lief
+  ohne Daten und ohne Build (Entscheid 7).
+
+## 2026-12-01 — KI-Einsatz: Issue #66
+
+- **Aufgabe:** README nachführen und die Prüfsumme im Dateinamen unabhängig von Zeilenenden machen, mit
+  `.gitattributes`, Test, frischem Clone und Befund.
+- **Mine:**
+  - das Issue (schwagia).
+  - die Entscheide 1 bis 8 (schwagia): `.gitattributes` und Normalisierung beide; Ausnahme `-text` für das Manifest
+    (Vorschlag Claude Code, übernommen); Dateinamen bleiben; Test dauerhaft über die rohen Bytes statt fester Hashes
+    (schwagia, statt des Vorschlags von Claude Code); einmal `--renormalize`; Lizenzen nur mit Quelle; frischer Clone
+    ohne Build, Build im bestehenden Ordner; `uv sync --locked` (Vorschlag Claude Code, übernommen).
+  - die Erwartungen (a) bis (c) (schwagia).
+  - die gemessenen Werte in Entscheid 7 statt der Schätzung des Agenten: 16 GB `data/raw`, Archive 1.17 bis 1.44 GB,
+    Build gut 4 min Download und etwa 14 min Laden (schwagia, Build am 2026-11-12).
+  - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann Test und Code
+    (schwagia).
+- **Delegated:** Claude Code hat den Plan, die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag), den
+  Test, die Änderung an `rules_hash`, `.gitattributes` und das README geschrieben und den frischen Clone durchgeführt.
+  Entscheide des Agenten:
+  - Normalisiert wird nur `\r\n`, nicht einzelnes `\r`, damit eine Datei mit LF genau die bisherige Prüfsumme behält.
+  - Testdatei mit Leerzeile, Kommentar und Einrückung, damit mehrere Zeilenenden ersetzt werden.
+  - Im README die Zeilen «Stichprobe ansehen» (Notebook 01) und «Notebook bearbeiten» gestrichen, weil die Tabelle
+    nach dem Issue die Ergebnis-Notebooks nennt; «Datenqualität» (02) bleibt. Spalte «Lizenz» umbenannt in
+    «Nutzungsbedingungen», weil keine Quelle eine Standardlizenz nennt. Die Grösse «ca. 19 GB entpackt» gestrichen,
+    weil nicht nachgemessen.
+  - Lizenz von data.sbb.ch: nach dem Abruf der Seite (nur Navigation) zwei Pfade der API von Huwise/Opendatasoft
+    versucht, beide «nicht gefunden»; danach als offen markiert statt weiter gesucht.
+- **Prüfung:**
+  - Test vor der Änderung rot, danach grün (Befund (a)); die Namen nach der Änderung im bestehenden Ordner und im Clone
+    (Befund (b)); `uv run build` (Befund (c)).
+  - Die Nutzungsbedingungen und die Datensatz-Seiten von opentransportdata.swiss hat ein Unteragent von Claude Code
+    (Abruf von Webseiten) gelesen und mit Zitaten berichtet; die Zitate für §1, §5.1 und §5.2 stimmen mit dem Eintrag
+    vom 2026-11-08 überein. Die Metadaten von data.sbb.ch hat der Agent selbst über die API abgerufen.
+  - `uv run pytest` (`120 passed, 2 xfailed`), `ruff check` und `ruff format --check` grün.
+  - Nicht geprüft vom Agenten: der Text der Lizenzseite von data.sbb.ch, ein Clone unter Windows, das README von
+    Hand gelesen durch das Team.
+- **Übernommen und verworfen:**
+  - Verworfen (schwagia): Test (b) mit festen Hashes, weil er bei jeder Regeländerung mitgezogen werden müsste.
+  - Verworfen (schwagia): die Schätzung «rund 17 GB» und «Stunden Download und Rechenzeit» in Entscheid 7; ersetzt
+    durch Messwerte.
+- **Reihenfolge:** Entscheid und Hypothese `f0d3212` gepusht 2026-12-01 16:55:14 (Reflog von
+  `origin/chore/issue-66-readme-zeilenenden`); roter Test `7c60327` 16:55:38, Änderung an `rules_hash` `b3bc286`
+  16:56:08. Die Erwartung ist nicht geändert.
+- **Grösse:** Das Issue schätzt 40–100 Zeilen README und wenige Zeilen Code und Test. Es waren im README 56 Zeilen
+  neu und 26 gestrichen, im Code 6 neu und 2 gestrichen, im Test 12 Zeilen, `.gitattributes` 4 Zeilen.
