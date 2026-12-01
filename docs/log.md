@@ -4194,20 +4194,23 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
   - IstDaten und Haltestellen: Die Datensatz-Seiten
     [ist-daten-v2](https://data.opentransportdata.swiss/dataset/ist-daten-v2) und
     [service-point-v2](https://data.opentransportdata.swiss/dataset/service-point-v2) nennen keine Lizenz, sondern
-    die «Nutzungsbedingungen opentransportdata.swiss» ([terms-of-use](https://opentransportdata.swiss/de/terms-of-use/)).
-    Die Seite zeigt keine Version und kein Datum. Im README mit §1, §5.1, §5.2 und §5.3.
+    die «Nutzungsbedingungen opentransportdata.swiss»
+    ([terms-of-use](https://opentransportdata.swiss/de/terms-of-use/)). Die Seite zeigt keine Version und kein Datum.
+    Im README mit §1, §5.1, §5.2 und §5.3.
   - data.sbb.ch (`linie-mit-betriebspunkten`, `zugzahlen`, nur Notebooks 11 und 15): Die Metadaten beider Datensätze
     (API `…/catalog/datasets/<id>`) verweisen im Feld `license` auf `https://data.sbb.ch/page/licence`. Der Text dieser
     Seite lädt nur mit JavaScript und war weder per Abruf noch über die API lesbar. Im README als **offen**
     markiert; an schwagia gemeldet.
-  - Nachtrag (schwagia, selbst im Browser gelesen, 2026-12-01): Die Seite `https://data.sbb.ch/page/licence/`
-    heisst «Nutzungsbedingungen für die Überlassung von als Open Data definierten Daten der SBB AG», keine
-    Standardlizenz. Ziff. 1 erlaubt aufbereiten, analysieren und publizieren; Ziff. 4.1: «In Publikationen und
-    Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»; Ziff. 4.3: Publikation unter dem Namen
-    der Datennutzerin/des Datennutzers. Im README eingetragen, «offen» entfernt.
-  - Nachtrag (schwagia, selbst im Browser gelesen): §5.3 der Nutzungsbedingungen Open Data lautet «Die Publikation
-    der aufbereiteten Daten und der Analysen hat unter dem Namen der Datennutzerin/des Datennutzers zu erfolgen.» Das
-    README gab den Sinn richtig, aber nicht wörtlich wieder; jetzt als Zitat.
+  - Nachtrag (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft, 2026-12-01): Die Seite
+    `https://data.sbb.ch/page/licence/` heisst «Nutzungsbedingungen für die Überlassung von als Open Data
+    definierten Daten der SBB AG», keine Standardlizenz. Ziff. 1 erlaubt aufbereiten, analysieren und publizieren;
+    Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»;
+    Ziff. 4.3: Publikation unter dem Namen der Datennutzerin/des Datennutzers. Im README eingetragen, «offen»
+    entfernt.
+  - Nachtrag (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft): §5.3 der Nutzungsbedingungen
+    Open Data lautet «Die Publikation der aufbereiteten Daten und der Analysen hat unter dem Namen der
+    Datennutzerin/des Datennutzers zu erfolgen.» Das README gab den Sinn richtig, aber nicht wörtlich wieder; jetzt
+    als Zitat.
 - **Grenzen:** Ein Windows-Clone ist nicht geprüft; (a) zeigt es nur an temporären Dateien. Der frische Clone lief
   ohne Daten und ohne Build (Entscheid 7).
 
@@ -4228,12 +4231,13 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
     «Stichprobe ansehen» und «Notebook bearbeiten» gestrichen, Spalte «Nutzungsbedingungen» statt «Lizenz»,
     «ca. 19 GB entpackt» gestrichen.
   - die Prüfung der Nutzungsbedingungen von data.sbb.ch und von §5.3 bei opentransportdata.swiss im Browser
-    (schwagia, mit Claude in Chrome, 2026-12-01; Wortlaut im Befund), und der Satz im README zum Schnappschuss als
-    fester Stand mit Verweis auf §5.2 und die offene Frage #28 (schwagia).
+    (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft, 2026-12-01; Wortlaut im Befund), und
+    der Satz im README zum Schnappschuss als fester Stand mit Verweis auf §5.2 und die offene Frage #28 (schwagia).
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann Test und Code
     (schwagia).
 - **Delegated:** Claude Code hat den Plan, die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag), den
   Test, die Änderung an `rules_hash`, `.gitattributes` und das README geschrieben und den frischen Clone durchgeführt.
+  Claude (Chat) hat beide Seiten über Claude in Chrome als Gegenprüfung gelesen, gleicher Inhalt.
   Entscheide des Agenten:
   - Normalisiert wird nur `\r\n`, nicht einzelnes `\r`, damit eine Datei mit LF genau die bisherige Prüfsumme behält.
   - Testdatei mit Leerzeile, Kommentar und Einrückung, damit mehrere Zeilenenden ersetzt werden.
@@ -4260,4 +4264,5 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
   `origin/chore/issue-66-readme-zeilenenden`); roter Test `7c60327` 16:55:38, Änderung an `rules_hash` `b3bc286`
   16:56:08. Die Erwartung ist nicht geändert.
 - **Grösse:** Das Issue schätzt 40–100 Zeilen README und wenige Zeilen Code und Test. Es waren im README 68 Zeilen
-  neu und 27 gestrichen (mit den Nutzungsbedingungen von data.sbb.ch), im Code 6 neu und 2 gestrichen, im Test 12 Zeilen, `.gitattributes` 4 Zeilen.
+  neu und 27 gestrichen (mit den Nutzungsbedingungen von data.sbb.ch), im Code 6 neu und 2 gestrichen, im Test
+  12 Zeilen, `.gitattributes` 4 Zeilen.
