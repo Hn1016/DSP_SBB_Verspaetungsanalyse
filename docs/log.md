@@ -3827,6 +3827,31 @@ ergänzt hat, sind so markiert.
      dem Knoten; rechts davon lag der Name auf der Linie nach Uster und nahm V8 und V10 den Platz.
   - Die Legende nennt V1–V10 und A1–A10, die Zoomstufe der Namen, die grauen Namen und dass die Abschnitte ohne Wert
     ausgeblendet sind.
+- **Nachtrag 2026-12-01: Review Hn1016 zum PR** (drei Punkte, nur an der Darstellung; die Zählungen bleiben die
+  Prüfung):
+  1. **Hinweis aus #55 je Abschnitt statt je Halt.** Ersetzt den Hinweis aus Punkt 1 des Nachtrags oben. Im Tooltip
+     der fünf Absorber ab Zürich Hardbrücke und Zürich Wiedikon: «Als Einheit Ankunft A → Ankunft B: x (Klasse y);
+     ein Teil des Werts ist der Abbau der Haltezeit davor.» Die Werte stammen aus der Tabelle «Im Review ergänzt
+     (Hn1016): Einheit «Ankunft A → Ankunft B»» im Befund #55 (Notebook 14) und sind nicht neu geschätzt (Wert als
+     Abschnitt → als Einheit):
+     - A1 Hardbrücke → Zürich HB −0.68 → −0.32, Absorber (etwa die Hälfte);
+     - A6 Hardbrücke → Zürich Altstetten −0.68 → −0.43, Absorber (etwa ein Drittel);
+     - A7 Hardbrücke → Zürich Oerlikon −0.38 → −0.01, neutral (fast der ganze; als Einheit kein Absorber);
+     - A2 Wiedikon → Zürich Enge −1.34 → −1.09, Absorber (etwa ein Fünftel);
+     - A3 Wiedikon → Zürich HB −0.85 → −0.66, Absorber (etwa ein Fünftel).
+  2. **Legende:** «neutral: im Mittel weniger als 0.25 min pro Fahrt über bzw. unter dem Vergleichswert, oder nicht
+     sicher von 0 verschieden» (Regeln #32/#38; die Formulierung ist von schwagia präzisiert). «ohne Wert» heisst
+     «ohne Wert (zu wenige Fahrten oder Betriebstage)».
+  3. **Box «Top 10»** mit drittem Block «Verstärker-Halte»: Name und Zuwachs der vier Halte aus #61. **«Zürich
+     Altstetten» oberhalb statt links vom Knoten**, damit der Name den Punkt von Dietikon Stoffelbach nicht
+     verdeckt. Die Punkte der Verstärker-Halte sind Hindernisse für die grauen Namen.
+     - *Folge, vom Agenten gelöst (von schwagia zu bestätigen):* Das Notebook prüft jetzt für Zoom 10 bis 12, dass
+       kein grauer Name einen Punkt eines Verstärker-Halts berührt. Gerechnet wird mit dem gezeichneten Kreis
+       (Radius 12 px plus halber Rand, 13 px) gegen das Rechteck des Namens. Dabei fiel «Zürich HB» links vom Knoten
+       durch: Der Name liegt bei Zoom 10 und 11 über dem Punkt von Zürich Hardbrücke. Oberhalb geht es auch nicht.
+       Unterhalb läuft der Name in Punkt und Namen von Zürich Stadelhofen. «Zürich HB» steht darum rechts vom Knoten.
+       Die Nummern V/A weichen den grauen Namen ohnehin aus, so verdeckt V9 den Namen nicht mehr (Grund für «links»
+       in Punkt 8 oben).
 
 ## 2026-12-01 — Hypothese: Interaktive Netzkarte (Issue #63, vor der Analyse notiert)
 
@@ -3950,6 +3975,26 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
       Zuordnung geht über die Hinweislinie und die Box.
     - Die Breite der grauen Namen ist geschätzt (5.6 px je Zeichen), nicht gemessen.
   - **Dateigrösse:** `docs/karte.html` jetzt 776'628 Bytes (758 KB).
+- **Nachtrag 2026-12-01: Review Hn1016** (Entscheidung, Nachtrag Review Hn1016):
+  - **Zählungen gleich:** 142/124/128/130 Linien und 4/15/133 Punkte in `docs/karte.html`, beide `assert` halten
+    (Exit-Code 0).
+  - **Hinweis aus #55:** In der Datei steht er genau fünfmal, je einmal bei A1 (−0.32, Absorber), A2 (−1.09,
+    Absorber), A3 (−0.66, Absorber), A6 (−0.43, Absorber) und A7 (−0.01, neutral), beim richtigen Abschnitt. Ein
+    neues `assert` prüft, dass alle fünf Abschnitte der Tabelle auf der Karte gefunden werden und Absorber sind.
+    Fehlt einer oder ist er kein Absorber mehr, etwa nach einem neuen Bau der Rangliste, bricht das Notebook ab.
+  - **Graue Namen und Punkte der Verstärker-Halte:** Die neue Prüfung kann scheitern. Mit «Zürich HB» links
+    scheiterte sie bei Zoom 10 (Abstand 1 px statt 13 px zum Punkt von Zürich Hardbrücke). Probiert für «Zürich
+    HB»: links und oben scheitern, rechts und unten halten; gewählt rechts (siehe Entscheidung). «Zürich Altstetten»
+    oberhalb hält, bei Zoom 10 mit 0.8 px Luft zum Punkt von Zürich Hardbrücke. Zum Punkt von Dietikon Stoffelbach
+    hat der Name jetzt keinen Konflikt mehr; links hatte er ihn bei Zoom 10 überdeckt.
+  - **Screenshots** (Chrome headless, 1400×1000): beim Öffnen alle 20 Nummern lesbar, keine unter einer anderen; die
+    sechs grauen Namen lesbar, keiner über einem Punkt eines Verstärker-Halts. Die Box «Top 10» zeigt die drei
+    Blöcke, die Legende die neuen Zeilen; beide decken keine Linie ab. Bei Zoom 11 und 12 keine Überdeckung.
+  - **Grenze:** Die Prüfung der grauen Namen läuft nur für Zoom 10 bis 12. Bei Zoom 9 (kleineres Fenster) läge
+    «Zürich Altstetten» oberhalb nach derselben Rechnung über den Punkten von Zürich Hardbrücke, Zürich Flughafen und
+    Dietikon Stoffelbach; nicht am Screenshot geprüft. Die Breite der Namen bleibt geschätzt; die 0.8 px Luft bei Zoom 10
+    hängen an dieser Schätzung.
+  - **Dateigrösse:** `docs/karte.html` jetzt 778'853 Bytes (761 KB).
 
 ## 2026-12-01 — KI-Einsatz: Issue #63
 
@@ -3978,6 +4023,10 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     Schein gewählt vom Agenten.
   - die Box «Top 10», dass alle 20 Nummern beim Öffnen sichtbar sein müssen (am Screenshot geprüft), und «Zürich HB»
     und «Zürich Altstetten» links oder oberhalb des Knotens (schwagia).
+  - das Review zum PR (Hn1016, schwagia): Hinweis aus #55 je Abschnitt mit den Werten aus dem Befund #55, Zeilen
+    «neutral» und «ohne Wert» in der Legende, dritter Block «Verstärker-Halte» in der Box, «Zürich Altstetten»
+    oberhalb, Punkte der Verstärker-Halte als Hindernisse für die grauen Namen (Hn1016). Die Präzisierung der
+    Formulierung zu «neutral» ist von schwagia.
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
     (schwagia).
 - **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
@@ -3987,6 +4036,10 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     Umschalten der Lage per CSS-Klasse nach der Zoomstufe; «Zürich Stadelhofen» unter dem Knoten. Die Hinweislinien
     weichen von der Vorgabe «entlang der Linie verschieben» ab, weil fünf Linien bei Zoom 10 kürzer sind als eine
     Nummer.
+  - Nach dem Review Hn1016: Die grauen Namen werden für Zoom 10 bis 12 mit `assert` gegen die gezeichneten Kreise
+    der Verstärker-Halte geprüft. «Zürich HB» steht rechts vom Knoten, weil links und oben die Prüfung scheitern (von
+    schwagia zu bestätigen). Die fünf Abschnitte des Hinweises aus #55 werden mit `assert` gesucht. Die Werte sind
+    als Tabelle im Notebook abgeschrieben, nicht aus Notebook 14 eingelesen.
   - Gezählt wird in der geschriebenen HTML-Datei über die CSS-Klasse (`class_name`) jeder Linie und jedes Punkts,
     nicht an der Tabelle oder an Python-Objekten. Zusätzlich prüft ein zweites `assert`, dass die Ranglisten-Dateien
     selbst die erwarteten Zahlen haben.
@@ -4026,4 +4079,4 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   nicht geändert.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
   Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
-  Lage der Nummern je Zoomstufe und der Box «Top 10» 664.
+  Lage der Nummern je Zoomstufe und der Box «Top 10» 664; nach dem Review Hn1016 707.
