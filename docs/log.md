@@ -4081,6 +4081,215 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
   Lage der Nummern je Zoomstufe und der Box «Top 10» 664; nach dem Review Hn1016 707.
 
+## 2026-12-01 — Entscheidung: README und Zeilenenden (Issue #66)
+
+Anlass: Issue #66 (schwagia), Nachtrag zu #61 (Log 2026-11-29): Unter Windows mit `core.autocrlf` ergibt
+`build.rules_hash` eine andere Prüfsumme im Dateinamen (157bd6b0 statt b8f2387e), bei gleichen Zahlen. Dazu ist das
+README veraltet (vier statt fünf Build-Schritte, falscher Ordnername, alte Zahlen). Entscheide von schwagia am
+2026-12-01, nach dem Plan von Claude Code; die als «vom Agenten ergänzt» markierten Alternativen stammen von Claude
+Code.
+
+1. **Beides: `.gitattributes` und normalisierte Prüfsumme (schwagia):** `.gitattributes` mit `* text=auto eol=lf`,
+   und `rules_hash` ersetzt vor dem Hashen `\r\n` durch `\n`.
+   - *Begründung:* `.gitattributes` wirkt erst nach einem neuen Checkout. Die Normalisierung macht den Namen auch in
+     bestehenden Windows-Clones gleich, ohne dass jemand neu klont.
+   - *Alternative:* nur `.gitattributes`. Verworfen: Bestehende Clones mit CRLF behalten den abweichenden Namen.
+   - *Alternative:* nur die Normalisierung. Verworfen: Andere Werkzeuge (Diffs, ruff, Notebooks) sähen weiter
+     verschiedene Zeilenenden je System.
+   - *Alternative (vom Agenten ergänzt):* die Prüfsumme über den Python-Quelltext nach `ast` statt über die Bytes.
+     Verworfen: mehr Code, und Kommentare oder Formatierung zählten nicht mehr als Regeländerung.
+2. **Ausnahme für das Manifest (schwagia):** zusätzlich `data/raw/manifest.csv -text` in `.gitattributes`.
+   - *Begründung:* `data/raw` wird nur gelesen. Das Manifest hat heute gemischte Zeilenenden (16 Zeilen CRLF von
+     `csv.writer` in `download.append_manifest`, 3 Zeilen LF). Mit `-text` bleibt es Byte für Byte so, wie `download`
+     es schreibt. Es geht in keine Prüfsumme ein.
+   - *Alternative (vom Agenten ergänzt):* das Manifest von `--renormalize` auf LF umschreiben lassen. Verworfen:
+     ändert eine Datei in `data/raw`, und jeder weitere Download hängt wieder CRLF-Zeilen an.
+3. **Bestehende Dateinamen bleiben gleich (schwagia):** Die Regel-Dateien im Repository haben LF, die Normalisierung
+   ändert ihre Prüfsumme also nicht: `sections_…_a62f7773`, `ranking_…_b176f2ef`, `stop_ranking_…_b8f2387e`. Niemand
+   muss neu bauen.
+   - *Alternative (vom Agenten ergänzt):* die Prüfsumme über eine neue Fassung (z. B. mit Versionspräfix) bilden.
+     Verworfen: Alle müssten neu bauen, ohne dass sich eine Zahl ändert.
+   - *Nachtrag (Review Hn1016, 2026-12-01):* gilt für Mac und Linux. Wer unter Windows mit `core.autocrlf` vor #66
+     gebaut hat, baut einmal neu (z. B. hasan8953, `stop_ranking_…_157bd6b0`, Nachtrag #61). Von schwagia
+     übersehen.
+4. **Test der Prüfsumme dauerhaft, nicht mit festen Hashes (schwagia):** Der Test in `tests/test_build.py` prüft mit
+   temporären Dateien, dass für eine Datei mit LF `rules_hash == sha256(rohe Bytes)[:8]` gilt und dieselbe Datei mit
+   CRLF denselben Wert ergibt. Die heutigen Namen werden einmal nach der Änderung geprüft, das Ergebnis steht im
+   Befund.
+   - *Begründung:* Ein Test mit festen Hashes schlägt bei jeder künftigen Regeländerung fehl und muss mitgezogen
+     werden. Die Gleichung mit den rohen Bytes gilt dauerhaft und zeigt dasselbe: Für LF-Dateien ändert sich nichts.
+   - *Alternative (vom Agenten vorgeschlagen):* feste Hashes mit Kommentar «bei Regeländerung mitziehen». Verworfen
+     aus diesem Grund.
+5. **Einmal `git add --renormalize .` (schwagia):** nach dem Anlegen von `.gitattributes`. Erwartet wird mit Entscheid
+   2, dass sich keine Datei ändert (Hn1016 hat unter Windows committet; `git ls-files --eol` zeigt vor der Änderung
+   ausser dem Manifest nur `i/lf`). Das Ergebnis steht im Befund.
+6. **Lizenzen im README nicht raten (schwagia):** je Datensatz mit Quelle (URL und Abrufdatum). Was der Agent nicht
+   prüfen kann, steht als «offen» im README und wird schwagia gemeldet.
+   - *Alternative:* den Platzhalter stehen lassen. Verworfen: Das Issue verlangt, ihn zu ersetzen.
+7. **Frischer Clone und Build (schwagia):** Frischer Clone auf dem Mac in einen leeren Ordner, dann
+   `uv sync --locked` und `uv run pytest` ohne Daten (Datentests übersprungen); kein voller Build dort, weil die
+   Rohdaten gross sind: `data/raw` hatte am 2026-11-12 16 GB (`du -sh`, schwagia), die 12 Monats-ZIPs laut
+   Build-Ausgabe je zwischen 1.17 und 1.44 GB. Der Build mit allen fünf Schritten läuft im bestehenden Ordner, Erwartung
+   «übersprungen».
+   - *Alternative:* voller Build im frischen Clone. Verworfen: nochmals 16 GB Download und etwa 20 Minuten Bau (Build am
+     2026-11-12: Download gut 4 min, Laden etwa 14 min), ohne neue Erkenntnis, weil die Pipeline mit #61 bereits
+     gelaufen ist.
+8. **README mit `uv sync --locked` (schwagia):** statt `uv sync`, wie in Entscheid 7 und in CI. Bricht ab, wenn
+   `uv.lock` nicht zu `pyproject.toml` passt, statt die Sperrdatei still zu ändern.
+
+## 2026-12-01 — Hypothese: README und Zeilenenden (Issue #66, vor der Analyse notiert)
+
+- **Erwartung (schwagia):**
+  - **(a) Zeilenenden:** `rules_hash` ergibt für eine Datei mit CRLF und dieselbe Datei mit LF denselben Wert, und für
+    die LF-Datei gilt `rules_hash == sha256(rohe Bytes)[:8]`. Geprüft in `tests/test_build.py` mit zwei temporären
+    Dateien; der Test wird vor der Änderung an `rules_hash` geschrieben und ist dann rot (der Teil mit den rohen
+    Bytes ist schon vorher grün).
+  - **(b) Dateinamen:** Nach der Änderung heissen die Dateien unverändert `sections_2025-08_2026-07_a62f7773`,
+    `ranking_2025-08_2026-07_b176f2ef` und `stop_ranking_2025-08_2026-07_b8f2387e`. Einmal geprüft, Ergebnis im
+    Befund.
+  - **(c) Build:** `uv run build` im bestehenden Ordner meldet für alle fünf Schritte «übersprungen».
+- **Was schon bekannt ist:** die heutigen Hashes (vor der Änderung mit `build.rules_hash` berechnet) und dass die
+  Regel-Dateien im Index LF haben (`git ls-files --eol`). (b) und (c) folgen also aus (a), wenn die Normalisierung
+  nichts anderes als `\r\n` berührt.
+- **Was die Prüfung kann:** (a) scheitert, wenn die Normalisierung fehlt oder auch einzelne `\r` oder `\n` verändert.
+  (b) und (c) scheitern, wenn eine Regel-Datei im Arbeitsverzeichnis doch `\r\n` enthält, wenn `rules_hash` andere
+  Bytes hasht als bisher oder wenn `.gitattributes` beim Checkout eine Datei umschreibt.
+- *Folge bei Widerlegung:* (a) `rules_hash` wird korrigiert, nicht der Test. (b) oder (c) Der Befund nennt die Datei
+  und den Grund; vor dem Merge wird entschieden, ob neu gebaut wird oder ob die Normalisierung falsch ist.
+
+## 2026-12-01 — Befund: README und Zeilenenden (Issue #66)
+
+Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
+
+- **(a) Zeilenenden: hält.** Der neue Test `test_rules_hash_ignores_line_endings` in `tests/test_build.py` (Commit
+  `7c60327`) war vor der Änderung rot, wie erwartet nur an der Zeile CRLF gegen LF (`assert '37ea4843' ==
+  'c13072c1'`); die Zeile mit den rohen Bytes war schon grün. Nach der Änderung an `rules_hash` (Commit `b3bc286`,
+  `read_bytes().replace(b"\r\n", b"\n")`) grün.
+- **(b) Dateinamen: hält.** Nach der Änderung, einmal geprüft mit `build.sections_parquet()`, `ranking_parquet()` und
+  `stop_ranking_parquet()`: `sections_2025-08_2026-07_a62f7773`, `ranking_2025-08_2026-07_b176f2ef`,
+  `stop_ranking_2025-08_2026-07_b8f2387e`, gleich wie die Dateien in `data/processed/`. Dieselben drei Namen im
+  frischen Clone.
+- **(c) Build: hält.** `uv run build` im bestehenden Ordner nach allen Änderungen: fünfmal `übersprungen`
+  (`download`, `load`, `sections`, `ranking`, `stop_ranking`), 0.5 s.
+- **`git add --renormalize .`** (nach `.gitattributes`, Commit `36acfb8`): ändert keine Datei; gestaged war danach
+  nur `.gitattributes`. `git ls-files --eol` zeigt danach alle Textdateien mit `i/lf` ausser `data/raw/manifest.csv`
+  (`i/mixed`, `attr/-text`, wie entschieden) und drei leeren `.gitkeep`. Die Commits von Hn1016 unter Windows haben
+  also LF im Repository; CRLF entstand nur im Arbeitsverzeichnis durch `core.autocrlf`.
+- **Frischer Clone** (Mac, leerer Ordner im Scratchpad, 2026-12-01):
+  - `git clone https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse.git` und `cd DSP_SBB_Verspaetungsanalyse` wie
+    im README. Weil nur Commit `f0d3212` gepusht war, holte der Agent den Branch mit `git fetch` aus dem lokalen
+    Repository und prüfte `c10acc8` aus (README-Commit).
+  - `uv sync --locked`: ohne Fehler. Der Cache von uv auf dem Rechner war gefüllt, darum dauerte es 0.4 s. Ein
+    Rechner ohne Cache lädt die Pakete; das ist nicht geprüft.
+  - `uv run pytest`: `92 passed, 30 skipped`, alle 30 übersprungenen aus `tests/test_data.py` («derived data not
+    built»). Im bestehenden Ordner mit Daten: `120 passed, 2 xfailed`.
+  - `git ls-files --eol` im Clone wie oben, `git status` leer.
+  - Was hakte: nichts am README. Einzige Meldung war `VIRTUAL_ENV=… does not match the project environment path`,
+    weil die Shell des Agenten die Umgebung des bestehenden Ordners aktiviert hatte; uv ignoriert sie und nimmt die
+    `.venv` im Clone. In einer neuen Shell erscheint die Meldung nicht.
+- **README** (Commit `c10acc8`): fünf Build-Schritte mit `stop_ranking` und seinen Prüfsummen-Dateien, Clone-Ordner
+  `DSP_SBB_Verspaetungsanalyse`, `uv sync --locked`, Beispiel-Dateiname des Zeitraums statt `2026-09`. «September
+  2026: 61 MB» ersetzt durch den Zeitraum (365 Dateien, 0.85 GB, gemessen 2026-12-01), dazu die Grösse der Archive
+  (1.17 bis 1.44 GB je Monat, 16 GB `data/raw`, Messung schwagia 2026-11-12) statt «ca. 1.4 GB als ZIP und ca. 19 GB
+  entpackt». Tabelle «Befehle je Ergebnis» mit den Notebooks 07, 10, 15, 13, 17, 12, 18, 14 und 19
+  (`docs/karte.html`); Abschnitt Windows.
+- **Lizenzen** (abgerufen 2026-12-01):
+  - IstDaten und Haltestellen: Die Datensatz-Seiten
+    [ist-daten-v2](https://data.opentransportdata.swiss/dataset/ist-daten-v2) und
+    [service-point-v2](https://data.opentransportdata.swiss/dataset/service-point-v2) nennen keine Lizenz, sondern
+    die «Nutzungsbedingungen opentransportdata.swiss»
+    ([terms-of-use](https://opentransportdata.swiss/de/terms-of-use/)). Die Seite zeigt keine Version und kein Datum.
+    Im README mit §1, §5.1, §5.2 und §5.3.
+  - data.sbb.ch (`linie-mit-betriebspunkten`, `zugzahlen`, nur Notebooks 11 und 15): Die Metadaten beider Datensätze
+    (API `…/catalog/datasets/<id>`) verweisen im Feld `license` auf `https://data.sbb.ch/page/licence`. Der Text dieser
+    Seite lädt nur mit JavaScript und war weder per Abruf noch über die API lesbar. Im README als **offen**
+    markiert; an schwagia gemeldet.
+  - Nachtrag (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft, 2026-12-01): Die Seite
+    `https://data.sbb.ch/page/licence/` heisst «Nutzungsbedingungen für die Überlassung von als Open Data
+    definierten Daten der SBB AG», keine Standardlizenz. Ziff. 1 erlaubt aufbereiten, analysieren und publizieren;
+    Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»;
+    Ziff. 4.3: Publikation unter dem Namen der Datennutzerin/des Datennutzers. Im README eingetragen, «offen»
+    entfernt.
+  - Nachtrag (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft): §5.3 der Nutzungsbedingungen
+    Open Data lautet «Die Publikation der aufbereiteten Daten und der Analysen hat unter dem Namen der
+    Datennutzerin/des Datennutzers zu erfolgen.» Das README gab den Sinn richtig, aber nicht wörtlich wieder; jetzt
+    als Zitat.
+- **Nach dem Review Hn1016 (PR #67, 2026-12-01):**
+  - Windows: Ein Clone, der vor #66 mit `core.autocrlf` gebaut hat, hat Dateien mit der alten Prüfsumme und baut
+    einmal neu (Nachtrag zu Entscheid 3). README im Abschnitt Windows nachgeführt. Geprüft in `build.py`: Jeder der
+    drei Schritte `sections`, `ranking`, `stop_ranking` baut, wenn die Datei mit der aktuellen Prüfsumme fehlt, und
+    löscht danach alle anderen Dateien mit demselben Präfix (`<Schritt>_<Start>_<Ende>*.parquet`). Weil unter
+    Windows alle Regel-Dateien CRLF hatten, sind alle drei Prüfsummen betroffen.
+  - data.sbb.ch: README ergänzt, dass `fetch_sbb_dataset` den neuesten lokalen Schnappschuss nimmt und sonst den
+    aktuellen Stand lädt, und dass die Notebooks 11 und 15 nur mit dem Stand vom 2026-11-14 die Zahlen des Befunds
+    #42 ergeben. Datum und Prüfsummen geprüft: `497f0e22…` und `5da2d8bf…` stehen gleich in
+    `data/raw/manifest.csv` (Abruf 2026-11-14) und in Notebook 11 (`FINDING_SHA256`); Notebook 15 prüft nur
+    `linie-mit-betriebspunkten`, weil es nur diesen Datensatz liest. Im Log steht bei #42 nur «Prüfsummen in
+    `data/raw/manifest.csv`», nicht die Werte. Beide Notebooks zeigen bei anderer Prüfsumme den Hinweis «Anderer
+    Stand als im Befund #42». Tabelle «Befehle je Ergebnis» um die Notebooks 11 (#42) und 16 (#54) ergänzt.
+  - Auszug im Release für data.sbb.ch als eigenes Issue (Entscheid schwagia nach Review Hn1016).
+- **Grenzen:** Ein Windows-Clone ist nicht geprüft; (a) zeigt es nur an temporären Dateien. Auch der einmalige
+  Neubau unter Windows nach #66 ist nicht geprüft. Der frische Clone lief ohne Daten und ohne Build (Entscheid 7).
+
+## 2026-12-01 — KI-Einsatz: Issue #66
+
+- **Aufgabe:** README nachführen und die Prüfsumme im Dateinamen unabhängig von Zeilenenden machen, mit
+  `.gitattributes`, Test, frischem Clone und Befund.
+- **Mine:**
+  - das Issue (schwagia).
+  - die Entscheide 1 bis 8 (schwagia): `.gitattributes` und Normalisierung beide; Ausnahme `-text` für das Manifest
+    (Vorschlag Claude Code, übernommen); Dateinamen bleiben; Test dauerhaft über die rohen Bytes statt fester Hashes
+    (schwagia, statt des Vorschlags von Claude Code); einmal `--renormalize`; Lizenzen nur mit Quelle; frischer Clone
+    ohne Build, Build im bestehenden Ordner; `uv sync --locked` (Vorschlag Claude Code, übernommen).
+  - die Erwartungen (a) bis (c) (schwagia).
+  - die gemessenen Werte in Entscheid 7 statt der Schätzung des Agenten: 16 GB `data/raw`, Archive 1.17 bis 1.44 GB,
+    Build gut 4 min Download und etwa 14 min Laden (schwagia, Build am 2026-11-12).
+  - die Bestätigung der drei README-Entscheide des Agenten (schwagia, 2026-12-01, nach dem Lesen): Zeilen
+    «Stichprobe ansehen» und «Notebook bearbeiten» gestrichen, Spalte «Nutzungsbedingungen» statt «Lizenz»,
+    «ca. 19 GB entpackt» gestrichen.
+  - die Prüfung der Nutzungsbedingungen von data.sbb.ch und von §5.3 bei opentransportdata.swiss im Browser
+    (schwagia, selbst im Browser gelesen; mit Claude in Chrome gegengeprüft, 2026-12-01; Wortlaut im Befund), und
+    der Satz im README zum Schnappschuss als fester Stand mit Verweis auf §5.2 und die offene Frage #28 (schwagia).
+  - das Review zum PR #67 (Hn1016): Neubau unter Windows nach #66, Stand der Daten von data.sbb.ch, Notebooks 11
+    und 16 in der Tabelle. Die Annahme der beiden Review-Punkte von Hn1016 und der Entscheid, den Release-Auszug in
+    ein eigenes Issue zu verschieben (schwagia).
+  - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann Test und Code
+    (schwagia).
+- **Delegated:** Claude Code hat den Plan, die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag), den
+  Test, die Änderung an `rules_hash`, `.gitattributes` und das README geschrieben und den frischen Clone durchgeführt.
+  Claude (Chat) hat beide Seiten über Claude in Chrome als Gegenprüfung gelesen, gleicher Inhalt.
+  Nach dem Review hat Claude Code das Löschen in `build.py` und Datum und Prüfsummen in Manifest und Notebooks geprüft
+  und die README-Sätze geschrieben; dabei präzisiert: `fetch_sbb_dataset` lädt den aktuellen Stand nur, wenn lokal
+  kein Schnappschuss liegt, und Notebook 15 prüft nur `linie-mit-betriebspunkten`.
+  Entscheide des Agenten:
+  - Normalisiert wird nur `\r\n`, nicht einzelnes `\r`, damit eine Datei mit LF genau die bisherige Prüfsumme behält.
+  - Testdatei mit Leerzeile, Kommentar und Einrückung, damit mehrere Zeilenenden ersetzt werden.
+  - Im README die Zeilen «Stichprobe ansehen» (Notebook 01) und «Notebook bearbeiten» gestrichen, weil die Tabelle
+    nach dem Issue die Ergebnis-Notebooks nennt; «Datenqualität» (02) bleibt. Spalte «Lizenz» umbenannt in
+    «Nutzungsbedingungen», weil keine Quelle eine Standardlizenz nennt. Die Grösse «ca. 19 GB entpackt» gestrichen,
+    weil nicht nachgemessen.
+  - Lizenz von data.sbb.ch: nach dem Abruf der Seite (nur Navigation) zwei Pfade der API von Huwise/Opendatasoft
+    versucht, beide «nicht gefunden»; danach als offen markiert statt weiter gesucht.
+- **Prüfung:**
+  - Test vor der Änderung rot, danach grün (Befund (a)); die Namen nach der Änderung im bestehenden Ordner und im Clone
+    (Befund (b)); `uv run build` (Befund (c)).
+  - Die Nutzungsbedingungen und die Datensatz-Seiten von opentransportdata.swiss hat ein Unteragent von Claude Code
+    (Abruf von Webseiten) gelesen und mit Zitaten berichtet; die Zitate für §1, §5.1 und §5.2 stimmen mit dem Eintrag
+    vom 2026-11-08 überein. Die Metadaten von data.sbb.ch hat der Agent selbst über die API abgerufen.
+  - `uv run pytest` (`120 passed, 2 xfailed`), `ruff check` und `ruff format --check` grün.
+  - Nicht geprüft vom Agenten: der Text der Lizenzseite von data.sbb.ch, ein Clone unter Windows, das README von
+    Hand gelesen durch das Team.
+- **Übernommen und verworfen:**
+  - Verworfen (schwagia): Test (b) mit festen Hashes, weil er bei jeder Regeländerung mitgezogen werden müsste.
+  - Verworfen (schwagia): die Schätzung «rund 17 GB» und «Stunden Download und Rechenzeit» in Entscheid 7; ersetzt
+    durch Messwerte.
+- **Reihenfolge:** Entscheid und Hypothese `f0d3212` gepusht 2026-12-01 16:55:14 (Reflog von
+  `origin/chore/issue-66-readme-zeilenenden`); roter Test `7c60327` 16:55:38, Änderung an `rules_hash` `b3bc286`
+  16:56:08. Die Erwartung ist nicht geändert.
+- **Grösse:** Das Issue schätzt 40–100 Zeilen README und wenige Zeilen Code und Test. Es waren im README 68 Zeilen
+  neu und 27 gestrichen (mit den Nutzungsbedingungen von data.sbb.ch), im Code 6 neu und 2 gestrichen, im Test
+  12 Zeilen, `.gitattributes` 4 Zeilen. Nach dem Review Hn1016 im README 80 Zeilen neu und 28 gestrichen.
+
 ## 2026-12-01 — Hypothese: Zentrale Zahlen mit einem zweiten Rechenweg (Issue #64, vor der Analyse notiert)
 
 Basis wie in den Originalen: Zürcher Abschnitte mit Wert, 1.8.2025 bis 31.7.2026. Jede Zahl wird mit einem anderen

@@ -14,14 +14,23 @@ Voraussetzung: [uv](https://docs.astral.sh/uv/) (Python 3.13 wird von uv verwalt
 uv 0.13.6 ist Pflicht (`required-version` in `pyproject.toml`, dieselbe Version wie in CI); aktualisieren mit `uv self update 0.13.6`.
 
 ```bash
-git clone <repo-url>
-cd DSP
-uv sync
+git clone https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse.git
+cd DSP_SBB_Verspaetungsanalyse
+uv sync --locked  # Umgebung genau nach uv.lock; bricht ab, wenn uv.lock nicht zu pyproject.toml passt
+uv run pytest     # ohne Daten: die Datentests werden übersprungen
 uv run build      # Rohdaten laden und Parquet erzeugen (siehe Datenbeschaffung)
-uv run pytest
 ```
 
 Bei jedem Pull Request und jedem Push auf `main` laufen die Tests automatisch (GitHub Actions, Check `tests`); die Datentests werden dort übersprungen.
+
+### Windows
+
+- Zeilenenden: `.gitattributes` legt LF für alle Textdateien fest (`* text=auto eol=lf`, Issue #66); ein neuer
+  Clone hat darum auch unter Windows LF. Die Prüfsumme im Dateinamen (`build.rules_hash`) liest zudem CRLF als LF:
+  Ab jetzt ergibt auch ein Clone mit `core.autocrlf` dieselben Dateinamen wie Mac und Linux. Wer unter Windows vor
+  Issue #66 gebaut hat, hat Dateien mit der alten Prüfsumme (z. B. `stop_ranking_…_157bd6b0`); `uv run build` baut
+  `sections`, `ranking` und `stop_ranking` einmal neu und löscht die alten Dateien desselben Zeitraums.
+- `uv run pytest` läuft seit Issue #51 ohne `PYTHONUTF8`.
 
 ## Datenbeschaffung
 
@@ -37,27 +46,32 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
 ```
 
 - Der Zeitraum steht nur in `src/sbb_delays/period.py` (1.8.2025 bis 31.7.2026, Issue #33).
-- `build` führt vier Schritte der Reihe nach aus und druckt pro Schritt eine Zeile, `gebaut` oder `übersprungen`:
+- `build` führt fünf Schritte der Reihe nach aus und druckt pro Schritt eine Zeile, `gebaut` oder `übersprungen`:
   1. `download` lädt die Monatsarchive IstDaten (v2) und die Haltestellen (Service Points) nach `data/raw/`.
   2. `load` wandelt die Monatsarchive in Parquet um (eine Datei pro Betriebstag, nur Züge).
   3. `sections` bildet die Abschnittsfahrten des Zeitraums für die ganze Schweiz
      (`data/processed/sections_<Start>_<Ende>_<Prüfsumme>.parquet`, z. B.
-     `sections_2026-09_2026-09_1a2b3c4d.parquet`; Regeln in `src/sbb_delays/sections.py`, Issue #24).
+     `sections_2025-08_2026-07_a62f7773.parquet`; Regeln in `src/sbb_delays/sections.py`, Issue #24).
   4. `ranking` schreibt für jeden Abschnitt im Kanton Zürich und jedes der 13 Zeitfenster eine Zeile mit Wert
      (Mittel, 95-%-Intervall, Klasse Verstärker/Absorber/neutral, Zuwachs, Rang) oder Grund
      (`data/processed/ranking_<Start>_<Ende>_<Prüfsumme>.parquet`; Regeln und Mindestzahlen in
      `src/sbb_delays/ranking.py`, Issue #38).
+  5. `stop_ranking` schreibt dasselbe für jeden Halt im Kanton Zürich, mit der Haltverspätung und einem Referenzwert
+     je Soll-Haltezeit (`data/processed/stop_ranking_<Start>_<Ende>_<Prüfsumme>.parquet`; Regeln in
+     `src/sbb_delays/stop_ranking.py`, Schwellen und Zeitfenster aus `ranking.py`, Issues #46 und #61).
 - Ein Schritt wird übersprungen, wenn alle seine Zieldateien für den Zeitraum existieren (ZIP und Haltestellen bzw.
-  eine Parquet-Datei pro Tagesdatei im ZIP bzw. die Abschnittsdatei des Zeitraums und der Regeln). Die Prüfsumme
-  (8 Zeichen) geht über den Inhalt von `src/sbb_delays/sections.py` und `src/sbb_delays/quality.py`: Ändert sich eine
-  der Dateien, baut `sections` neu und löscht ältere Abschnittsdateien desselben Zeitraums. `sections` läuft auch,
-  wenn `load` etwas gebaut hat. Die Prüfsumme von `ranking` geht zusätzlich über `src/sbb_delays/ranking.py`;
-  `ranking` läuft auch, wenn `sections` etwas gebaut hat. Fehlt im Archiv ein Kalendertag des Zeitraums, erscheint eine Warnung.
-  Fortschrittsbalken und Warnungen erscheinen auf stderr.
-- Ein zweiter Lauf lädt nichts neu.
+  eine Parquet-Datei pro Tagesdatei im ZIP bzw. die Datei des Zeitraums und der Regeln). Die Prüfsumme (8 Zeichen)
+  geht über den Inhalt der Regel-Dateien: bei `sections` über `sections.py` und `quality.py`, bei `ranking`
+  zusätzlich über `ranking.py`, bei `stop_ranking` über `quality.py`, `ranking.py` und `stop_ranking.py`. Ändert sich
+  eine dieser Dateien, baut der Schritt neu und löscht ältere Dateien desselben Zeitraums. `sections` und
+  `stop_ranking` laufen auch, wenn `load` etwas gebaut hat; `ranking` läuft auch, wenn `sections` etwas gebaut hat.
+  Fehlt im Archiv ein Kalendertag des Zeitraums, erscheint eine Warnung. Fortschrittsbalken und Warnungen erscheinen
+  auf stderr.
+- Ein zweiter Lauf lädt nichts neu und meldet fünfmal `übersprungen`.
 
 - Quelle IstDaten: Monatsarchiv `https://archive.opentransportdata.swiss/istdaten/<Jahr>/ist-daten-v2-<Jahr>-<Monat>.zip`
-  (v2-Format, verfügbar ab 2025-07). Ein Monat ist ca. 1.4 GB als ZIP und ca. 19 GB entpackt.
+  (v2-Format, verfügbar ab 2025-07). Die 12 Archive des Zeitraums sind je 1.17 bis 1.44 GB gross; `data/raw/` hat
+  zusammen rund 16 GB (gemessen 2026-11-12).
 - Haltestellen: ein fester Schnappschuss, Datum und Prüfsumme in `src/sbb_delays/period.py` (zurzeit 2026-10-05).
   Quelle ist der Permalink `https://data.opentransportdata.swiss/dataset/service-point-v2/permalink`; der Anbieter
   aktualisiert die Datei täglich und bietet frühere Fassungen nicht mehr an. Darum lädt `build` einen Auszug des
@@ -65,32 +79,45 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
   [`service-points-2026-10-05`](https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/tag/service-points-2026-10-05)
   dieses Repositorys nach `data/raw/service_points/service-points-ch_<Datum>.csv` und prüft die Prüfsumme. Fehlt
   der Auszug oder weicht die Prüfsumme ab, bricht `build` mit einer Meldung ab. Erzeugt wurde der Auszug mit
-  `download.extract_service_points` (Log 2026-11-08, Issue #26).
+  `download.extract_service_points` (Log 2026-11-08, Issue #26). Der Auszug ist ein fester Stand für die
+  Reproduzierbarkeit der Analyse, keine laufend aktualisierte Publikation (vgl. §5.2 der Nutzungsbedingungen, offene
+  Frage #28).
 - Manifest: Ein Download fügt nur dann eine Zeile hinzu, wenn Datei und Prüfsumme noch nicht im Manifest stehen.
   Ein frischer Klon lässt `data/raw/manifest.csv` darum unverändert.
 - `load` entpackt jeweils nur einen Tag temporär, filtert auf `PRODUKT_ID = 'Zug'` und schreibt
-  typisierte Parquet-Dateien nach `data/processed/istdaten_rail/` (September 2026: 61 MB).
+  typisierte Parquet-Dateien nach `data/processed/istdaten_rail/` (Zeitraum: 365 Dateien, zusammen 0.85 GB).
 - Die Spalte `ZEILE` (Zeilennummer in der Tages-CSV) hält die Haltreihenfolge einer Fahrt fest.
 - Prüfsummen vergleichen: `shasum -a 256 data/raw/istdaten/*.zip` gegen die Spalte `sha256` im Manifest.
 
 ## Befehle je Ergebnis
 
+Die Notebooks lesen die Dateien aus `uv run build`. Erwartungen und Befunde stehen im Projektlog unter dem
+jeweiligen Issue.
+
 | Ergebnis | Befehl |
 |---|---|
 | Alles aus den Rohdaten bauen | `uv run build` (`--force`: `data/processed` neu) |
-| Stichprobe ansehen | `uv run marimo edit notebooks/01_sample.py` |
-| Datenqualität (H1–H5) | `uv run marimo edit notebooks/02_data_quality.py` |
+| Rangliste der Abschnitte mit Referenzwert (Issue #23) | `uv run marimo edit notebooks/07_rangliste_referenzwert.py` |
+| Prüfung der Rangliste aus dem Build (Issue #38) | `uv run marimo edit notebooks/10_rangliste_pruefung.py` |
+| Kennzahlen der Rangliste (Issue #53) | `uv run marimo edit notebooks/15_kennzahlen.py` |
+| Zuordnung der Abschnitte zu data.sbb.ch (Issue #42) | `uv run marimo edit notebooks/11_zuordnung_data_sbb.py` |
+| Stabilität der Rangliste (Issue #48) | `uv run marimo edit notebooks/13_stabilitaet.py` |
+| Muster über Tageszeit, Wochentag und Jahreszeit (Issue #59) | `uv run marimo edit notebooks/17_zeitfenster.py` |
+| Halte: Referenzwert je Soll-Haltezeit (Issue #46) | `uv run marimo edit notebooks/12_referenzwert_halte.py` |
+| Halte: Prüfung der Rangliste aus dem Build (Issue #61) | `uv run marimo edit notebooks/18_halte_rangliste_pruefung.py` |
+| Halt und folgender Abschnitt (Issue #55) | `uv run marimo edit notebooks/14_halt_und_abschnitt.py` |
 | Interaktive Netzkarte `docs/karte.html` (Issue #63) | `uv run python notebooks/19_karte.py` |
+| Datenqualität (H1–H5) | `uv run marimo edit notebooks/02_data_quality.py` |
+| Halte im Zeitraum, die im Schnappschuss fehlen (Issue #54) | `uv run marimo edit notebooks/16_schnappschuss_abdeckung.py` |
 | Tests | `uv run pytest` |
 | Linting | `uv run ruff check . && uv run ruff format --check .` |
-| Notebook bearbeiten | `uv run marimo edit notebooks/<name>.py` |
 
 ## Struktur
 
 ```
 data/raw/         Rohdaten (unverändert, nicht in git) + manifest.csv
 data/processed/   Abgeleitete Daten (Parquet/DuckDB, nicht in git)
-docs/             Anforderungen, Projektlog
+docs/             Anforderungen, Projektlog, Netzkarte (karte.html)
 notebooks/        marimo-Notebooks (Exploration, Ergebnisdarstellung)
 src/sbb_delays/   Wiederverwendbare Logik
 tests/            pytest (Unit- und Datentests)
@@ -98,12 +125,37 @@ tests/            pytest (Unit- und Datentests)
 
 ## Datenquellen und Lizenzen
 
-| Datensatz | Anbieter | Lizenz |
-|---|---|---|
-| IstDaten (Soll-/Ist-Zeiten je Halt) | [opentransportdata.swiss](https://opentransportdata.swiss) | Nutzungsbedingungen opentransportdata.swiss |
-| Haltestellen (Koordinaten, Kanton) | opentransportdata.swiss; Auszug im Release dieses Repositorys | Nutzungsbedingungen opentransportdata.swiss |
-| Zugzahlen pro Streckenabschnitt, Linie, Kilometrierung | [data.sbb.ch](https://data.sbb.ch) | Nutzungsbedingungen data.sbb.ch |
+Abgerufen am 2026-12-01.
 
-> Lizenzangaben beim ersten Download je Datensatz prüfen und präzisieren. Haltestellen: Die Nutzungsbedingungen
-> Open Data von opentransportdata.swiss erlauben, die Daten aufbereitet zu publizieren, mit opentransportdata.swiss
-> als Bezugsort der Rohdaten (§1, §5.1). Der Auszug im Release ist eine solche Aufbereitung.
+| Datensatz | Anbieter, Quelle | Nutzungsbedingungen |
+|---|---|---|
+| IstDaten (Soll-/Ist-Zeiten je Halt) | opentransportdata.swiss, [Ist-Daten v2](https://data.opentransportdata.swiss/dataset/ist-daten-v2) | [Nutzungsbedingungen Open Data](https://opentransportdata.swiss/de/terms-of-use/) (keine Standardlizenz wie CC; auf der Seite ohne Version und Datum) |
+| Haltestellen (Koordinaten, Kanton) | opentransportdata.swiss, [Dienststellen](https://data.opentransportdata.swiss/dataset/service-point-v2); Auszug im Release dieses Repositorys | wie IstDaten |
+| Linie mit Betriebspunkten, Zugzahlen pro Streckenabschnitt (nur Notebooks 11 und 15, nicht im Build) | [data.sbb.ch](https://data.sbb.ch) (`linie-mit-betriebspunkten`, `zugzahlen`) | [Nutzungsbedingungen für die Überlassung von als Open Data definierten Daten der SBB AG](https://data.sbb.ch/page/licence/) (keine Standardlizenz) |
+
+Aus den Nutzungsbedingungen Open Data von opentransportdata.swiss
+(<https://opentransportdata.swiss/de/terms-of-use/>):
+
+- §1: Die bezogenen Daten «dürfen aufbereitet, analysiert und publiziert werden, inkl. Einbezug weiterer Daten».
+  Der Auszug der Haltestellen im Release ist eine solche Aufbereitung (Log 2026-11-08, Issue #26).
+- §5.1: In Publikationen und Analysen ist «die URL opentransportdata.swiss als Bezugsort der Rohdaten anzugeben».
+- §5.3: «Die Publikation der aufbereiteten Daten und der Analysen hat unter dem Namen der Datennutzerin/des
+  Datennutzers zu erfolgen.»
+- §5.2 verlangt, Daten «regelmässig» zu aktualisieren. Für die Auswertung eines festen vergangenen Zeitraums halten
+  wir einen festen Schnappschuss für vertretbar; mit dem Anbieter geklärt ist das nicht (Log 2026-11-08, Frage #28).
+
+Aus den Nutzungsbedingungen für die Überlassung von als Open Data definierten Daten der SBB AG
+(<https://data.sbb.ch/page/licence/>):
+
+- Ziff. 1: Die Daten dürfen aufbereitet, analysiert und publiziert werden.
+- Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»
+- Ziff. 4.3: Publikation unter dem Namen der Datennutzerin bzw. des Datennutzers.
+
+Stand der Daten von data.sbb.ch: Der Anbieter bietet nur den aktuellen Stand an. `download.fetch_sbb_dataset` nimmt
+den neuesten Schnappschuss in `data/raw/data_sbb/` und lädt den aktuellen Stand, wenn dort noch keiner liegt (in einem
+frischen Clone also immer). Die Zahlen der Notebooks 11 und 15 kommen nur mit dem Stand vom 2026-11-14 gleich heraus
+wie im Befund #42 (SHA-256 `linie-mit-betriebspunkten` `497f0e22…`, `zugzahlen` `5da2d8bf…`, vollständig in
+`data/raw/manifest.csv` und Notebook 11; Notebook 15 verwendet nur `linie-mit-betriebspunkten`). Bei einem anderen
+Stand zeigen die Notebooks einen Hinweis «Anderer Stand als im Befund #42».
+
+Die Auslegung stammt vom Team und ist nicht rechtlich geprüft.
