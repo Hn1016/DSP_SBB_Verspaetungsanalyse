@@ -4216,6 +4216,9 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
   - die Erwartungen (a) bis (c) (schwagia).
   - die gemessenen Werte in Entscheid 7 statt der Schätzung des Agenten: 16 GB `data/raw`, Archive 1.17 bis 1.44 GB,
     Build gut 4 min Download und etwa 14 min Laden (schwagia, Build am 2026-11-12).
+  - die Bestätigung der drei README-Entscheide des Agenten (schwagia, 2026-12-01, nach dem Lesen): Zeilen
+    «Stichprobe ansehen» und «Notebook bearbeiten» gestrichen, Spalte «Nutzungsbedingungen» statt «Lizenz»,
+    «ca. 19 GB entpackt» gestrichen.
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann Test und Code
     (schwagia).
 - **Delegated:** Claude Code hat den Plan, die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag), den
