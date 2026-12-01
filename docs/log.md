@@ -4080,3 +4080,76 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
 - **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
   Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
   Lage der Nummern je Zoomstufe und der Box «Top 10» 664; nach dem Review Hn1016 707.
+
+## 2026-12-01 — Entscheidung: README und Zeilenenden (Issue #66)
+
+Anlass: Issue #66 (schwagia), Nachtrag zu #61 (Log 2026-11-29): Unter Windows mit `core.autocrlf` ergibt
+`build.rules_hash` eine andere Prüfsumme im Dateinamen (157bd6b0 statt b8f2387e), bei gleichen Zahlen. Dazu ist das
+README veraltet (vier statt fünf Build-Schritte, falscher Ordnername, alte Zahlen). Entscheide von schwagia am
+2026-12-01, nach dem Plan von Claude Code; die als «vom Agenten ergänzt» markierten Alternativen stammen von Claude
+Code.
+
+1. **Beides: `.gitattributes` und normalisierte Prüfsumme (schwagia):** `.gitattributes` mit `* text=auto eol=lf`,
+   und `rules_hash` ersetzt vor dem Hashen `\r\n` durch `\n`.
+   - *Begründung:* `.gitattributes` wirkt erst nach einem neuen Checkout. Die Normalisierung macht den Namen auch in
+     bestehenden Windows-Clones gleich, ohne dass jemand neu klont.
+   - *Alternative:* nur `.gitattributes`. Verworfen: Bestehende Clones mit CRLF behalten den abweichenden Namen.
+   - *Alternative:* nur die Normalisierung. Verworfen: Andere Werkzeuge (Diffs, ruff, Notebooks) sähen weiter
+     verschiedene Zeilenenden je System.
+   - *Alternative (vom Agenten ergänzt):* die Prüfsumme über den Python-Quelltext nach `ast` statt über die Bytes.
+     Verworfen: mehr Code, und Kommentare oder Formatierung zählten nicht mehr als Regeländerung.
+2. **Ausnahme für das Manifest (schwagia):** zusätzlich `data/raw/manifest.csv -text` in `.gitattributes`.
+   - *Begründung:* `data/raw` wird nur gelesen. Das Manifest hat heute gemischte Zeilenenden (16 Zeilen CRLF von
+     `csv.writer` in `download.append_manifest`, 3 Zeilen LF). Mit `-text` bleibt es Byte für Byte so, wie `download`
+     es schreibt. Es geht in keine Prüfsumme ein.
+   - *Alternative (vom Agenten ergänzt):* das Manifest von `--renormalize` auf LF umschreiben lassen. Verworfen:
+     ändert eine Datei in `data/raw`, und jeder weitere Download hängt wieder CRLF-Zeilen an.
+3. **Bestehende Dateinamen bleiben gleich (schwagia):** Die Regel-Dateien im Repository haben LF, die Normalisierung
+   ändert ihre Prüfsumme also nicht: `sections_…_a62f7773`, `ranking_…_b176f2ef`, `stop_ranking_…_b8f2387e`. Niemand
+   muss neu bauen.
+   - *Alternative (vom Agenten ergänzt):* die Prüfsumme über eine neue Fassung (z. B. mit Versionspräfix) bilden.
+     Verworfen: Alle müssten neu bauen, ohne dass sich eine Zahl ändert.
+4. **Test der Prüfsumme dauerhaft, nicht mit festen Hashes (schwagia):** Der Test in `tests/test_build.py` prüft mit
+   temporären Dateien, dass für eine Datei mit LF `rules_hash == sha256(rohe Bytes)[:8]` gilt und dieselbe Datei mit
+   CRLF denselben Wert ergibt. Die heutigen Namen werden einmal nach der Änderung geprüft, das Ergebnis steht im
+   Befund.
+   - *Begründung:* Ein Test mit festen Hashes schlägt bei jeder künftigen Regeländerung fehl und muss mitgezogen
+     werden. Die Gleichung mit den rohen Bytes gilt dauerhaft und zeigt dasselbe: Für LF-Dateien ändert sich nichts.
+   - *Alternative (vom Agenten vorgeschlagen):* feste Hashes mit Kommentar «bei Regeländerung mitziehen». Verworfen
+     aus diesem Grund.
+5. **Einmal `git add --renormalize .` (schwagia):** nach dem Anlegen von `.gitattributes`. Erwartet wird mit Entscheid
+   2, dass sich keine Datei ändert (Hn1016 hat unter Windows committet; `git ls-files --eol` zeigt vor der Änderung
+   ausser dem Manifest nur `i/lf`). Das Ergebnis steht im Befund.
+6. **Lizenzen im README nicht raten (schwagia):** je Datensatz mit Quelle (URL und Abrufdatum). Was der Agent nicht
+   prüfen kann, steht als «offen» im README und wird schwagia gemeldet.
+   - *Alternative:* den Platzhalter stehen lassen. Verworfen: Das Issue verlangt, ihn zu ersetzen.
+7. **Frischer Clone und Build (schwagia):** Frischer Clone auf dem Mac in einen leeren Ordner, dann
+   `uv sync --locked` und `uv run pytest` ohne Daten (Datentests übersprungen); kein voller Build dort, weil die
+   Rohdaten gross sind: `data/raw` hatte am 2026-11-12 16 GB (`du -sh`, schwagia), die 12 Monats-ZIPs laut
+   Build-Ausgabe je zwischen 1.17 und 1.44 GB. Der Build mit allen fünf Schritten läuft im bestehenden Ordner, Erwartung
+   «übersprungen».
+   - *Alternative:* voller Build im frischen Clone. Verworfen: nochmals 16 GB Download und etwa 20 Minuten Bau (Build am
+     2026-11-12: Download gut 4 min, Laden etwa 14 min), ohne neue Erkenntnis, weil die Pipeline mit #61 bereits
+     gelaufen ist.
+8. **README mit `uv sync --locked` (schwagia):** statt `uv sync`, wie in Entscheid 7 und in CI. Bricht ab, wenn
+   `uv.lock` nicht zu `pyproject.toml` passt, statt die Sperrdatei still zu ändern.
+
+## 2026-12-01 — Hypothese: README und Zeilenenden (Issue #66, vor der Analyse notiert)
+
+- **Erwartung (schwagia):**
+  - **(a) Zeilenenden:** `rules_hash` ergibt für eine Datei mit CRLF und dieselbe Datei mit LF denselben Wert, und für
+    die LF-Datei gilt `rules_hash == sha256(rohe Bytes)[:8]`. Geprüft in `tests/test_build.py` mit zwei temporären
+    Dateien; der Test wird vor der Änderung an `rules_hash` geschrieben und ist dann rot (der Teil mit den rohen
+    Bytes ist schon vorher grün).
+  - **(b) Dateinamen:** Nach der Änderung heissen die Dateien unverändert `sections_2025-08_2026-07_a62f7773`,
+    `ranking_2025-08_2026-07_b176f2ef` und `stop_ranking_2025-08_2026-07_b8f2387e`. Einmal geprüft, Ergebnis im
+    Befund.
+  - **(c) Build:** `uv run build` im bestehenden Ordner meldet für alle fünf Schritte «übersprungen».
+- **Was schon bekannt ist:** die heutigen Hashes (vor der Änderung mit `build.rules_hash` berechnet) und dass die
+  Regel-Dateien im Index LF haben (`git ls-files --eol`). (b) und (c) folgen also aus (a), wenn die Normalisierung
+  nichts anderes als `\r\n` berührt.
+- **Was die Prüfung kann:** (a) scheitert, wenn die Normalisierung fehlt oder auch einzelne `\r` oder `\n` verändert.
+  (b) und (c) scheitern, wenn eine Regel-Datei im Arbeitsverzeichnis doch `\r\n` enthält, wenn `rules_hash` andere
+  Bytes hasht als bisher oder wenn `.gitattributes` beim Checkout eine Datei umschreibt.
+- *Folge bei Widerlegung:* (a) `rules_hash` wird korrigiert, nicht der Test. (b) oder (c) Der Befund nennt die Datei
+  und den Grund; vor dem Merge wird entschieden, ob neu gebaut wird oder ob die Normalisierung falsch ist.
