@@ -9,12 +9,14 @@ def _():
     import math
 
     import marimo as mo
+    import numpy as np
     import polars as pl
     from pyproj import Geod
 
+    from sbb_delays import build
     from sbb_delays.download import service_points_snapshot
 
-    return Geod, math, mo, pl, service_points_snapshot
+    return Geod, build, math, mo, np, pl, service_points_snapshot
 
 
 @app.cell
@@ -86,6 +88,55 @@ def _(Geod, math, p, pl):
     luftlinie = pl.DataFrame(_rows)
     luftlinie.head()
     return (luftlinie,)
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## (1) Spearman zwischen den Fahrplänen
+
+    Original (`notebooks/13_stabilitaet.py`): `scipy.stats.spearmanr` über die Abschnitte mit
+    Wert im ganzen Zeitraum und in beiden Fahrplänen, 390 Abschnitte, 0.979. Hier ohne scipy:
+    Ränge mit polars (`rank("average")`), dann Pearson der Ränge mit numpy. Erwartung: 390
+    Abschnitte und 0.979 auf 3 Nachkommastellen.
+    """)
+    return
+
+
+@app.cell
+def _(build, np, pl):
+    t = pl.read_parquet(build.ranking_parquet())
+    KEY = ["a_id", "b_id"]
+
+    basis = t.filter((pl.col("fenster") == "ganzer Zeitraum") & pl.col("grund").is_null()).select(
+        KEY
+    )
+    f25 = t.filter((pl.col("fenster") == "Fahrplan 2025") & pl.col("grund").is_null()).join(
+        basis, on=KEY
+    )
+    f26 = t.filter((pl.col("fenster") == "Fahrplan 2026") & pl.col("grund").is_null()).join(
+        basis, on=KEY
+    )
+    beide = f25.join(f26, on=KEY, suffix="_2026")
+
+    r = beide.select(
+        pl.col("zuwachs").rank("average").alias("r25"),
+        pl.col("zuwachs_2026").rank("average").alias("r26"),
+    )
+    rho = np.corrcoef(r["r25"], r["r26"])[0, 1]
+    spearman = pl.DataFrame(
+        {
+            "abschnitte": [beide.height],
+            "spearman": [round(rho, 3)],
+            "ungerundet": [rho],
+            # Distinct values per timetable: equal to the number of sections means no tied ranks.
+            "verschieden_2025": [beide["zuwachs"].n_unique()],
+            "verschieden_2026": [beide["zuwachs_2026"].n_unique()],
+            "gehalten": [beide.height == 390 and round(rho, 3) == 0.979],
+        }
+    )
+    spearman.head()
+    return KEY, spearman, t
 
 
 if __name__ == "__main__":
