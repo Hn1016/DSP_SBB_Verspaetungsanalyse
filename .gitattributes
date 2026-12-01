@@ -1,0 +1,4 @@
+# LF for all text files on every system (issue #66); rules_hash also reads CRLF as LF.
+* text=auto eol=lf
+# Raw data stays byte for byte as download writes it (mixed line endings from csv.writer).
+data/raw/manifest.csv -text

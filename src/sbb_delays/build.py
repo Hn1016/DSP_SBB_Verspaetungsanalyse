@@ -105,10 +105,14 @@ RULE_FILES = [Path(sections.__file__), Path(quality.__file__)]
 
 
 def rules_hash(files: Sequence[Path] | None = None) -> str:
-    """First 8 hex characters of SHA-256 over the contents of files (RULE_FILES), in order."""
+    """First 8 hex characters of SHA-256 over the contents of files (RULE_FILES), in order.
+
+    CRLF is read as LF, so a Windows checkout with core.autocrlf gets the same name; for LF
+    files this is the checksum over the raw bytes (issue #66).
+    """
     digest = hashlib.sha256()
     for path in RULE_FILES if files is None else files:
-        digest.update(path.read_bytes())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()[:8]
 
 
