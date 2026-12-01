@@ -4133,3 +4133,34 @@ Alle drei Zahlen stimmen mit dem zweiten Rechenweg überein.
   der Abschnittsdatei steht im Befund #53 (Abweichung 0.000 Prozentpunkte).
 - **Folge für den Bericht:** Die drei Zahlen können so stehen bleiben. Für (1) und (3) gilt die Übereinstimmung auf
   3 Nachkommastellen, für (2) auf 10 m.
+
+## 2026-12-01 — KI-Einsatz: Issue #64
+
+- **Aufgabe:** drei zentrale Zahlen (Spearman zwischen den Fahrplänen, Luftlinie der Top 3, Steigung innerhalb der
+  Abschnitte) mit einem zweiten Rechenweg nachrechnen, Notebook 20 und Befund.
+- **Mine:**
+  - das Issue (Hn1016).
+  - der Kommentar in #64, dass zwei Vorschläge des Issues der Originalweg wären (Spearman schon mit scipy, Anteil
+    schon mit polars), und der Entscheid, (4) wegzulassen und auf die Gegenrechnung aus #53 zu verweisen
+    (hasan8953; die Feststellung kam von Claude Code beim Lesen der Notebooks 13 und 15).
+  - die Wahl von pyproj für die Luftlinie statt Vincenty von Hand (hasan8953, aus zwei Möglichkeiten von Claude
+    Code).
+  - die Hypothese übernommen und den Push freigegeben (hasan8953; Text und die Methode für Spearman von Claude
+    Code, die Erwartungen je Zahl aus dem Issue).
+  - der Code für alle drei Rechnungen, selbst geschrieben und interaktiv in Python ausgeführt (hasan8953):
+    Koordinaten aus dem Schnappschuss mit einem Wörterbuch über den Namen, die Kugel-Formel in Python, pyproj;
+    Spearman mit polars-Rängen und `numpy.corrcoef`; Filter auf Zürich, Referenzwert je Klasse mit
+    `clip(upper_bound=5)`, Zentrieren mit `over` und OLS mit statsmodels.
+  - die Prüfungen nebenher: Namen im Schnappschuss eindeutig (Hinweis von Claude Code), keine gleichen Ränge in
+    beiden Fahrplänen (eigene Idee), keine leeren Werte in x und y (Hinweis von Claude Code).
+  - für die Luftlinie Variante A (pyproj gegen die eigene Kugel, dazu die Kugel gerundet gegen das Original) aus
+    drei Möglichkeiten von Claude Code.
+  - Ablesen und Beurteilen der Ergebnisse je Zahl, einschliesslich der Feststellung, dass die Schätzung von 3 bis
+    13 m zu hoch war und die Richtung trotzdem stimmt (hasan8953).
+- **Delegated:** Claude Code hat die Originalwege in den Notebooks 13 und 15 nachgelesen und je Zahl beschrieben,
+  was das Original rechnet (Basis, Filter, Spalten, Zielzahlen), mit Bausteinen für den Code, aber ohne fertige
+  Lösung. Claude Code hat den Code von hasan8953 in `notebooks/20_zweite_rechnung.py` übertragen (Zellen,
+  Erklärtexte, `_` vor zellinternen Namen, `KEY` und Rangliste nur einmal), je Teil eine Ergebnistabelle mit der
+  Spalte «gehalten» und das `assert` auf eindeutige Namen ergänzt, `marimo check` und `ruff` laufen lassen, die
+  Commits gemacht und den Befund formuliert (von hasan8953 gelesen und freigegeben). `uv add pyproj` hat Claude
+  Code ausgeführt.
