@@ -326,3 +326,15 @@ def test_stop_ranking_follows_its_own_rules_and_drops_the_old_file(env, tmp_path
     assert build.stop_ranking_parquet().exists()
     assert not old.exists()
     assert build.build_stop_ranking() == "übersprungen"
+
+
+def test_rules_hash_ignores_line_endings(tmp_path):
+    # Windows with core.autocrlf checks the rule files out with CRLF (issue #66): the name must
+    # not change. For LF files the checksum stays the one over the raw bytes, so no rebuild.
+    text = 'RULE = "a"\n\n# a comment\ndef f():\n    return 1\n'
+    lf = tmp_path / "lf.py"
+    crlf = tmp_path / "crlf.py"
+    lf.write_bytes(text.encode())
+    crlf.write_bytes(text.replace("\n", "\r\n").encode())
+    assert build.rules_hash([lf]) == hashlib.sha256(lf.read_bytes()).hexdigest()[:8]
+    assert build.rules_hash([crlf]) == build.rules_hash([lf])
