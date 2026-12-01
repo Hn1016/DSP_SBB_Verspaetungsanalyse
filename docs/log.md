@@ -3782,6 +3782,21 @@ ergänzt hat, sind so markiert.
 - **Halte-Rangliste:** Sie ist lokal nicht gebaut und wird mit `build.build_stop_ranking()` aus den Tagesdateien in
   `data/processed/istdaten_rail/` gebaut, weil die Monatsarchive lokal gelöscht sind (wie bei #42). Erwarteter
   Dateiname `stop_ranking_2025-08_2026-07_b8f2387e.parquet` (Befund #61); ein anderer Name wird gemeldet.
+- **Nachtrag 2026-12-01: Darstellung nach der Stichprobe von Hand (schwagia):** vier Änderungen nach der Stichprobe,
+  nur an der Darstellung. Die Zählungen (142/124/128/130 und 4/15/133) bleiben die Prüfung und müssen gleich bleiben.
+  1. **Top 10 der Absorber-Abschnitte** hervorgehoben (Regel #45: die zehn Absorber mit dem negativsten Zuwachs),
+     blau mit dunklem Rand und Beschriftung «A1» bis «A10», Tooltip «Top 10 Absorber Nr. k». Die Verstärker heissen
+     entsprechend «V1» bis «V10». Bei den Absorbern ab Zürich Hardbrücke und Zürich Wiedikon steht im Tooltip der
+     Hinweis aus #55: «Ein Teil des Werts ist der Abbau der Haltezeit davor (etwa die Hälfte an Hardbrücke, ein
+     Fünftel an Wiedikon).» Ergänzt Entscheid 5.
+  2. **Halte nur mit Namen beschriftet**, ohne «1.», «2.»; im Tooltip bleibt «Verstärker-Halt Nr. k». So verwechselt
+     man sie nicht mit den Abschnitten.
+  3. **Ebene «Abschnitte ohne Wert» beim Öffnen ausgeblendet**, über die Ebenen-Auswahl einblendbar. Ergänzt
+     Entscheid 6.
+  4. **Namen der Halte überdecken die Nummern nicht:** Vorgabe «Versatz oder nur ab einer Zoomstufe sichtbar». Wahl
+     des Agenten: Namen erst ab Zoomstufe 12, rechts neben dem Punkt. Ein fester Versatz allein reicht nicht, weil
+     Zürich Hardbrücke beim Öffnen (Zoom etwa 10) mitten zwischen V1, V2, A1 bis A3 liegt.
+  - Die Legende nennt V1–V10 und A1–A10, die Zoomstufe der Namen und dass die Abschnitte ohne Wert ausgeblendet sind.
 
 ## 2026-12-01 — Hypothese: Interaktive Netzkarte (Issue #63, vor der Analyse notiert)
 
@@ -3835,8 +3850,8 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   8 Uster → Zürich Stadelhofen, 9 Zürich Stadelhofen → Stettbach, 10 Zürich Stadelhofen → Uster. Die Nummer folgt
   dem Rang nach der Hauptkennzahl (Ränge 1–6 und 8–11; Rang 7 ist das neutrale Zürich HB → Zürich Hardbrücke, #45).
   Verstärker-Halte: 1 Zürich Hardbrücke, 2 Zürich Flughafen, 3 Dietikon Stoffelbach, 4 Horgen Oberdorf.
-- **Stichprobe von Hand (schwagia):** Top 3 und Zürich Hardbrücke, Tooltip gegen die Befunde #53 und #61. Offen; vom
-  Agenten nicht gemacht.
+- **Stichprobe von Hand (schwagia), gemacht 2026-12-01:** Top 3 der Verstärker-Abschnitte und Zürich Hardbrücke
+  stimmen im Tooltip mit den Befunden #53 und #61 überein. Die Richtung ist an Zürich HB ↔ Zürich Oerlikon geprüft.
 - **Abweichung von Entscheid 7, Hintergrund:** CartoDB Positron liefert ohne API-Schlüssel nur Platzhalter-Kacheln mit
   «API KEY REQUIRED» (HTTP 200, darum kein Fehler; folium warnt beim Lauf «CartoDB tiles now require an API key»).
   Gesehen auf einem Screenshot der ersten Fassung. Entscheid schwagia am 2026-12-01: Esri World Light Gray Canvas
@@ -3857,12 +3872,29 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   - Der Versatz der beiden Richtungen ist in Pixeln (3 px) und darum auch bei kleinem Zoom zu sehen; im Zentrum von
     Zürich überlagern sich die Linien und die Nummern der Top 10 trotzdem, bis man hineinzoomt.
   - «Rechts der Fahrtrichtung» ist aus dem Quelltext von `leaflet-polylineoffset` 1.1.1 abgeleitet (positiver
-    Versatz: Winkel des Segments B→A minus 90°, in Bildschirmkoordinaten rechts), nicht am Bildschirm mit einem
-    bekannten Abschnitt nachgesehen.
+    Versatz: Winkel des Segments B→A minus 90°, in Bildschirmkoordinaten rechts) und von schwagia an Zürich HB ↔
+    Zürich Oerlikon auf der Karte geprüft.
   - Strichstärke und Punktgrösse sind je für Abschnitte und Halte auf den grössten Betrag skaliert (8 px =
     88'031 min bzw. 67'501 min); Linien und Punkte sind darum in der Grösse nicht direkt vergleichbar. Die Legende
     nennt beide Werte.
   - Nur das Fenster «ganzer Zeitraum».
+- **Nachtrag 2026-12-01: Darstellung nach der Stichprobe von Hand** (Entscheidung, Nachtrag):
+  - **Zählungen gleich:** nach den Änderungen wieder in `docs/karte.html` gezählt: 142/124/128/130 Linien und
+    4/15/133 Punkte, beide `assert` halten (Exit-Code 0). Daneben jetzt 20 dunkle Ränder (Klasse `rand`), 20
+    Beschriftungen V1–V10 und A1–A10 (`nr-abschnitt`) und 4 Namen (`name-halt`), die nicht mitzählen.
+  - **Top 10 der Absorber (Regel #45):** A1 Zürich Hardbrücke → Zürich HB (−88'031 min), A2 Zürich Wiedikon → Zürich
+    Enge (−55'990), A3 Zürich Wiedikon → Zürich HB (−34'820), A4 Dietikon Schöneggstrasse → Dietikon, A5
+    Nänikon-Greifensee → Uster, A6 Zürich Hardbrücke → Zürich Altstetten, A7 Zürich Hardbrücke → Zürich Oerlikon,
+    A8 Glanzenberg → Dietikon, A9 Zürich Friesenberg → Zürich Binz, A10 Winterthur Grüze → Winterthur (Ränge 394 bis
+    385). Fünf davon beginnen an Zürich Hardbrücke oder Zürich Wiedikon, wie im Befund #55; diese fünf und keine
+    anderen Absorber tragen den Hinweis aus #55 im Tooltip.
+  - **Screenshot** (Chrome headless): Beim Öffnen sind die Namen der Halte und die Abschnitte ohne Wert
+    ausgeblendet; bei Zoom 12 stehen die vier Namen neben den Punkten, ohne eine Beschriftung V/A zu verdecken. Der
+    erste Versuch blendete die Namen beim Öffnen nicht aus: Die CSS-Regel war schwächer als die von Leaflet und wurde
+    überschrieben; erst auf dem Screenshot bemerkt und korrigiert.
+  - **Grenze:** Beim Öffnen überlagern sich im Zentrum von Zürich die Beschriftungen V1, V2 und A1 bis A3
+    gegenseitig, bis man hineinzoomt.
+  - **Dateigrösse:** `docs/karte.html` jetzt 714'460 Bytes (698 KB).
 
 ## 2026-12-01 — KI-Einsatz: Issue #63
 
@@ -3880,8 +3912,11 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
   - die Erwartung an die Zählungen (142/124/128/130 und 4/15/133) und dass sie im Notebook als `assert` geprüft wird
     (schwagia).
   - der Ersatz für CartoDB Positron: Esri Light Gray (schwagia, aus vier Optionen, die Claude Code vorgelegt hat).
-  - die Stichprobe von Hand: Top 3 und Zürich Hardbrücke, Tooltip gegen #53 und #61 (schwagia, nach dem Lauf; noch
-    offen).
+  - die Stichprobe von Hand: Top 3 und Zürich Hardbrücke, Tooltip gegen #53 und #61, und die Richtung an Zürich HB ↔
+    Zürich Oerlikon (schwagia, nach dem Lauf; alles stimmt).
+  - die vier Änderungen an der Darstellung nach der Stichprobe: Top 10 der Absorber mit A1–A10 und V1–V10 und dem
+    Hinweis aus #55, Halte nur mit Namen, Ebene ohne Wert beim Öffnen ausgeblendet, Namen ohne Überdeckung der
+    Nummern (schwagia). Wahl des Agenten innerhalb der Vorgabe: Namen ab Zoomstufe 12.
   - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
     (schwagia).
 - **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
@@ -3910,7 +3945,10 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
     zu Esri zeigt der Screenshot Hintergrund, Linien, Punkte, Legende und Ebenen-Steuerung.
   - Abruf je einer Kachel von CartoDB, Esri und swisstopo ohne Schlüssel; alle HTTP 200, nur CartoDB mit Platzhalter.
   - `marimo check`, `uv run pytest`, `ruff check` und `ruff format --check` grün.
-  - Nicht geprüft: die Tooltips von Hand gegen die Befunde (Stichprobe schwagia).
+  - Die Tooltips von Hand gegen die Befunde hat schwagia geprüft, nicht der Agent.
+  - Nach den Änderungen an der Darstellung: Zählungen wieder gleich; Screenshots beim Öffnen und bei Zoom 12 (Kopie
+    der Datei im Scratchpad, die auf Zoom 12 springt). Dabei fiel auf, dass die Namen beim Öffnen sichtbar blieben
+    (CSS von Leaflet überschrieb die Regel); korrigiert.
 - **Übernommen und verworfen:**
   - Verworfen: CartoDB Positron, weil die Kacheln ohne Schlüssel Platzhalter sind (siehe Befund).
   - Verworfen (vom Agenten, vor der ersten Fassung): den HTML-Export des Notebooks als Karte zu nehmen; nach der
@@ -3920,5 +3958,5 @@ Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte se
 - **Reihenfolge:** Entscheid und Hypothese `9d994ca` gepusht 2026-12-01 09:39:57 (Reflog von
   `origin/feat/issue-63-karte`); Halte-Rangliste geschrieben 09:40:35; danach Notebook und Karte. Die Erwartung ist
   nicht geändert.
-- **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es sind 361, davon rund 90 für Legende, Tooltip und die
-  Beschriftungen der Top 10 und der Halte.
+- **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
+  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 403.
