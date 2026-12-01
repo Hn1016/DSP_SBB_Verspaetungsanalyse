@@ -3709,3 +3709,374 @@ selbst (`app.run()`, Tabelle `ranking`), nicht aus `stop_ranking.py`.
 - **Grösse:** Das Issue schätzt 150–250 Zeilen in `src`. Es sind 250 (`stop_ranking.py` 206, `build.py` 44). Dazu
   kommen der Test (260), die Fixture (120, etwa die Hälfte Kommentare mit den Rechnungen), die Tests in
   `test_build.py` (+64, davon 16 in bestehenden Tests), Notebook 18 und das Log.
+
+## 2026-12-01 — Entscheidung: Interaktive Netzkarte, Werkzeug und Darstellung (Issue #63)
+
+Anlass: Issue #63 (schwagia), Output der Aufgabenstellung «Interaktive Netzkarte mit Verstärker- und
+Absorber-Abschnitten»; v3, Präsentation: «Zahlen und Karten sind selbsterklärend (Bezugsgrösse, Legende)». Grundlage
+sind die Ranglisten-Dateien der Abschnitte (#38) und Halte (#61) im Fenster «ganzer Zeitraum», die Regel der Top 10
+(#45) und die Koordinaten aus dem Schnappschuss (#54). Alle Entscheide von schwagia; Alternativen, die der Agent
+ergänzt hat, sind so markiert.
+
+1. **Werkzeug folium (Leaflet):** Das Notebook erzeugt die Karte mit folium und speichert sie mit `map.save()` als eine
+   HTML-Datei `docs/karte.html`, mit Tooltips und Ebenen, ohne Server.
+   - *Alternative:* plotly (`scattermap`). Verworfen: schwerere Datei, eher für Diagramme gedacht.
+   - *Alternative (vom Agenten ergänzt):* statische Karte mit matplotlib/geopandas. Verworfen: keine Tooltips, nicht
+     interaktiv, wie es die Aufgabenstellung verlangt.
+   - *Abhängigkeit:* folium steht seit dem Projektgerüst (`fad54cc`) in `pyproject.toml` (`folium>=0.20.0`) und in
+     `uv.lock`, wurde aber bisher nicht verwendet. `uv add folium` am 2026-12-01 ändert keine der beiden Dateien.
+   - *Folge:* Leaflet, folium-Skripte und Kartenkacheln lädt die Seite beim Öffnen aus dem Internet (CDN). Das Issue
+     verlangt «ohne weitere Dateien (ausser Kartenkacheln)»; die Skripte vom CDN sind eine Abweichung, im PR unter
+     «Was vom Issue abweicht».
+2. **Richtungen:** A→B und B→A sind getrennte Abschnitte mit eigener Klasse. Sie werden als zwei Linien seitlich
+   versetzt gezeichnet (`folium.plugins.PolyLineOffset`, wenige Pixel, in Fahrtrichtung rechts).
+   - *Alternative (vom Agenten ergänzt):* eine Linie je Paar mit Pfeil oder beiden Werten im Tooltip. Verworfen: Eine
+     Linie kann nur eine Farbe haben, die beiden Richtungen haben oft verschiedene Klassen.
+   - *Alternative (vom Agenten ergänzt):* gebogene Linien je Richtung. Verworfen: Der Versatz hält die Linie auf der
+     Luftlinie und bleibt beim Zoomen gleich breit.
+3. **Farben:** Verstärker rot, Absorber blau, neutral hellgrau, ohne Wert grau gestrichelt.
+   - *Begründung:* Rot und Blau sind die beiden Richtungen der Abweichung (mehr bzw. weniger Verspätung als der
+     Vergleich); neutral tritt in den Hintergrund. «Ohne Wert» ist kein Messwert und darum gestrichelt, damit es
+     nicht als neutral gelesen wird.
+   - *Alternative (vom Agenten ergänzt):* Farbverlauf nach dem Mittel pro Fahrt. Verworfen: Die Klasse (Intervall und
+     `MIN_EFFECT`, #38) ist die Aussage der Rangliste; ein Verlauf zeigt auch Abschnitte rot, die die Regel neutral
+     nennt (vgl. #45).
+4. **Strichstärke und Punktgrösse:** nach der Wurzel des Betrags des Zuwachses (Hauptkennzahl, Minuten im
+   Zeitraum), skaliert auf 1 bis 8 px; Abschnitte ohne Wert 1 px.
+   - *Begründung:* Der Zuwachs reicht über mehrere Grössenordnungen; linear wären fast alle Linien 1 px.
+   - *Alternative (vom Agenten ergänzt):* linear oder logarithmisch. Verworfen: linear wie eben; logarithmisch
+     macht kleine Werte fast so breit wie grosse und ist bei 0 nicht definiert.
+5. **Hervorhebung:** Die Top 10 der Verstärker-Abschnitte (Regel #45: die zehn Verstärker mit der grössten
+   Hauptkennzahl) bekommen einen dunklen Rand und ihre Nummer 1 bis 10 als Beschriftung. Die 4 Verstärker-Halte (#61)
+   sind grosse Punkte mit Namen.
+   - *Alternative (vom Agenten ergänzt):* Top 10 nach der Hauptkennzahl allein. Verworfen mit #45.
+6. **Ebenen:** Abschnitte, Halte und «ohne Wert» lassen sich einzeln ein- und ausblenden (`LayerControl`).
+   - *Begründung:* Die 130 Abschnitte ohne Wert und die Halte verdecken sonst die Abschnitte im Zentrum von Zürich.
+7. **Hintergrund:** CartoDB Positron.
+   - *Begründung:* hell und ohne kräftige Farben, damit Rot, Blau und Grau der Klassen lesbar bleiben.
+   - *Alternative (vom Agenten ergänzt):* OpenStreetMap-Standard. Verworfen: bunte Hintergrundkarte, Bahnlinien und
+     Strassen in ähnlichen Farben wie die Klassen.
+   - *Nachtrag 2026-12-01 (schwagia, nach dem Push der Hypothese `9d994ca`):* CartoDB Positron liefert ohne
+     API-Schlüssel nur Platzhalter-Kacheln mit «API KEY REQUIRED» (getestet: Abruf einer Kachel und Screenshot der
+     Karte, siehe Befund). Darum Esri World Light Gray Canvas (`Esri.WorldGrayCanvas`), hellgrau wie Positron, ohne
+     Schlüssel. Die Änderung betrifft nur die Darstellung, nicht die Prüfung: Die Zählung der Linien und Punkte hängt
+     nicht vom Hintergrund ab.
+     - *Verworfen:* swisstopo Landeskarte grau (zu dicht), OpenStreetMap-Standard (zu bunt), Positron mit Schlüssel
+       (der Schlüssel stünde öffentlich in `docs/karte.html`).
+     - *Quellenangabe:* Die Karte nennt Esri unten rechts («Tiles © Esri — Esri, DeLorme, NAVTEQ»).
+8. **Namen:** aus dem Schnappschuss (`designationOfficial`), wie in Notebook 07, zusammen mit den Koordinaten
+   (`wgs84East`, `wgs84North`).
+   - *Alternative (vom Agenten ergänzt):* Namen aus den Istdaten (`HALTESTELLEN_NAME`). Verworfen: Die
+     Ranglisten-Dateien haben nur `BPUIC`; der Schnappschuss liefert Name und Koordinaten aus einer Quelle.
+
+- **Legende:** die Klassen mit ihren Farben, «Strichstärke = Zuwachs», die Bezugsgrösse «mehr bzw. weniger Verspätung
+  als ein vergleichbarer Abschnitt gleicher Soll-Fahrzeit (bzw. Halt gleicher Soll-Haltezeit)» und der Hinweis
+  «gerade Linien von Halt zu Halt, keine Gleisgeometrie».
+- **Tooltip:** Name, Klasse, Zuwachs, Mittel pro Fahrt, Fahrten, Rang oder Grund. Bei den Top 10 der
+  Verstärker-Abschnitte zusätzlich «Top 10 Verstärker Nr. k», bei den 4 Verstärker-Halten «Verstärker-Halt Nr. k»
+  (k nach der Hauptkennzahl). Der «Rang» ist der Rang nach der Hauptkennzahl über alle Abschnitte bzw. Halte mit Wert
+  aus der Ranglisten-Datei.
+- **Fenster:** nur «ganzer Zeitraum». Keine Auswahl der Zeitfenster (Issue, «Nicht Teil davon»).
+- **Ausgabe:** `docs/karte.html` ist die folium-Karte selbst, nicht der HTML-Export des Notebooks. Das Notebook
+  schreibt die Datei beim Ausführen, auch als Skript (`uv run python notebooks/19_karte.py`).
+- **Halte-Rangliste:** Sie ist lokal nicht gebaut und wird mit `build.build_stop_ranking()` aus den Tagesdateien in
+  `data/processed/istdaten_rail/` gebaut, weil die Monatsarchive lokal gelöscht sind (wie bei #42). Erwarteter
+  Dateiname `stop_ranking_2025-08_2026-07_b8f2387e.parquet` (Befund #61); ein anderer Name wird gemeldet.
+- **Nachtrag 2026-12-01: Darstellung nach der Stichprobe von Hand (schwagia):** vier Änderungen nach der Stichprobe,
+  nur an der Darstellung. Die Zählungen (142/124/128/130 und 4/15/133) bleiben die Prüfung und müssen gleich bleiben.
+  1. **Top 10 der Absorber-Abschnitte** hervorgehoben (Regel #45: die zehn Absorber mit dem negativsten Zuwachs),
+     blau mit dunklem Rand und Beschriftung «A1» bis «A10», Tooltip «Top 10 Absorber Nr. k». Die Verstärker heissen
+     entsprechend «V1» bis «V10». Bei den Absorbern ab Zürich Hardbrücke und Zürich Wiedikon steht im Tooltip der
+     Hinweis aus #55: «Ein Teil des Werts ist der Abbau der Haltezeit davor (etwa die Hälfte an Hardbrücke, ein
+     Fünftel an Wiedikon).» Ergänzt Entscheid 5.
+  2. **Halte nur mit Namen beschriftet**, ohne «1.», «2.»; im Tooltip bleibt «Verstärker-Halt Nr. k». So verwechselt
+     man sie nicht mit den Abschnitten.
+  3. **Ebene «Abschnitte ohne Wert» beim Öffnen ausgeblendet**, über die Ebenen-Auswahl einblendbar. Ergänzt
+     Entscheid 6.
+  4. **Namen der Halte überdecken die Nummern nicht:** Vorgabe «Versatz oder nur ab einer Zoomstufe sichtbar». Wahl
+     des Agenten: Namen erst ab Zoomstufe 12, rechts neben dem Punkt. Ein fester Versatz allein reicht nicht, weil
+     Zürich Hardbrücke beim Öffnen (Zoom etwa 10) mitten zwischen V1, V2, A1 bis A3 liegt.
+  5. **Orientierung:** dezente graue Namen für die grossen Knoten Zürich HB, Zürich Oerlikon, Zürich Stadelhofen,
+     Zürich Altstetten, Winterthur und Uster, unabhängig von der Klasse und kleiner als die Namen der
+     Verstärker-Halte, weil der Hintergrund keine Ortsnamen hat. In der Legende «Graue Namen: Orientierung». Wahl
+     des Agenten: immer sichtbar, 10 px grau, ohne Mausereignisse, damit sie keinen Tooltip verdecken.
+     - *Nachtrag (schwagia):* Die vier Zürcher Namen nicht ausblenden, sondern lesbar machen: weisser Schein um die
+       Namen (CSS `text-shadow`) und Namen etwas über statt auf den Knoten. Umsetzung des Agenten: zentriert 7 px
+       über dem Knoten, Schein aus acht 1-px-Schatten und zwei weichen 3-px-Schatten, über Linien und Beschriftungen
+       V/A (z-index). Vorher lagen die Namen unter den Beschriftungen V/A und waren beim Öffnen kaum lesbar.
+  6. **Box «Top 10»** (schwagia): einklappbar, oben rechts unter der Ebenen-Auswahl, beim Öffnen offen; V1–V10 und
+     A1–A10 je mit Abschnitt (A → B) und Zuwachs in Minuten, damit jede Nummer zuordenbar ist, auch wenn sie im
+     Zentrum verdeckt ist.
+  7. **Alle 20 Nummern beim Öffnen sichtbar** (schwagia: überdeckte Nummern entlang der Linie verschieben; beim
+     Öffnen waren V5, V10, A4 und A7 nicht lesbar, A7 lag unter A8). Umsetzung des Agenten, weil «entlang der Linie»
+     allein nicht reicht: Bei Zoom 10 sind A4 (5 px), A9 (8 px), A2 (10 px) und V5/A3 (14 px) kürzer als eine
+     Beschriftung (27 px), und V2/A7, V5/A3 und V8/V10 sind dieselbe Strecke in beiden Richtungen.
+     - Die Lage wird je Zoomstufe 10, 11 und 12 in Pixeln gerechnet (Web-Mercator); die Karte zeigt die Lage ihrer
+       Zoomstufe (unter 10 die von 10, über 12 die von 12). Zoom 10 ist die Stufe, die `fit_bounds` im Fenster
+       1400×1000 wählt.
+     - Erster Durchgang: jede Beschriftung auf ihrer Linie, an der ersten freien Stelle (Anteil 0.5, 0.4, 0.6 … von
+       A nach B). Zweiter Durchgang für den Rest, längere Linien zuerst: daneben, mit einer feinen Hinweislinie zur
+       Mitte der Linie, in festem Pixelabstand; gewählt wird die kürzeste Hinweislinie, mit einem Abzug von 30 px für
+       eine Stelle, die näher als 8 px an einer anderen Top-10-Linie liegt (falsche Zuordnung).
+     - Hindernisse: schon gesetzte Beschriftungen, die grossen Punkte der Verstärker-Halte, die grauen Namen und ab
+       Zoom 12 die Namen der Verstärker-Halte. Hinweislinien liegen unter den grauen Namen, diese unter den
+       Beschriftungen.
+     - Ergebnis: beim Öffnen 15 der 20 Beschriftungen mit Hinweislinie, bei Zoom 11 6, bei Zoom 12 2.
+  8. **«Zürich HB» und «Zürich Altstetten» links vom Knoten** (schwagia, damit V9 und V2 sie nicht verdecken), mit
+     weissem Schein. Folge, vom Agenten gelöst: «Zürich Stadelhofen» lief dann in «Zürich HB» und steht darum unter
+     dem Knoten; rechts davon lag der Name auf der Linie nach Uster und nahm V8 und V10 den Platz.
+  - Die Legende nennt V1–V10 und A1–A10, die Zoomstufe der Namen, die grauen Namen und dass die Abschnitte ohne Wert
+    ausgeblendet sind.
+- **Nachtrag 2026-12-01: Review Hn1016 zum PR** (drei Punkte, nur an der Darstellung; die Zählungen bleiben die
+  Prüfung):
+  1. **Hinweis aus #55 je Abschnitt statt je Halt.** Ersetzt den Hinweis aus Punkt 1 des Nachtrags oben. Im Tooltip
+     der fünf Absorber ab Zürich Hardbrücke und Zürich Wiedikon: «Als Einheit Ankunft A → Ankunft B: x (Klasse y);
+     ein Teil des Werts ist der Abbau der Haltezeit davor.» Die Werte stammen aus der Tabelle «Im Review ergänzt
+     (Hn1016): Einheit «Ankunft A → Ankunft B»» im Befund #55 (Notebook 14) und sind nicht neu geschätzt (Wert als
+     Abschnitt → als Einheit):
+     - A1 Hardbrücke → Zürich HB −0.68 → −0.32, Absorber (etwa die Hälfte);
+     - A6 Hardbrücke → Zürich Altstetten −0.68 → −0.43, Absorber (etwa ein Drittel);
+     - A7 Hardbrücke → Zürich Oerlikon −0.38 → −0.01, neutral (fast der ganze; als Einheit kein Absorber);
+     - A2 Wiedikon → Zürich Enge −1.34 → −1.09, Absorber (etwa ein Fünftel);
+     - A3 Wiedikon → Zürich HB −0.85 → −0.66, Absorber (etwa ein Fünftel).
+  2. **Legende:** «neutral: im Mittel weniger als 0.25 min pro Fahrt über bzw. unter dem Vergleichswert, oder nicht
+     sicher von 0 verschieden» (Regeln #32/#38; die Formulierung ist von schwagia präzisiert). «ohne Wert» heisst
+     «ohne Wert (zu wenige Fahrten oder Betriebstage)».
+  3. **Box «Top 10»** mit drittem Block «Verstärker-Halte»: Name und Zuwachs der vier Halte aus #61. **«Zürich
+     Altstetten» oberhalb statt links vom Knoten**, damit der Name den Punkt von Dietikon Stoffelbach nicht
+     verdeckt. Die Punkte der Verstärker-Halte sind Hindernisse für die grauen Namen.
+     - *Folge, vom Agenten gelöst (von schwagia bestätigt):* Das Notebook prüft jetzt für Zoom 10 bis 12, dass
+       kein grauer Name einen Punkt eines Verstärker-Halts berührt. Gerechnet wird mit dem gezeichneten Kreis
+       (Radius 12 px plus halber Rand, 13 px) gegen das Rechteck des Namens. Dabei fiel «Zürich HB» links vom Knoten
+       durch: Der Name liegt bei Zoom 10 und 11 über dem Punkt von Zürich Hardbrücke. Oberhalb geht es auch nicht.
+       Unterhalb läuft der Name in Punkt und Namen von Zürich Stadelhofen. «Zürich HB» steht darum rechts vom Knoten.
+       Die Nummern V/A weichen den grauen Namen ohnehin aus, so verdeckt V9 den Namen nicht mehr (Grund für «links»
+       in Punkt 8 oben).
+
+## 2026-12-01 — Hypothese: Interaktive Netzkarte (Issue #63, vor der Analyse notiert)
+
+Basis: Ranglisten-Dateien der Abschnitte (`build.ranking_parquet()`) und Halte (`build.stop_ranking_parquet()`),
+Fenster «ganzer Zeitraum», Darstellung nach dem Eintrag «Entscheidung» oben.
+
+- **Erwartung (schwagia):** Die Karte zeigt je Klasse so viele Linien wie die Ranglisten-Datei der Abschnitte
+  (142 Verstärker, 124 Absorber, 128 neutral, 130 ohne Wert) und so viele Punkte wie die der Halte (4 Verstärker,
+  15 Absorber, 133 neutral). Geprüft im Notebook mit `assert`, gezählt an den Objekten, die auf die Karte gelegt
+  werden, nicht an der Tabelle.
+- **Was schon bekannt ist:** die Klassenzahlen beider Dateien (Befunde #38 und #61). Die Erwartung prüft
+  also nicht die Rangliste, sondern dass beim Zeichnen nichts verloren geht oder doppelt erscheint.
+- **Was die Prüfung kann:** Sie scheitert, wenn ein Halt keine Koordinaten im Schnappschuss hat und die Linie oder der
+  Punkt darum wegfällt, wenn der Filter auf das Fenster falsch ist, wenn ein Join Zeilen verdoppelt oder verliert,
+  oder wenn A→B und B→A zu einer Linie zusammenfallen.
+- **Stichprobe von Hand (schwagia, nach dem Lauf):** Top 3 der Verstärker-Abschnitte und Zürich Hardbrücke, Tooltip
+  gegen die Befunde #53 und #61.
+- *Folge bei Widerlegung:* Der Unterschied wird im Befund erklärt (welche Abschnitte oder Halte, warum); die Erwartung
+  und die Ranglisten werden nicht angepasst.
+
+## 2026-12-01 — Befund: Interaktive Netzkarte (Issue #63)
+
+Notebook `notebooks/19_karte.py`, Ausgabe `docs/karte.html` (die folium-Karte selbst, mit `map.save()`), erzeugt mit
+`uv run python notebooks/19_karte.py`. Basis: `ranking_2025-08_2026-07_b176f2ef.parquet` und
+`stop_ranking_2025-08_2026-07_b8f2387e.parquet`, Fenster «ganzer Zeitraum».
+
+- **Halte-Rangliste gebaut:** mit `build.build_stop_ranking()` aus den Tagesdateien (Monatsarchive lokal gelöscht),
+  12 s. Der Dateiname ist `…_b8f2387e`, wie im Befund #61 erwartet; im ganzen Zeitraum 152 Halte mit Wert.
+- **Erwartung gehalten.** Gezählt in der geschriebenen Datei `docs/karte.html` an der CSS-Klasse jeder Linie und
+  jedes Punkts (`class_name`), nicht an der Tabelle:
+
+  | Objekt | Klasse | auf der Karte | erwartet | Ranglisten-Datei |
+  |---|---|---|---|---|
+  | Linien (Abschnitte) | Verstärker | 142 | 142 | 142 |
+  | | Absorber | 124 | 124 | 124 |
+  | | neutral | 128 | 128 | 128 |
+  | | ohne Wert | 130 | 130 | 130 |
+  | Punkte (Halte) | Verstärker | 4 | 4 | 4 |
+  | | Absorber | 15 | 15 | 15 |
+  | | neutral | 133 | 133 | 133 |
+
+  Alle 394 + 130 Abschnitte und 152 Halte haben Koordinaten im Schnappschuss; keine Linie und kein Punkt fällt weg.
+  Daneben liegen 10 dunkle Ränder der Top 10 (Klasse `rand`) und 14 Beschriftungen (10 Nummern, 4 Namen), die nicht
+  mitzählen.
+- **Die Prüfung kann scheitern:** Mit der Erwartung 141 statt 142 Verstärker-Abschnitte in einer Kopie des Notebooks
+  bricht `uv run python` mit `AssertionError` und Exit-Code 1 ab. Ein Fehler bleibt beim Lauf als Skript also nicht
+  still.
+- **Top 10 der Verstärker-Abschnitte (Regel #45), wie auf der Karte nummeriert:** 1 Zürich HB → Zürich Oerlikon
+  (70'872 min), 2 Zürich Oerlikon → Zürich Hardbrücke (65'570), 3 Zürich Flughafen → Zürich Oerlikon (47'814),
+  4 Effretikon → Dietlikon, 5 Zürich HB → Zürich Wiedikon, 6 Winterthur → Stettbach, 7 Thalwil → Zürich Enge,
+  8 Uster → Zürich Stadelhofen, 9 Zürich Stadelhofen → Stettbach, 10 Zürich Stadelhofen → Uster. Die Nummer folgt
+  dem Rang nach der Hauptkennzahl (Ränge 1–6 und 8–11; Rang 7 ist das neutrale Zürich HB → Zürich Hardbrücke, #45).
+  Verstärker-Halte: 1 Zürich Hardbrücke, 2 Zürich Flughafen, 3 Dietikon Stoffelbach, 4 Horgen Oberdorf.
+- **Stichprobe von Hand (schwagia), gemacht 2026-12-01:** Top 3 der Verstärker-Abschnitte und Zürich Hardbrücke
+  stimmen im Tooltip mit den Befunden #53 und #61 überein. Die Richtung ist an Zürich HB ↔ Zürich Oerlikon geprüft.
+- **Abweichung von Entscheid 7, Hintergrund:** CartoDB Positron liefert ohne API-Schlüssel nur Platzhalter-Kacheln mit
+  «API KEY REQUIRED» (HTTP 200, darum kein Fehler; folium warnt beim Lauf «CartoDB tiles now require an API key»).
+  Gesehen auf einem Screenshot der ersten Fassung. Entscheid schwagia am 2026-12-01: Esri World Light Gray Canvas
+  (`Esri.WorldGrayCanvas`), hellgrau wie Positron, ohne Schlüssel.
+  Als Nachtrag beim Entscheid 7 eingetragen.
+  - *Alternativen:* swisstopo Landeskarte grau (frei, mit Ortsnamen, aber dichter und dunkler; die hellgrauen
+    neutralen Linien heben sich weniger ab), OpenStreetMap-Standard (bunt, schon im Entscheid verworfen), Positron
+    mit Schlüssel (der Schlüssel stünde in `docs/karte.html`).
+  - *Folge:* Der Hintergrund hat bei den Zoomstufen der Karte kaum Ortsnamen; die Namen der Halte und Abschnitte
+    stehen in den Tooltips.
+- **Dateigrösse:** `docs/karte.html` 663'198 Bytes (648 KB).
+- **Grenzen:**
+  - Gerade Linien von Halt zu Halt, keine Gleisgeometrie (steht in der Legende). Abschnitte ohne Zwischenhalt,
+    etwa von Schnellzügen, erscheinen als lange Sehnen quer über das Netz.
+  - Die Datei braucht Internet: Kacheln (Esri), Leaflet, folium-Skripte, Bootstrap und das Plugin
+    `leaflet-polylineoffset` kommen vom CDN (jsdelivr, cdnjs). Ohne Netz bleibt die Seite leer. Das Issue erlaubt nur
+    die Kacheln von aussen; die Skripte sind eine Abweichung.
+  - Der Versatz der beiden Richtungen ist in Pixeln (3 px) und darum auch bei kleinem Zoom zu sehen; im Zentrum von
+    Zürich überlagern sich die Linien und die Nummern der Top 10 trotzdem, bis man hineinzoomt.
+  - «Rechts der Fahrtrichtung» ist aus dem Quelltext von `leaflet-polylineoffset` 1.1.1 abgeleitet (positiver
+    Versatz: Winkel des Segments B→A minus 90°, in Bildschirmkoordinaten rechts) und von schwagia an Zürich HB ↔
+    Zürich Oerlikon auf der Karte geprüft.
+  - Strichstärke und Punktgrösse sind je für Abschnitte und Halte auf den grössten Betrag skaliert (8 px =
+    88'031 min bzw. 67'501 min); Linien und Punkte sind darum in der Grösse nicht direkt vergleichbar. Die Legende
+    nennt beide Werte.
+  - Nur das Fenster «ganzer Zeitraum».
+- **Nachtrag 2026-12-01: Darstellung nach der Stichprobe von Hand** (Entscheidung, Nachtrag):
+  - **Zählungen gleich:** nach den Änderungen wieder in `docs/karte.html` gezählt: 142/124/128/130 Linien und
+    4/15/133 Punkte, beide `assert` halten (Exit-Code 0). Daneben jetzt 20 dunkle Ränder (Klasse `rand`), 20
+    Beschriftungen V1–V10 und A1–A10 (`nr-abschnitt`) und 4 Namen (`name-halt`), die nicht mitzählen.
+  - **Top 10 der Absorber (Regel #45):** A1 Zürich Hardbrücke → Zürich HB (−88'031 min), A2 Zürich Wiedikon → Zürich
+    Enge (−55'990), A3 Zürich Wiedikon → Zürich HB (−34'820), A4 Dietikon Schöneggstrasse → Dietikon, A5
+    Nänikon-Greifensee → Uster, A6 Zürich Hardbrücke → Zürich Altstetten, A7 Zürich Hardbrücke → Zürich Oerlikon,
+    A8 Glanzenberg → Dietikon, A9 Zürich Friesenberg → Zürich Binz, A10 Winterthur Grüze → Winterthur (Ränge 394 bis
+    385). Fünf davon beginnen an Zürich Hardbrücke oder Zürich Wiedikon, wie im Befund #55; diese fünf und keine
+    anderen Absorber tragen den Hinweis aus #55 im Tooltip.
+  - **Screenshot** (Chrome headless): Beim Öffnen sind die Namen der Halte und die Abschnitte ohne Wert
+    ausgeblendet; bei Zoom 12 stehen die vier Namen neben den Punkten, ohne eine Beschriftung V/A zu verdecken. Der
+    erste Versuch blendete die Namen beim Öffnen nicht aus: Die CSS-Regel war schwächer als die von Leaflet und wurde
+    überschrieben; erst auf dem Screenshot bemerkt und korrigiert.
+  - **Grenze:** Beim Öffnen überlagern sich im Zentrum von Zürich die Beschriftungen V1, V2 und A1 bis A3
+    gegenseitig, bis man hineinzoomt.
+  - **Orientierung (Punkt 5):** 6 graue Namen (Klasse `ort`), alle sechs Knoten in der Halte-Rangliste gefunden
+    (im Notebook mit `assert` geprüft). Zählungen danach unverändert. In der ersten Fassung lagen die vier Zürcher
+    Namen beim Öffnen unter den Beschriftungen V/A und waren kaum lesbar. Mit weissem Schein und über dem Knoten
+    (Nachtrag schwagia) zeigt der Screenshot beim Öffnen und bei Zoom 12 alle sechs Namen lesbar, auch über den
+    Linien. Zählungen nach dieser Änderung wieder unverändert.
+  - **Grenze:** Beim Öffnen liegen die Namen jetzt über Teilen der Beschriftungen V1, V2, A1 bis A3 (Zürich HB,
+    Stadelhofen, Altstetten) und über dem oberen Rand von A10 (Winterthur); diese Beschriftungen überlagerten sich
+    dort schon vorher gegenseitig. Bei Zoom 12 überdeckt kein Name eine Beschriftung.
+  - **Punkte 6 bis 8 (Box «Top 10», Lage der Nummern, Namen links):** Zählungen danach unverändert, beide `assert`
+    halten (Exit-Code 0); `docs/karte.html` hat je 20 Beschriftungen für Zoom 10, 11 und 12 und 15, 6 bzw. 2
+    Hinweislinien (Klassen `nr-abschnitt` und `leader`, zählen nicht mit). Screenshots (Chrome headless, 1400×1000):
+    beim Öffnen alle 20 Nummern sichtbar und lesbar, keine liegt unter einer anderen; die Box «Top 10» zeigt alle 20
+    mit Abschnitt und Zuwachs und deckt keine Linie ab; die sechs grauen Namen lesbar. Bei Zoom 11 und 12 keine
+    Überdeckung zwischen Nummern und Namen.
+    - Unterwegs gesehen und korrigiert: In der ersten Fassung führten Hinweislinien quer durch andere Nummern (eigene
+      Schicht darunter), kurze Linien belegten die Plätze langer Linien (zwei Durchgänge), V1 landete südlich von
+      Stadelhofen (Abzug statt harter Regel, längere Linien zuerst) und bei Zoom 12 überlappten V1 und V2 (eigene
+      Lage je Zoomstufe).
+  - **Grenzen der Lage:**
+    - Gerechnet für die Zoomstufen 10 bis 12. In einem kleineren Fenster öffnet die Karte mit Zoom 9 und zeigt die
+      Lage von Zoom 10; dort können sich Nummern wieder überdecken. Geprüft ist nur das Fenster 1400×1000.
+    - Beim Öffnen haben 15 Nummern eine Hinweislinie, die längste rund 70 px. A2 (Wiedikon → Enge, südlich von
+      Zürich HB) und V2 (Oerlikon → Hardbrücke) stehen auf der anderen Seite von Zürich HB als ihre Linie; die
+      Zuordnung geht über die Hinweislinie und die Box.
+    - Die Breite der grauen Namen ist geschätzt (5.6 px je Zeichen), nicht gemessen.
+  - **Dateigrösse:** `docs/karte.html` jetzt 776'628 Bytes (758 KB).
+- **Nachtrag 2026-12-01: Review Hn1016** (Entscheidung, Nachtrag Review Hn1016):
+  - **Zählungen gleich:** 142/124/128/130 Linien und 4/15/133 Punkte in `docs/karte.html`, beide `assert` halten
+    (Exit-Code 0).
+  - **Hinweis aus #55:** In der Datei steht er genau fünfmal, je einmal bei A1 (−0.32, Absorber), A2 (−1.09,
+    Absorber), A3 (−0.66, Absorber), A6 (−0.43, Absorber) und A7 (−0.01, neutral), beim richtigen Abschnitt. Ein
+    neues `assert` prüft, dass alle fünf Abschnitte der Tabelle auf der Karte gefunden werden und Absorber sind.
+    Fehlt einer oder ist er kein Absorber mehr, etwa nach einem neuen Bau der Rangliste, bricht das Notebook ab.
+  - **Graue Namen und Punkte der Verstärker-Halte:** Die neue Prüfung kann scheitern. Mit «Zürich HB» links
+    scheiterte sie bei Zoom 10 (Abstand 1 px statt 13 px zum Punkt von Zürich Hardbrücke). Probiert für «Zürich
+    HB»: links und oben scheitern, rechts und unten halten; gewählt rechts (siehe Entscheidung). «Zürich Altstetten»
+    oberhalb hält, bei Zoom 10 mit 0.8 px Luft zum Punkt von Zürich Hardbrücke. Zum Punkt von Dietikon Stoffelbach
+    hat der Name jetzt keinen Konflikt mehr; links hatte er ihn bei Zoom 10 überdeckt.
+  - **Screenshots** (Chrome headless, 1400×1000): beim Öffnen alle 20 Nummern lesbar, keine unter einer anderen; die
+    sechs grauen Namen lesbar, keiner über einem Punkt eines Verstärker-Halts. Die Box «Top 10» zeigt die drei
+    Blöcke, die Legende die neuen Zeilen; beide decken keine Linie ab. Bei Zoom 11 und 12 keine Überdeckung.
+  - **Grenze:** Die Prüfung der grauen Namen läuft nur für Zoom 10 bis 12. Bei Zoom 9 (kleineres Fenster) läge
+    «Zürich Altstetten» oberhalb nach derselben Rechnung über den Punkten von Zürich Hardbrücke, Zürich Flughafen und
+    Dietikon Stoffelbach; nicht am Screenshot geprüft. Die Breite der Namen bleibt geschätzt; die 0.8 px Luft bei Zoom 10
+    hängen an dieser Schätzung.
+  - **Dateigrösse:** `docs/karte.html` jetzt 778'853 Bytes (761 KB).
+
+## 2026-12-01 — KI-Einsatz: Issue #63
+
+- **Aufgabe:** interaktive Netzkarte der Zürcher Verstärker und Absorber aus den Ranglisten-Dateien der Abschnitte
+  und Halte, als `docs/karte.html`, mit Prüfung der Zählungen und Befund.
+- **Mine:**
+  - das Issue (schwagia).
+  - die acht Entscheide zu Werkzeug und Darstellung (folium, Versatz der Richtungen, Farben, Wurzel-Skala 1–8 px,
+    Top 10 und Verstärker-Halte hervorgehoben, Ebenen, Hintergrund, Namen aus dem Schnappschuss), Legende, Tooltip und
+    Fenster (schwagia). Die als «vom Agenten ergänzt» markierten Alternativen stammen von Claude Code.
+  - dass `docs/karte.html` die Karte selbst ist und nicht der HTML-Export des Notebooks, und dass der Befehl im
+    README das Notebook als Skript laufen lässt (schwagia, nach dem Plan).
+  - die Zusätze im Tooltip «Top 10 Verstärker Nr. k» (Vorschlag Claude Code) und «Verstärker-Halt Nr. k»
+    (schwagia).
+  - die Erwartung an die Zählungen (142/124/128/130 und 4/15/133) und dass sie im Notebook als `assert` geprüft wird
+    (schwagia).
+  - der Ersatz für CartoDB Positron: Esri Light Gray (schwagia, aus vier Optionen, die Claude Code vorgelegt hat).
+  - die Stichprobe von Hand: Top 3 und Zürich Hardbrücke, Tooltip gegen #53 und #61, und die Richtung an Zürich HB ↔
+    Zürich Oerlikon (schwagia, nach dem Lauf; alles stimmt).
+  - die vier Änderungen an der Darstellung nach der Stichprobe: Top 10 der Absorber mit A1–A10 und V1–V10 und dem
+    Hinweis aus #55, Halte nur mit Namen, Ebene ohne Wert beim Öffnen ausgeblendet, Namen ohne Überdeckung der
+    Nummern (schwagia). Wahl des Agenten innerhalb der Vorgabe: Namen ab Zoomstufe 12.
+  - die grauen Namen zur Orientierung für Zürich HB, Oerlikon, Stadelhofen, Altstetten, Winterthur und Uster und
+    der Text in der Legende (schwagia). Wahl des Agenten: Grösse, Farbe, immer sichtbar. Danach die Vorgabe, die
+    Zürcher Namen mit weissem Schein und über dem Knoten lesbar zu machen statt auszublenden (schwagia); Abstand und
+    Schein gewählt vom Agenten.
+  - die Box «Top 10», dass alle 20 Nummern beim Öffnen sichtbar sein müssen (am Screenshot geprüft), und «Zürich HB»
+    und «Zürich Altstetten» links oder oberhalb des Knotens (schwagia).
+  - das Review zum PR (Hn1016, schwagia): Hinweis aus #55 je Abschnitt mit den Werten aus dem Befund #55, Zeilen
+    «neutral» und «ohne Wert» in der Legende, dritter Block «Verstärker-Halte» in der Box, «Zürich Altstetten»
+    oberhalb, Punkte der Verstärker-Halte als Hindernisse für die grauen Namen (Hn1016). Die Präzisierung der
+    Formulierung zu «neutral» ist von schwagia.
+  - der Ablauf: Plan, Go, Entscheid und Hypothese committen und anhalten, Push durch schwagia, erst dann rechnen
+    (schwagia).
+- **Delegated:** Claude Code hat die Log-Einträge (Entscheidung, Hypothese, Befund, dieser Eintrag),
+  `notebooks/19_karte.py` und die README-Zeile geschrieben und die Halte-Rangliste gebaut. Entscheide des Agenten:
+  - Lage der Nummern V/A (Punkt 7 im Nachtrag zur Entscheidung): Rechnung je Zoomstufe 10 bis 12 mit zwei
+    Durchgängen, Hinweislinien statt nur Verschieben entlang der Linie, Abzug für Stellen auf anderen Top-10-Linien,
+    Umschalten der Lage per CSS-Klasse nach der Zoomstufe; «Zürich Stadelhofen» unter dem Knoten. Die Hinweislinien
+    weichen von der Vorgabe «entlang der Linie verschieben» ab, weil fünf Linien bei Zoom 10 kürzer sind als eine
+    Nummer.
+  - Nach dem Review Hn1016: Die grauen Namen werden für Zoom 10 bis 12 mit `assert` gegen die gezeichneten Kreise
+    der Verstärker-Halte geprüft. «Zürich HB» steht rechts vom Knoten, weil links und oben die Prüfung scheitern (von
+    schwagia bestätigt). Die fünf Abschnitte des Hinweises aus #55 werden mit `assert` gesucht. Die Werte sind
+    als Tabelle im Notebook abgeschrieben, nicht aus Notebook 14 eingelesen.
+  - Gezählt wird in der geschriebenen HTML-Datei über die CSS-Klasse (`class_name`) jeder Linie und jedes Punkts,
+    nicht an der Tabelle oder an Python-Objekten. Zusätzlich prüft ein zweites `assert`, dass die Ranglisten-Dateien
+    selbst die erwarteten Zahlen haben.
+  - Fehlen einem Halt Koordinaten, wird die Linie oder der Punkt ausgelassen statt geraten; die Zählung schlägt dann
+    fehl.
+  - Strichstärke und Punktgrösse je eigene Skala (Abschnitte, Halte), weil der Zuwachs an Halten und Abschnitten
+    nicht dieselbe Grösse misst; Abschnitte ohne Wert 1 px. Die Verstärker-Halte haben einen festen Radius von 12 px
+    statt der Skala, damit sie «gross» sind.
+  - Die Top 10 werden über die Schlüssel (`a_id`, `b_id` bzw. `BPUIC`) verbunden, nicht über den Rang.
+  - Versatz 3 px; Farben `#c62828` (rot), `#1f5fa8` (blau), `#c8c8c8` (hellgrau), `#8a8a8a` gestrichelt; Nummern der
+    Top 10 als dunkle Kreise in der Mitte der Linie; die Karte öffnet auf den Ausschnitt aller Halte (`fit_bounds`).
+  - In der Legende zusätzlich der Zeitraum (aus `period.py`), die Werte für 8 px und «Je Richtung eine Linie, rechts
+    der Fahrtrichtung».
+  - Pfad `paths.ROOT / "docs" / "karte.html"`; `paths.py` hat kein `DOCS`, und das Issue schliesst Code in `src`
+    aus.
+- **Prüfung:**
+  - Vorzeichen des Versatzes im JavaScript-Quelltext von `leaflet-polylineoffset` 1.1.1 nachgelesen (siehe
+    Grenzen im Befund).
+  - `uv run python notebooks/19_karte.py` erzeugt `docs/karte.html` (Datei vorher gelöscht, danach vorhanden, Exit-Code
+    0). Negativprobe: mit falscher Erwartung Exit-Code 1.
+  - Screenshot der Karte mit Chrome headless: Dabei fielen die Platzhalter-Kacheln von CartoDB auf. Nach dem Wechsel
+    zu Esri zeigt der Screenshot Hintergrund, Linien, Punkte, Legende und Ebenen-Steuerung.
+  - Abruf je einer Kachel von CartoDB, Esri und swisstopo ohne Schlüssel; alle HTTP 200, nur CartoDB mit Platzhalter.
+  - `marimo check`, `uv run pytest`, `ruff check` und `ruff format --check` grün.
+  - Die Tooltips von Hand gegen die Befunde hat schwagia geprüft, nicht der Agent.
+  - Nach den Änderungen an der Darstellung: Zählungen wieder gleich; Screenshots beim Öffnen und bei Zoom 12 (Kopie
+    der Datei im Scratchpad, die auf Zoom 12 springt). Dabei fiel auf, dass die Namen beim Öffnen sichtbar blieben
+    (CSS von Leaflet überschrieb die Regel); korrigiert.
+- **Übernommen und verworfen:**
+  - Verworfen: CartoDB Positron, weil die Kacheln ohne Schlüssel Platzhalter sind (siehe Befund).
+  - Verworfen (vom Agenten, vor der ersten Fassung): den HTML-Export des Notebooks als Karte zu nehmen; nach der
+    Präzisierung von schwagia ist die Karte die Datei von `map.save()`.
+  - Abweichung vom Issue übernommen: `uv add folium` ändert nichts, weil folium seit `fad54cc` in `pyproject.toml` und
+    `uv.lock` steht; Leaflet und die Skripte kommen vom CDN.
+- **Reihenfolge:** Entscheid und Hypothese `9d994ca` gepusht 2026-12-01 09:39:57 (Reflog von
+  `origin/feat/issue-63-karte`); Halte-Rangliste geschrieben 09:40:35; danach Notebook und Karte. Die Erwartung ist
+  nicht geändert.
+- **Grösse:** Das Issue schätzt 150–250 Zeilen Notebook. Es waren 361, davon rund 90 für Legende, Tooltip und die
+  Beschriftungen der Top 10 und der Halte; nach den Änderungen an der Darstellung 440, mit der
+  Lage der Nummern je Zoomstufe und der Box «Top 10» 664; nach dem Review Hn1016 707.
