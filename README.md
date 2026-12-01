@@ -77,7 +77,9 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
   [`service-points-2026-10-05`](https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/tag/service-points-2026-10-05)
   dieses Repositorys nach `data/raw/service_points/service-points-ch_<Datum>.csv` und prüft die Prüfsumme. Fehlt
   der Auszug oder weicht die Prüfsumme ab, bricht `build` mit einer Meldung ab. Erzeugt wurde der Auszug mit
-  `download.extract_service_points` (Log 2026-11-08, Issue #26).
+  `download.extract_service_points` (Log 2026-11-08, Issue #26). Der Auszug ist ein fester Stand für die
+  Reproduzierbarkeit der Analyse, keine laufend aktualisierte Publikation (vgl. §5.2 der Nutzungsbedingungen, offene
+  Frage #28).
 - Manifest: Ein Download fügt nur dann eine Zeile hinzu, wenn Datei und Prüfsumme noch nicht im Manifest stehen.
   Ein frischer Klon lässt `data/raw/manifest.csv` darum unverändert.
 - `load` entpackt jeweils nur einen Tag temporär, filtert auf `PRODUKT_ID = 'Zug'` und schreibt
@@ -125,15 +127,24 @@ Abgerufen am 2026-12-01.
 |---|---|---|
 | IstDaten (Soll-/Ist-Zeiten je Halt) | opentransportdata.swiss, [Ist-Daten v2](https://data.opentransportdata.swiss/dataset/ist-daten-v2) | [Nutzungsbedingungen Open Data](https://opentransportdata.swiss/de/terms-of-use/) (keine Standardlizenz wie CC; auf der Seite ohne Version und Datum) |
 | Haltestellen (Koordinaten, Kanton) | opentransportdata.swiss, [Dienststellen](https://data.opentransportdata.swiss/dataset/service-point-v2); Auszug im Release dieses Repositorys | wie IstDaten |
-| Linie mit Betriebspunkten, Zugzahlen pro Streckenabschnitt (nur Notebooks 11 und 15, nicht im Build) | [data.sbb.ch](https://data.sbb.ch) (`linie-mit-betriebspunkten`, `zugzahlen`) | **offen:** Die Metadaten beider Datensätze verweisen auf [data.sbb.ch/page/licence](https://data.sbb.ch/page/licence); der Text der Seite lädt nur mit JavaScript und ist nicht geprüft. |
+| Linie mit Betriebspunkten, Zugzahlen pro Streckenabschnitt (nur Notebooks 11 und 15, nicht im Build) | [data.sbb.ch](https://data.sbb.ch) (`linie-mit-betriebspunkten`, `zugzahlen`) | [Nutzungsbedingungen für die Überlassung von als Open Data definierten Daten der SBB AG](https://data.sbb.ch/page/licence/) (keine Standardlizenz) |
 
-Aus den Nutzungsbedingungen Open Data von opentransportdata.swiss:
+Aus den Nutzungsbedingungen Open Data von opentransportdata.swiss
+(<https://opentransportdata.swiss/de/terms-of-use/>):
 
 - §1: Die bezogenen Daten «dürfen aufbereitet, analysiert und publiziert werden, inkl. Einbezug weiterer Daten».
   Der Auszug der Haltestellen im Release ist eine solche Aufbereitung (Log 2026-11-08, Issue #26).
 - §5.1: In Publikationen und Analysen ist «die URL opentransportdata.swiss als Bezugsort der Rohdaten anzugeben».
-- §5.3: Aufbereitete Daten und Analysen werden unter dem Namen der Datennutzerin bzw. des Datennutzers publiziert.
+- §5.3: «Die Publikation der aufbereiteten Daten und der Analysen hat unter dem Namen der Datennutzerin/des
+  Datennutzers zu erfolgen.»
 - §5.2 verlangt, Daten «regelmässig» zu aktualisieren. Für die Auswertung eines festen vergangenen Zeitraums halten
-  wir einen festen Schnappschuss für vertretbar; mit dem Anbieter geklärt ist das nicht (Log 2026-11-08).
+  wir einen festen Schnappschuss für vertretbar; mit dem Anbieter geklärt ist das nicht (Log 2026-11-08, Frage #28).
+
+Aus den Nutzungsbedingungen für die Überlassung von als Open Data definierten Daten der SBB AG
+(<https://data.sbb.ch/page/licence/>):
+
+- Ziff. 1: Die Daten dürfen aufbereitet, analysiert und publiziert werden.
+- Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»
+- Ziff. 4.3: Publikation unter dem Namen der Datennutzerin bzw. des Datennutzers.
 
 Die Auslegung stammt vom Team und ist nicht rechtlich geprüft.
