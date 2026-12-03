@@ -4429,3 +4429,47 @@ Erwartung im Nachtrag zur Hypothese (Commit `bc0e409`, vor dem Rechnen gepusht).
   Lücken für den Code vorgegeben, den Code von hasan8953 ins Notebook übertragen, eine Erklärzelle zu (1b)
   ergänzt, `ruff`, `marimo check` und das Notebook laufen lassen, die Commits gemacht und diesen Befund aus den
   Stichworten von hasan8953 formuliert (von hasan8953 gelesen und freigegeben).
+
+## 2026-12-03 — Hypothese: Rangliste ohne Abschnitte unter 80 % `REAL` und Ausfälle (Issue #69, vor der Analyse notiert)
+
+Basis: Zürcher Abschnitte mit Wert (394), Fenster «ganzer Zeitraum», 1.8.2025 bis 31.7.2026. Der Anteil `REAL` und
+die Ausfallquote werden aus den Tagesdateien in `data/processed/istdaten_rail/` gezählt, nicht aus der
+Abschnittsdatei: `sections` bildet nur Abschnitte zwischen Halten, die nicht ausgefallen sind, und kennt darum den
+Nenner nicht. Vorab geprüft, welche Erwartung scheitern kann und welche den Satz im Bericht ändert (Hinweis
+schwagia im Issue).
+
+- **Erwartung (Hn1016):**
+  - **(a) `REAL`:** Keiner der Top 10 Verstärker- und keiner der Top 10 Absorber-Abschnitte liegt unter 80 %
+    `REAL` (Durchfahrten mit `REAL` an A und an B, geteilt durch alle nicht ausgefallenen Durchfahrten).
+  - **(b) Ausfälle bei den Absorbern:** Kein Top-10-Absorber hat eine Ausfallquote über 2.5 % (Anteil der geplanten
+    Durchfahrten, bei denen A oder B ausfällt). Herleitung: Fällt ein Anteil c der Fahrten aus, die im Mittel D
+    Minuten später gewesen wären, sieht das Mittel um etwa c × D besser aus. Mit der Annahme D = 10 min kann ein
+    Abschnitt ab c = 2.5 % die ganze Schwelle von 0.25 min den Ausfällen verdanken.
+  - **(c) Ausfälle über alle Abschnitte:** Spearman zwischen Ausfallquote und `mittel_referenz` über die 394
+    Abschnitte liegt über −0.2. Einseitig, weil nur ein negativer Zusammenhang (viele Ausfälle, besseres Mittel) die
+    Rangliste in Frage stellt; ein positiver heisst nur, dass gestörte Abschnitte auch verspätet sind.
+- **Was schon bekannt ist:** Zürich hat über 99 % `REAL` (Befund #30), aber fehlende `REAL`-Zeiten häufen sich an
+  wenigen Halten (52 Schweizer Halte nie gemessen, 108 teilweise; Log 2026-10-25). 2.15 % der Zeilen sind
+  ausgefallen, 4.98 % der Fahrten betroffen (H3). Die Ausfallquoten je Abschnitt sind vor diesem Eintrag nicht
+  angeschaut worden.
+- **Was die Prüfung kann:** (a) scheitert, wenn ein Top-10-Abschnitt an einem der schlecht gemessenen Halte beginnt
+  oder endet. (b) scheitert, wenn ein Absorber auf einer Linie mit vielen Ausfällen liegt; die Schwelle liegt nahe
+  der Landesquote von 2.15 %. 5 der 10 Absorber beginnen in Zürich Hardbrücke oder Zürich Wiedikon, sie sind also
+  eher 5 als 10 unabhängige Fälle. (c) scheitert bei einem echten negativen Zusammenhang; der Standardfehler bei 394
+  Abschnitten liegt bei etwa 0.05.
+- **Nur beschrieben, nicht geprüft:**
+  - Die Zahl der Abschnitte unter 80 % `REAL`. Bei über 99 % `REAL` ist sie fast sicher klein, und ein Abschnitt
+    mit wenig `REAL` ist auf seinen `REAL`-Fahrten trotzdem richtig gemessen (A2, H6b: das Fehlen hängt kaum von der
+    Verspätung ab). Sie ändert keinen Satz.
+  - Die Rangliste ohne diese Abschnitte (Referenz je Klasse neu berechnet), der Anteil der Top 10 am positiven
+    Zuwachs und die Top 10 im Vergleich. Der Anteil (21.58 %) verschiebt sich erst um 1 Prozentpunkt, wenn
+    74'225 min positiver Zuwachs wegfallen, mehr als der grösste Abschnitt (V1, 70'872 min); das ist nur möglich,
+    wenn (a) scheitert. Platz 10 und 11 liegen 6 min auseinander (20'631 und 20'625 min), ein Tausch dort sagt
+    darum nichts über A9.
+- *Folge bei Widerlegung:*
+  - (a) Der betroffene Abschnitt bekommt im Bericht und auf der Karte einen Hinweis auf die dünne Messung; die
+    Rangliste wird nicht geändert.
+  - (b) Der Satz zu den Absorbern wird eingeschränkt («könnte zum Teil an Ausfällen liegen»), mit Abschnitt und
+    Quote. Eine Rangliste ohne Störungstage kommt als neues Issue.
+  - (c) A9 gilt als widerlegt für die ganze Rangliste; neues Issue für eine Rangliste ohne Störungstage.
+  - Gehalten: A9 in `docs/assumptions.md` wird auf «gestützt» gesetzt, mit Verweis auf den Befund.
