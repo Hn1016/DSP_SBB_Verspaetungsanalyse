@@ -4289,3 +4289,143 @@ Basis: Entscheidung und Hypothese oben (Commit `f0d3212`, gepusht vor dem Test).
 - **Grösse:** Das Issue schätzt 40–100 Zeilen README und wenige Zeilen Code und Test. Es waren im README 68 Zeilen
   neu und 27 gestrichen (mit den Nutzungsbedingungen von data.sbb.ch), im Code 6 neu und 2 gestrichen, im Test
   12 Zeilen, `.gitattributes` 4 Zeilen. Nach dem Review Hn1016 im README 80 Zeilen neu und 28 gestrichen.
+
+## 2026-12-01 — Hypothese: Zentrale Zahlen mit einem zweiten Rechenweg (Issue #64, vor der Analyse notiert)
+
+Basis wie in den Originalen: Zürcher Abschnitte mit Wert, 1.8.2025 bis 31.7.2026. Jede Zahl wird mit einem anderen
+Werkzeug oder einer anderen Formel gerechnet als im Original, ohne dessen Funktion aufzurufen.
+
+- **Erwartung (hasan8953):**
+  - **(1) Spearman zwischen den Fahrplänen**, Original 0.979 über 390 Abschnitte mit `scipy.stats.spearmanr`
+    (`notebooks/13_stabilitaet.py`). Zweiter Weg: Ränge mit polars (`rank("average")`), dann Pearson der Ränge mit
+    numpy. Erwartung: 0.979 und 390 Abschnitte, gleich auf 3 Nachkommastellen.
+  - **(2) Luftlinie der Top 3 Verstärker-Abschnitte**, Original Grosskreis auf einer Kugel mit 6371 km
+    (`notebooks/15_kennzahlen.py`): 3.72, 3.56 und 4.53 km. Zweiter Weg: `pyproj.Geod` auf dem Ellipsoid WGS84.
+    Erwartung: Abweichung je Abschnitt höchstens 10 m. Die Formeln rechnen mit verschiedenen Erdformen; bei 47° N
+    liegt der Unterschied je nach Richtung bei etwa 0.1 bis 0.3 %, also 3 bis 13 m. Eher nord-südlich verlaufende
+    Abschnitte (wie die Top 3) liegen am unteren Rand.
+  - **(3) Steigung innerhalb der Abschnitte**, Original −0.017 Minuten pro Minute über 7'738'519 Fahrten mit DuckDB
+    `regr_slope` nach Zentrieren je Abschnitt. Zweiter Weg: Zentrieren mit polars, Steigung mit `statsmodels` OLS.
+    Erwartung: −0.017 und 7'738'519 Fahrten, gleich auf 3 Nachkommastellen.
+- **Nicht nachgerechnet:** der Anteil der Top 10 am positiven Zuwachs (21.58 %). Er wurde im Original mit polars
+  gerechnet und im Befund #53 schon in SQL aus der Abschnittsdatei gegengerechnet (Abweichung 0.000 Prozentpunkte).
+  Ein Weg mit polars wäre der Originalweg (Kommentar hasan8953 in #64).
+- **Was die Prüfung kann:** (1) und (3) scheitern bei einem Fehler in Basis, Filter oder Formel des Originals oder
+  des zweiten Wegs, z. B. andere Behandlung gleicher Ränge oder ein anderer Satz Abschnitte. (2) scheitert, wenn die
+  Koordinaten oder die Formel im Original falsch sind, oder wenn der Unterschied der Erdformen grösser ist als
+  geschätzt.
+- *Folge bei Widerlegung:* Nichts reparieren. Der Befund nennt die abweichende Zahl mit beiden Werten und einer
+  möglichen Erklärung; das Team entscheidet.
+
+## 2026-12-01 — Befund: Zentrale Zahlen mit einem zweiten Rechenweg (Issue #64)
+
+Notebook `notebooks/20_zweite_rechnung.py`. Erwartung im Eintrag davor (Commit `d9ff683`, vor dem Rechnen gepusht).
+Alle drei Zahlen stimmen mit dem zweiten Rechenweg überein.
+
+- **(1) Spearman zwischen den Fahrplänen: gehalten.** Ohne scipy (Ränge mit polars, Pearson der Ränge mit numpy):
+  390 Abschnitte und 0.979 (ungerundet 0.97880), wie im Original. In beiden Fahrplänen hat jeder der 390 Abschnitte
+  einen anderen Zuwachs, es gibt also keine gleichen Ränge. Die Prüfung konnte deshalb einen Fehler bei gleichen
+  Rängen nicht finden, wohl aber einen anderen Satz Abschnitte oder eine andere Spalte.
+- **(2) Luftlinie der Top 3: gehalten.** pyproj (Ellipsoid WGS84) minus Kugel mit 6371 km: Zürich HB → Zürich
+  Oerlikon −0.5 m, Zürich Oerlikon → Zürich Hardbrücke +3.1 m, Zürich Flughafen → Zürich Oerlikon +0.6 m (erwartet
+  höchstens 10 m). Die Kugel-Formel in Python nachgebaut ergibt gerundet 3.72 / 3.56 / 4.53 km wie das Original
+  in SQL. Die Schätzung von 3 bis 13 m war zu hoch; die Richtung stimmt: am kleinsten bei den eher nord-südlichen
+  Abschnitten, am grössten bei Oerlikon → Hardbrücke (nach Südwesten). Die Namen im Schnappschuss sind eindeutig
+  (33'031 Zeilen, 33'031 Namen), die Zuordnung über den Namen trifft also dieselben Halte wie das Original über die
+  Nummer.
+- **(3) Steigung innerhalb der Abschnitte: gehalten.** Mit polars zentriert und mit statsmodels OLS gerechnet:
+  7'738'519 Fahrten auf 394 Abschnitten, −0.017 Minuten pro Minute (ungerundet −0.01663), wie im Original. x und y
+  haben keine leeren Werte; DuckDB (überspringt sie) und statsmodels (gibt sonst `nan`) rechnen also auf denselben
+  Fahrten. Die Klasse der Soll-Fahrzeit ist hier mit `clip(upper_bound=5)` gebildet statt mit `case when`, mit
+  denselben sechs Klassen.
+- **(4) Anteil der Top 10, 21.58 %: nicht nachgerechnet** (Entscheid hasan8953 in #64). Die Gegenrechnung in SQL aus
+  der Abschnittsdatei steht im Befund #53 (Abweichung 0.000 Prozentpunkte).
+- **Folge für den Bericht:** Die drei Zahlen können so stehen bleiben. Für (1) und (3) gilt die Übereinstimmung auf
+  3 Nachkommastellen, für (2) auf 10 m.
+
+## 2026-12-01 — KI-Einsatz: Issue #64
+
+- **Aufgabe:** drei zentrale Zahlen (Spearman zwischen den Fahrplänen, Luftlinie der Top 3, Steigung innerhalb der
+  Abschnitte) mit einem zweiten Rechenweg nachrechnen, Notebook 20 und Befund.
+- **Mine:**
+  - das Issue (Hn1016).
+  - der Kommentar in #64, dass zwei Vorschläge des Issues der Originalweg wären (Spearman schon mit scipy, Anteil
+    schon mit polars), und der Entscheid, (4) wegzulassen und auf die Gegenrechnung aus #53 zu verweisen
+    (hasan8953; die Feststellung kam von Claude Code beim Lesen der Notebooks 13 und 15).
+  - die Wahl von pyproj für die Luftlinie statt Vincenty von Hand (hasan8953, aus zwei Möglichkeiten von Claude
+    Code).
+  - die Hypothese übernommen und den Push freigegeben (hasan8953; Text und die Methode für Spearman von Claude
+    Code, die Erwartungen je Zahl aus dem Issue).
+  - der Code für alle drei Rechnungen, selbst geschrieben und interaktiv in Python ausgeführt (hasan8953):
+    Koordinaten aus dem Schnappschuss mit einem Wörterbuch über den Namen, die Kugel-Formel in Python, pyproj;
+    Spearman mit polars-Rängen und `numpy.corrcoef`; Filter auf Zürich, Referenzwert je Klasse mit
+    `clip(upper_bound=5)`, Zentrieren mit `over` und OLS mit statsmodels.
+  - die Prüfungen nebenher: Namen im Schnappschuss eindeutig (Hinweis von Claude Code), keine gleichen Ränge in
+    beiden Fahrplänen (eigene Idee), keine leeren Werte in x und y (Hinweis von Claude Code).
+  - für die Luftlinie Variante A (pyproj gegen die eigene Kugel, dazu die Kugel gerundet gegen das Original) aus
+    drei Möglichkeiten von Claude Code.
+  - Ablesen und Beurteilen der Ergebnisse je Zahl, einschliesslich der Feststellung, dass die Schätzung von 3 bis
+    13 m zu hoch war und die Richtung trotzdem stimmt (hasan8953).
+- **Delegated:** Claude Code hat die Originalwege in den Notebooks 13 und 15 nachgelesen und je Zahl beschrieben,
+  was das Original rechnet (Basis, Filter, Spalten, Zielzahlen), mit Bausteinen für den Code, aber ohne fertige
+  Lösung. Claude Code hat den Code von hasan8953 in `notebooks/20_zweite_rechnung.py` übertragen (Zellen,
+  Erklärtexte, `_` vor zellinternen Namen, `KEY` und Rangliste nur einmal), je Teil eine Ergebnistabelle mit der
+  Spalte «gehalten» und das `assert` auf eindeutige Namen ergänzt, `marimo check` und `ruff` laufen lassen, die
+  Commits gemacht und den Befund formuliert (von hasan8953 gelesen und freigegeben). `uv add pyproj` hat Claude
+  Code ausgeführt.
+
+## 2026-12-01 — Nachtrag zur Hypothese: zweiter Rechenweg (Issue #64, Review PR #68, vor der Analyse notiert)
+
+Anlass: Review Hn1016 in PR #68. (1) las dieselbe Ranglisten-Datei mit demselben Filter wie das Original; ohne gleiche
+Ränge ist Pearson der Ränge dieselbe Rechnung wie Spearman, die Prüfung konnte also nur einen Abschreibfehler finden.
+Und «gehalten» verglich gerundete Werte. Die Hypothese vom Vormittag bleibt, wie sie gepusht ist.
+
+- **Erwartung (hasan8953):**
+  - **(1b) Spearman aus der Abschnittsdatei.** Zuwachs je Zürcher Abschnitt und Fahrplan selbst gerechnet, ohne die
+    Ranglisten-Datei: Summe über die Fahrten von Streckenverspätung minus Referenzwert der Klasse (Soll-Fahrzeit 0
+    bis 4, 5 und mehr; Mittel über alle Zürcher Fahrten). Fahrplan 2025 bis 13.12.2025, Fahrplan 2026 ab 14.12.2025.
+    Wert nur mit mindestens 100 Fahrten und 30 Betriebstagen im ganzen Zeitraum und 20 Betriebstagen im Fahrplan.
+    Erwartung: 390 Abschnitte; der Zuwachs je Abschnitt und Fahrplan weicht höchstens 1e-6 Minuten von der
+    Ranglisten-Datei ab; Spearman höchstens 1e-6 vom ungerundeten Original.
+  - **Zusatzspalte (1) bis (3):** Vergleich mit dem ungerundeten Original aus Notebook 13 und 15, Toleranz 1e-6
+    (Spearman, Steigung in Minuten pro Minute; Kugel in km, also 1 mm).
+- **Was die Prüfung kann:** (1b) scheitert, wenn der Build der Fahrplan-Fenster, die Mindestwerte, die Klassen oder der
+  Referenzwert im Original anders sind als in den Regeln beschrieben, oder wenn mein Nachbau davon abweicht. Die
+  Abweichung je Abschnitt zeigt dann, wo.
+- *Folge bei Widerlegung:* Nichts reparieren; Befund mit beiden Werten und möglicher Erklärung, das Team entscheidet.
+
+## 2026-12-01 — Nachtrag zum Befund: zweiter Rechenweg (Issue #64, Review PR #68)
+
+Erwartung im Nachtrag zur Hypothese (Commit `bc0e409`, vor dem Rechnen gepusht). Beide Teile gehalten.
+
+- **(1b) Spearman aus der Abschnittsdatei: gehalten.** Zuwachs je Abschnitt und Fahrplan selbst aus der
+  Abschnittsdatei gerechnet, ohne die Ranglisten-Datei: dieselben 390 Abschnitte (full join, keiner nur auf einer
+  Seite), grösste Abweichung beim Zuwachs je Abschnitt 3e-11 bis 1e-10 Minuten (schwankt zwischen Läufen, polars
+  summiert parallel; Zuwächse bis rund ±55'000 Minuten), Spearman 0.97880, gleich wie das Original. Damit sind
+  neben der Formel auch Fahrplangrenze, Mindestwerte, Klassen und Referenzwert der Rangliste nachgerechnet.
+- **Zusatzspalte «wie_original» (1) bis (3): gehalten.** Gegen die ungerundeten Originale aus Notebook 13 und 15
+  (als Konstanten abgelesen am 01.12.): Spearman Abweichung 0, Luftlinie unter 0.001 mm, Steigung 6e-16. Die
+  Steigung des Originals ändert sich zwischen zwei Läufen in der 16. Stelle (DuckDB summiert parallel); darum der
+  Vergleich mit Toleranz statt mit `==`. «gehalten» bleibt die Prüfung der Hypothese vom Vormittag; «wie_original»
+  steht als eigene Spalte daneben und geht nicht in «gehalten» ein.
+- **Was die Prüfung nicht absichert:** Original und zweiter Weg rechnen aus derselben Abschnittsdatei
+  (`sections.sections()` mit den Regeln aus `quality.delays()`). Ein Fehler dort stünde in beiden Wegen. Die
+  Konstanten gelten für den Build vom 01.12.; nach einem neuen Build müssen sie neu abgelesen werden.
+- **Folge für den Bericht:** Wie im Befund vom Vormittag; für (1) gilt jetzt «unabhängig aus der Abschnittsdatei
+  nachgerechnet», nicht nur «Formel nachgerechnet».
+
+## 2026-12-01 — KI-Einsatz: Nachtrag Issue #64 (Review PR #68)
+
+- **Mine (hasan8953):** die Entscheide: (b) statt nur eines Satzes im Befund, Vergleich auch je Abschnitt, Originale
+  als feste Konstanten, Toleranz 1e-6, «wie_original» als eigene Spalte ausserhalb von «gehalten». Den Nachtrag zur
+  Hypothese übernommen und selbst gepusht. Die Originalwerte für die Luftlinie zusätzlich selbst über
+  `runpy` und `app.run()` nachgeprüft. Der Code aller neuen Zeilen selbst geschrieben: Konstanten und
+  «wie_original»/«abweichung» bei (1) bis (3), in (1b) Referenzwert anhängen, Fahrplan, Zählen, Mindestwerte,
+  Verbinden, Vergleich mit der Rangliste und Spearman. Dabei selbst `r25` und `r26` zuerst verbunden, damit die
+  Ranglisten-Seite wie im Original nur Abschnitte mit Wert in beiden Fahrplänen hat (Claude Codes Gerüst hatte
+  zwei full joins). Begründet, warum der eigene Referenzwert statt `ranking.class_means()` und warum `how="full"`.
+- **Delegated:** Claude Code hat den Text des Nachtrags zur Hypothese entworfen, ein Hilfsskript zum Ablesen der
+  ungerundeten Originale geschrieben (Notebook 15 als Kopie mit einer zusätzlichen `print`-Zeile), Gerüste mit
+  Lücken für den Code vorgegeben, den Code von hasan8953 ins Notebook übertragen, eine Erklärzelle zu (1b)
+  ergänzt, `ruff`, `marimo check` und das Notebook laufen lassen, die Commits gemacht und diesen Befund aus den
+  Stichworten von hasan8953 formuliert (von hasan8953 gelesen und freigegeben).
