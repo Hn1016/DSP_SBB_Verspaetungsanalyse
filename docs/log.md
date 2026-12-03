@@ -4473,3 +4473,53 @@ schwagia im Issue).
     Quote. Eine Rangliste ohne Störungstage kommt als neues Issue.
   - (c) A9 gilt als widerlegt für die ganze Rangliste; neues Issue für eine Rangliste ohne Störungstage.
   - Gehalten: A9 in `docs/assumptions.md` wird auf «gestützt» gesetzt, mit Verweis auf den Befund.
+
+## 2026-12-03 — Befund: Anteil `REAL` und Ausfälle je Abschnitt (Issue #69)
+
+Notebook `notebooks/21_real_und_ausfaelle.py`. Erwartung im Eintrag davor (Commit `0f7fab7`, vor dem Rechnen
+gepusht). (a) und (c) gehalten, (b) knapp widerlegt; die Herleitung der Schwelle in (b) war falsch (Punkt unten).
+
+- **(a) `REAL` der Top 10: gehalten.** Tiefster Anteil unter den 20 Top-Abschnitten 95.88 % (A4 Dietikon
+  Schöneggstrasse → Dietikon), alle anderen über 99.9 %.
+- **(b) Ausfallquote der Top-10-Absorber: widerlegt.** A10 Winterthur Grüze → Winterthur hat 2.59 % (erwartet
+  höchstens 2.5 %), die anderen neun 0.35 % bis 2.26 %. Median aller 394 Abschnitte 1.45 % (10 % und 90 % Quantil:
+  0.52 % und 6.19 %); Median der Absorber 1.34 %, der Verstärker 1.49 %, der neutralen 1.63 %. Absorber sind also
+  nicht die Abschnitte mit den meisten Ausfällen.
+- **(c) Ausfallquote und Mittel über alle Abschnitte: gehalten.** Spearman +0.037 (p = 0.46) über 394 Abschnitte,
+  kein negativer Zusammenhang.
+- **Die Schwelle in (b) war falsch hergeleitet** (nach dem Lauf bemerkt, nicht Teil der Hypothese). Sie vergleicht
+  c × 10 min mit der Schwelle 0.25 min. Ob ein Absorber an den Ausfällen hängt, entscheidet aber, ob sein
+  Tagesmittel plus c × 10 min noch unter −0.25 min liegt. So gerechnet (Notebook, Zelle «Nach dem Lauf ergänzt»):
+  A10 bleibt Absorber (−0.69 + 0.26 = −0.44 min); A7 Zürich Hardbrücke → Zürich Oerlikon, das (b) besteht (2.26 %),
+  würde neutral (−0.38 + 0.23 = −0.15 min). Die übrigen acht bleiben bei −0.51 min oder tiefer. Die Prüfung hat
+  also am falschen Abschnitt angeschlagen; gefährdet ist A7, nicht A10. D = 10 min bleibt eine Annahme.
+- **Nur beschrieben:** Unter 80 % `REAL` liegt nur Opfikon → Zürich Flughafen (22.1 %, 245 Fahrten, Verstärker auf
+  Rang 210). Ohne diesen Abschnitt (Referenz je Klasse neu berechnet): Top 10 Verstärker und Top 10 Absorber gleich
+  und in derselben Reihenfolge, Zuwachs je Abschnitt um weniger als 1 min verschoben, Anteil der Top 10 am
+  positiven Zuwachs 21.58 % wie vorher.
+- **Folge:**
+  - Nach der Hypothese (Widerlegung von (b)): A10 wird im Bericht mit seiner Ausfallquote genannt. Nach dem Punkt
+    oben trägt der Hinweis «könnte zum Teil an Ausfällen liegen» aber A7, nicht A10; A10 bekommt nur die Zahl.
+  - Neues Issue für eine Rangliste ohne Störungstage, wie in der Hypothese vorgesehen. Es misst D, statt 10 min
+    anzunehmen, und klärt A7.
+  - A9 in `docs/assumptions.md`: «teilweise», Evidenz «mittel».
+  - Die Schwelle von 80 % `REAL` trifft im Kanton Zürich einen einzigen Abschnitt und ändert die Rangliste nicht;
+    sie wird nicht in die Regeln aufgenommen.
+
+## 2026-12-03 — KI-Einsatz: Issue #69
+
+- **Aufgabe:** Anteil `REAL` und Ausfallquote je Zürcher Abschnitt, Rangliste ohne Abschnitte unter 80 % `REAL`,
+  Notebook 21 und Befund.
+- **Mine:**
+  - das Issue und die vier Erwartungen darin (schwagia), der Kommentar, dass die Erwartungen vor dem Commit der
+    Hypothese scheitern können müssen (schwagia).
+  - der Entscheid, die Hypothese auf drei Erwartungen zu kürzen (Anzahl unter 80 % und Anteil der Top 10 nur
+    beschrieben) und (b) aus dem Mechanismus c × D herzuleiten, die Annahme D = 10 min, die Freigabe des Pushs
+    (Hn1016; Vorschlag und Rechnung zur Empfindlichkeit des Anteils von Claude Code).
+  - Lesen der Ergebnisse und der Entscheid, (b) als widerlegt stehen zu lassen und die falsche Herleitung im
+    Befund offen zu nennen statt die Erwartung nachträglich anzupassen (Hn1016).
+- **Delegated:** Claude Code hat die Texte der Hypothese, des Befunds und dieses Eintrags entworfen (von Hn1016
+  gelesen und freigegeben), `notebooks/21_real_und_ausfaelle.py` geschrieben (geplante Durchfahrten aus den
+  Tagesdateien, Rangliste ohne Abschnitte unter 80 % mit `ranking.ranking()`), headless ausgeführt, die
+  falsche Herleitung in (b) bemerkt, die Zelle «Nach dem Lauf ergänzt» geschrieben und A9 in
+  `docs/assumptions.md` nachgeführt.
