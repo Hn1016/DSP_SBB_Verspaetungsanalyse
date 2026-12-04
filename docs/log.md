@@ -4580,3 +4580,139 @@ Nach dem Befund und dem Nachtrag vom 04.12. (Review PR #70).
    - *Alternative:* eine Rangliste ohne Störungstage, wie in der Hypothese vom 03.12. vorgesehen. Verworfen im Review
      PR #70 (schwagia), weil sie nur zeigt, ob sich die Rangliste an schlechten Tagen anders verhält, und D nicht
      misst.
+
+## 2026-12-04 — Entscheidung: Zuwachs vor Teilausfällen, Durchführung (Issue #71, vor der Analyse notiert)
+
+Anlass: Entscheidung vom 04.12. (Punkt 3) und Nachtrag zum Befund #69. A7 Zürich Hardbrücke → Zürich Oerlikon würde
+neutral, wenn die Fahrten mit Teilausfall dort im Mittel 6.6 min mehr dazugewonnen hätten als die anderen. Dieses
+Issue misst diesen Mehrzuwachs D, statt ihn anzunehmen. Vorgaben und Entscheide von schwagia, im Plan festgelegt,
+bevor gerechnet wurde; keine Zahl zu D und keine Zahl der Fälle angeschaut.
+
+1. **Teilausfall (schwagia):** eine Fahrt (`BETRIEBSTAG`, `FAHRT_BEZEICHNER`), bei der mindestens eine Zeile ausfällt
+   (`FAELLT_AUS_TF`) und mindestens eine nicht. Ganze Ausfälle werden nur gezählt. «Fahrten ohne Ausfall» sind
+   Fahrten ohne eine einzige ausgefallene Zeile.
+2. **Muster eines Teilausfalls (vom Agenten vorgeschlagen, von schwagia bestätigt):** Zeilen der Fahrt nach `ZEILE`,
+   über alle Zeilen der Tagesdateien wie in `sections.sections()`; gezählt werden die zusammenhängenden Blöcke
+   ausgefallener Zeilen.
+   - *Ende:* ein Block, der bis zur letzten Zeile reicht; der Zug endet oder wendet früher.
+   - *Anfang:* ein Block, der bei der ersten Zeile beginnt; der Zug beginnt später.
+   - *Lücke:* ein Block mit einer nicht ausgefallenen Zeile davor und danach; der Zug fährt weiter. Länge = Zahl der
+     Zeilen im Block.
+   - *Gemischt:* mehr als ein Block.
+3. **Schätzer (i) (schwagia):** der letzte gemessene Abschnitt der Fahrt (Abschnittsdatei, `sections()`) mit `zeile_b`
+   vor dem ersten ausgefallenen Halt. Zuwachs nach Referenzwert = Streckenverspätung minus Mittel der Klasse der
+   Soll-Fahrzeit (`ranking.class_means()` über alle Zürcher Abschnittsfahrten, wie in der Rangliste). D je Fahrt =
+   dieser Zuwachs minus das Mittel nach Referenzwert der Fahrten ohne Ausfall auf demselben Abschnitt.
+   - Das Vergleichsmittel gilt für den ganzen Zeitraum, nicht für denselben Tag (schwagia, Entscheid 4). Am selben
+     Tag gerechnet, mässe D nur, was die einzelne Fahrt mehr dazugewinnt als die anderen Fahrten des Tages; das ist
+     eine andere Grösse.
+   - Liegt der Abschnitt nicht direkt vor dem ersten ausgefallenen Halt (`zeile_b` ist nicht die Zeile unmittelbar
+     davor, weil dort `REAL` fehlt), wird er trotzdem genommen; die Fälle werden gezählt (schwagia, Entscheid 3).
+4. **D über alle Zürcher Abschnitte (schwagia, Vorgabe 3; Abgrenzung vom Agenten vorgeschlagen):** Grundlage sind die
+   Teilausfälle aller Muster, deren erster ausgefallener Halt im Kanton Zürich liegt (Schnappschuss der Haltestellen
+   wie in `ranking.zurich_sections()`). In D gehen die Fahrten, deren Abschnitt vor dem Ausfall einer der 394
+   Abschnitte mit Wert ist (Ranglisten-Datei, ganzer Zeitraum). Gezählt und ausgewiesen, nicht still weggelassen
+   (Vorgabe 5): Abschnitt vor dem Ausfall nicht unter den 394; erster Halt der Fahrt fällt aus; Halte davor, aber
+   kein gemessener Abschnitt.
+5. **A7, Fall (i) (schwagia):** eine geplante Durchfahrt Zürich Hardbrücke → Zürich Oerlikon (8503020 → 8503006,
+   direkt nacheinander nach `ZEILE`) einer Fahrt mit Muster *Ende*, bei der Hardbrücke oder Oerlikon ausfällt. Dazu
+   gehören Züge, die schon in Zürich HB oder früher enden. Schätzer wie in Punkt 3.
+6. **A7, Fall (ii) (schwagia; Vergleich vom Agenten vorgeschlagen, von schwagia bestätigt):** Muster *Lücke* der Länge
+   1, der ausgefallene Halt B ist Hardbrücke oder Oerlikon. Gemessen wird die ausgelassene Strecke P → N:
+   Ankunftsverspätung am Halt N danach minus Abfahrtsverspätung am Halt P davor, beide `REAL` aus `quality.delays()`,
+   Soll-Abfahrt an P nicht nach Soll-Ankunft an N.
+   - *Vergleich ohne Referenzwert:* Für Strecken mit einem Halt dazwischen gibt es keinen Referenzwert; die Klassen
+     gelten für einzelne Abschnitte. Verglichen wird mit Fahrten ohne Ausfall auf derselben Folge P, B, N (direkt
+     nacheinander nach `ZEILE`) und mit derselben Soll-Zeit von Abfahrt P bis Ankunft N in Minuten. In dieser Schicht
+     wäre der Referenzwert für alle Fahrten gleich und fiele weg. D je Fahrt = Verspätung P → N minus das Mittel der
+     Vergleichsfahrten der Schicht.
+   - Fahrten ohne `REAL` an P oder N und Fahrten ohne Vergleichsschicht werden gezählt.
+7. **Andere Fälle bei A7 (schwagia, Entscheid 2):** Muster *Anfang*, *Gemischt* und Lücken mit mehr als einem Halt
+   werden nur gezählt, auch wenn Hardbrücke und Oerlikon zusammen ausfallen und der Zug weiterfährt.
+   - *Alternative (vom Agenten genannt):* Fall (ii) auf jede Lücke verallgemeinern, die A7 enthält. Verworfen: Die
+     Vorgabe gilt für den Ausfall genau eines Halts; je länger die Lücke, desto weniger hat die Strecke mit A7 zu tun.
+8. **Intervalle (schwagia, Vorgabe 4):** D je Fahrt, dann das Mittel je Betriebstag, dann das Mittel der Tagesmittel;
+   95-%-Intervall mit der t-Verteilung über die Tage (df = Tage − 1), wie in `ranking.py`. Zu jeder Zahl die Anzahl
+   Fahrten und die Anzahl Tage.
+9. **(b) nur auf Fall (i) (schwagia, Entscheid 1):** Fall (ii) wird mit Tagesmittel und Intervall beschrieben, aber
+   nicht geprüft.
+   - *Alternative (vom Agenten im Plan empfohlen):* D je Fahrt aus (i) und (ii) zusammen, ein Tagesmittel und ein
+     Intervall; Begründung damals: Die Grenze von 6.6 min stammt aus allen Teilausfällen von A7 (1.93 %), und (ii)
+     allein könnte wegen weniger Fahrten scheitern. Verworfen (schwagia): Fall (ii) enthält den gesparten Halt und
+     fällt eher negativ aus (Grenze unten); zusammengenommen liesse er (b) zu leicht halten. Fall (i) ist der
+     Mechanismus aus #69 (der Zug wendet wegen Verspätung).
+   - **Mindestzahl (schwagia):** Hat Fall (i) weniger als 20 Betriebstage, ist (b) «nicht entscheidbar», und A7
+     bleibt unter «Offenes». Gleiche Grenze wie `MIN_DAYS_WINDOW` in `ranking.py`.
+10. **(a) nur beschrieben, nicht geprüft (schwagia, Entscheid 5; Begründung vom Agenten nach Richtlinien v3):** D über
+    alle Zürcher Abschnitte, Vorschlag im Issue «höchstens 2 min».
+    - *Kann sie scheitern?* Ja, aus demselben Grund wie (b): Teilausfälle treffen gestörte Fahrten, und der Abschnitt
+      davor kann selbst einige Minuten Zuwachs zeigen.
+    - *Ändert sich ein Satz?* Nein. Kein Satz im Bericht hängt an D über alle Abschnitte. Nach A7 liegt die nächste
+      kritische Grenze bei 27 min (A10), 2 min hängt an keiner Entscheidung; auch D = 3 min änderte weder eine
+      Klasse noch einen Satz.
+    - Darum nur eine beschreibende Zahl mit Intervall, als Einordnung für (b). Im Bericht eine Zeile, warum nicht
+      geprüft.
+- **Umsetzung:** `notebooks/22_zuwachs_vor_ausfall.py`, aus den bestehenden Dateien und Funktionen (`sections`,
+  `ranking`, `quality`). Keine Änderung in `src/`, keine Rangliste ohne Störungstage, keine Halte, kein Berichtstext.
+- **Herkunft:**
+  - **Mine (schwagia):** die Vorgaben 1–7 für Plan und Hypothese (Teilausfall, die zwei Fälle bei A7 mit ihren
+    Schätzern, D über alle Abschnitte wie (i), Intervalle über die Tage, Fahrten ohne Abschnitt davor ausweisen, was
+    unter «Was schon bekannt ist» und «Grenzen» steht, die Erwartung (b)); die Entscheide 1–6 zum Plan ((b) nur auf
+    Fall (i) mit Mindestzahl 20 Tage, längere Lücken nur zählen, auch einen weiter vorne liegenden Abschnitt nehmen,
+    Vergleich über den ganzen Zeitraum, (a) nur beschreiben, die Grenze zu Fall (ii) unter «Grenzen»); die Übernahme
+    der drei Ergänzungen von Claude Code beim Entwurf (Punkte unter «Delegated», zweiter Teil).
+  - **Delegated:** Claude Code hat den Plan geschrieben und darin vorgeschlagen: die Definitionen der Muster (Punkt
+    2), den Vergleich ohne Referenzwert in Fall (ii) (Punkt 6), den Hinweis, dass Fall (ii) den gesparten Halt
+    enthält und eher negativ ausfällt, und die Begründung zu (a). Beim Entwurf über die Vorgaben hinaus ergänzt: die
+    Grenze «Fall (i) misst D auf einem anderen Abschnitt als A7» in der Hypothese; die Zahlen von A7 aus der
+    Ranglisten-Datei (Tagesmittel −0.378 min, 72'296 Fahrten an 365 Tagen) und die ganzen Ausfälle von 0.32 % unter
+    «Was schon bekannt ist»; die verworfene Alternative bei Entscheid 2 (Punkt 7) mit ihrem Grund. Claude Code hat
+    diesen Eintrag und die Hypothese entworfen; schwagia hat sie vor dem Push gelesen.
+
+## 2026-12-04 — Hypothese: Zuwachs vor Teilausfällen, D für A7 (Issue #71, vor der Analyse notiert)
+
+Basis: Abschnittsdatei und Tagesdateien in `data/processed/istdaten_rail/`, 1.8.2025 bis 31.7.2026 (`period.py`),
+Regeln im Eintrag davor. Nicht angeschaut: jede Zahl zu D, die Zahl der Fahrten in Fall (i) und (ii), die Verteilung
+der Muster.
+
+- **Erwartung (schwagia):**
+  - **(b) A7, Fall (i):** D (Mittel der Tagesmittel) liegt unter 6.6 min, und die obere Grenze des
+    95-%-Intervalls über die Tage liegt ebenfalls unter 6.6 min. Bei weniger als 20 Betriebstagen ist (b) «nicht
+    entscheidbar».
+- **Was die Prüfung kann (vom Agenten ergänzt, von schwagia vor dem Push bestätigt):**
+  - (b) scheitert, wenn die Fahrten, die vor Oerlikon enden oder wenden, schon vor der Wende in einer Störung stecken
+    und der letzte gemessene Abschnitt darum im Mittel mehr als 6.6 min mehr dazugewinnt als normale Fahrten auf
+    demselben Abschnitt. Das ist viel für einen einzelnen Abschnitt, aber bei einem stehenden oder zurückgehaltenen
+    Zug möglich; die Prüfung ist nicht per Konstruktion sicher.
+  - Sie ändert den Satz zu A7: Hält (b), verlässt A7 «Offenes» und steht ohne Vorbehalt als Absorber. Scheitert (b),
+    kommt der Befund mit beiden Werten (D und Tagesmittel von A7), und das Team entscheidet über einen Vorbehalt im
+    Satz zu den Absorbern; die Erwartung wird nicht repariert. «Nicht entscheidbar»: A7 bleibt unter «Offenes».
+- **Was schon bekannt ist:**
+  - Die Steigungen der Regression je Abschnitt liegen nahe 0 (Befund #53, «Regression je Abschnitt»): bei den Top 10
+    Verstärkern von −0.162 bis +0.007, über alle 394 Abschnitte Median −0.009, innerhalb der Abschnitte −0.017 min
+    pro Minute. Eine spätere Abfahrt an A geht also kaum mit mehr Zuwachs auf dem Abschnitt einher; dass ein
+    gewendeter Zug verspätet ist, heisst darum nicht, dass er auf dem Abschnitt viel dazugewinnt.
+  - A7: Teilausfallquote 1.93 %, ganze Ausfälle 0.32 %, Tagesmittel −0.378 min, 72'296 Fahrten an 365 Tagen. A7
+    würde ab D = 6.6 min neutral (Nachtrag #69); alle anderen Top-10-Absorber erst ab 27 min.
+  - D = 10 min war in #69 eine obere Annahme, keine Messung.
+- **Nur beschrieben, nicht geprüft:**
+  - (a) D über alle Zürcher Abschnitte, mit Tagesmittel und Intervall (Begründung im Eintrag davor, Punkt 10).
+  - A7, Fall (ii), mit Tagesmittel und Intervall.
+  - Die Zahlen der Fälle: ganze Ausfälle, Teilausfälle nach Muster, Fahrten ohne gemessenen Abschnitt vor dem
+    Ausfall (erster Halt fällt aus, nichts davor gemessen), Abschnitte nicht direkt vor dem Ausfall, Abschnitte
+    nicht unter den 394, bei A7 die Fälle unter «andere» und Fall (ii) ohne Vergleich.
+- **Grenzen:**
+  - Der Abschnitt vor einem Ausfall kann selbst gestört sein; D ist dann eher zu hoch geschätzt.
+  - Fall (ii) misst nicht nur A7: Die ausgelassene Strecke enthält den gesparten Halt und einen zweiten Abschnitt
+    (z. B. Zürich HB → Zürich Hardbrücke). D fällt dort darum eher negativ aus. Aus diesem Grund wird (b) nur auf
+    Fall (i) geprüft (Entscheid 1).
+  - Fall (i) misst D auf einem anderen Abschnitt als A7. Dass der Mehrzuwachs davor auf A7 übertragbar ist, ist die
+    Annahme des Issues, nicht geprüft.
+  - Fahrten ohne gemessenen Abschnitt vor dem Ausfall haben kein D; sie werden gezählt, und D gilt für sie nur, wenn
+    sie sich wie die anderen verhalten.
+  - Das Vergleichsmittel gilt für den ganzen Zeitraum; die Lage des Tages steckt in D.
+- *Folge:*
+  - Gehalten: A7 kommt aus «Offenes» und steht ohne Vorbehalt als Absorber; A9 in `docs/assumptions.md` wird
+    nachgeführt.
+  - Widerlegt: Befund mit beiden Werten; das Team entscheidet über den Satz im Bericht.
+  - Nicht entscheidbar: A7 bleibt unter «Offenes», mit der Zahl der Fahrten und Tage.
