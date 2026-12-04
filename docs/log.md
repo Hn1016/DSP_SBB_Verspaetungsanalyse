@@ -4716,3 +4716,65 @@ der Muster.
     nachgeführt.
   - Widerlegt: Befund mit beiden Werten; das Team entscheidet über den Satz im Bericht.
   - Nicht entscheidbar: A7 bleibt unter «Offenes», mit der Zahl der Fahrten und Tage.
+
+## 2026-12-04 — Befund: Zuwachs vor Teilausfällen, D für A7 (Issue #71)
+
+Notebook `notebooks/22_zuwachs_vor_ausfall.py`. Erwartung und Regeln in den zwei Einträgen davor (Commit `f450712`,
+vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt bei A7 nicht vor.
+
+- **(b) A7, Fall (i): gehalten.** D = **0.29 min**, 95-%-Intervall über die Tage **0.20 bis 0.39 min**, aus **1'403
+  Fahrten an 142 Betriebstagen** (Grenze 6.6 min, Mindestzahl 20 Tage). Mittel über die Fahrten 0.42 min, Median
+  0.39 min; 5 % und 95 % Quantil −0.21 und 1.02 min, grösster Wert 13.9 min.
+  - Alle 1'403 Fahrten haben einen gemessenen Abschnitt vor dem Ausfall und einen Vergleich; einer liegt nicht direkt
+    vor dem ersten ausgefallenen Halt. 15 Fahrten liegen auf einem Abschnitt, der nicht unter den 394 ist, davon 10 auf
+    Meilen → Zürich Tiefenbrunnen mit nur 11 Vergleichsfahrten; für (b) ist das ohne Gewicht.
+  - Den Schätzer tragen vor allem Zürich Stadelhofen → Zürich HB (1'050 Fahrten, D 0.41 min) und Zürich HB → Zürich
+    Hardbrücke (168, D 0.28 min), dann Zollikon → Zürich Tiefenbrunnen (92, D 0.69 min). Bei 1'235 der 1'403 Fahrten
+    fällt Hardbrücke mit aus: Der Zug endet in Zürich HB oder früher. Bei 168 endet er in Hardbrücke.
+- **Rechenprobe A7:** 73'967 geplante Durchfahrten Hardbrücke → Oerlikon, 1'431 mit Teilausfall (1.93 %, wie im
+  Nachtrag zu #69). Davon Fall (i) 1'403, Fall (ii) 0, andere 28 (Anfang 11, Gemischt 16, Lücke mit mehr als einem
+  Halt 1; nur gezählt).
+- **Fall (ii) kommt nicht vor.** Auf A7 fällt nie nur Hardbrücke oder nur Oerlikon aus, während der Zug davor und
+  danach fährt. Gegenprobe direkt in den Zeilen, ohne die Einteilung in Muster: ebenfalls 0 an beiden Halten. Der
+  Vergleich ohne Referenzwert (Entscheidung, Punkt 6) bleibt darum ungenutzt, und die Grenze zum gesparten Halt
+  betrifft diesen Befund nicht.
+- **Nur beschrieben: (a) D über alle Zürcher Abschnitte.** D = 0.32 min (0.21 bis 0.44 min), 16'578 Fahrten an 362
+  Tagen. Nach Muster: *Ende* 0.41 min (0.29 bis 0.54; 13'192 Fahrten), *Lücke* −0.02 min (−0.12 bis 0.08; 2'882),
+  *Gemischt* −0.15 min (−0.30 bis −0.01; 504). Mittel über die Fahrten 0.24 min, Median 0.08 min. Der Vorschlag im
+  Issue (höchstens 2 min) wäre gehalten; geprüft war er nicht (Entscheidung, Punkt 10).
+- **Nur beschrieben: die Fälle (Vorgabe 5).** Teilausfälle mit erstem ausgefallenem Halt im Kanton Zürich: 32'613.
+  In D 16'578 (davon 817 mit einem Abschnitt, der nicht direkt vor dem Ausfall liegt); erster Halt der Fahrt fällt aus
+  8'836; Abschnitt vor dem Ausfall nicht unter den 394: 4'925; Halte davor, aber nichts gemessen 2'052; ohne
+  Vergleich 222. Über die ganze Schweiz im Zeitraum: 5'440'397 Fahrten ohne Ausfall, 60'971 ganz ausgefallen
+  (nur gezählt), Teilausfälle *Ende* 105'339, *Anfang* 83'465, *Lücke* 11'810, *Gemischt* 4'075.
+- **Was das für A7 heisst (nach dem Lauf gerechnet, nicht Teil der Hypothese):** Mit der Rechnung aus dem Nachtrag zu
+  #69 verschieben die Teilausfälle das Tagesmittel von A7 um etwa 1.93 % × 0.29 min = 0.006 min, von −0.378 auf etwa
+  −0.37 min; die Klassengrenze liegt bei −0.25 min. D = 10 min aus #69 war um mehr als das Dreissigfache zu hoch.
+- **Grenzen, wie in der Hypothese:** D ist auf dem Abschnitt vor dem Ausfall gemessen, nicht auf A7; die Übertragung
+  bleibt eine Annahme. Ist der Abschnitt davor selbst gestört, ist D eher zu hoch geschätzt; auch so liegt es weit
+  unter der Grenze. Das Vergleichsmittel gilt für den ganzen Zeitraum, die Lage des Tages steckt in D.
+- **Folge (nach der Hypothese):**
+  - A7 kommt aus «Offenes» und steht im Bericht ohne Vorbehalt als Absorber. Den Text schreibt das Team (nicht Teil
+    des Issues); dazu eine Zeile, warum (a) nicht geprüft wurde.
+  - A9 in `docs/assumptions.md`: «gestützt», Evidenz «mittel» (D gemessen, aber auf dem Abschnitt davor; ganze
+    Ausfälle nicht erfasst).
+
+## 2026-12-04 — KI-Einsatz: Issue #71
+
+- **Aufgabe:** Zuwachs vor Teilausfällen messen (D), für A7 Zürich Hardbrücke → Zürich Oerlikon und über alle
+  Zürcher Abschnitte; Notebook 22, Befund, A9.
+- **Mine:**
+  - das Issue (Hn1016, Folge aus Review PR #70), die Vorgaben 1–7 und die Entscheide 1–6 zum Plan (schwagia; im
+    Einzelnen im Eintrag «Entscheidung: Zuwachs vor Teilausfällen, Durchführung», «Herkunft»);
+  - der Push der Hypothese vor dem Rechnen (schwagia, 10:21:38 laut Reflog).
+- **Delegated:**
+  - Claude Code hat `notebooks/22_zuwachs_vor_ausfall.py` geschrieben (Muster je Fahrt aus den Tagesdateien,
+    Schätzer (i) auf der Abschnittsdatei mit `ranking.class_means()`, Fall (ii) mit `quality.delays()`, Intervall
+    über die Tage wie in `ranking.py`) und headless ausgeführt.
+  - **Fehler beim ersten Lauf, vor dem Befund behoben:** Die Kategorie «Abschnitt nicht unter den 394» blieb leer,
+    weil `in_394` in derselben Polars-Anweisung gefüllt und gelesen wurde (alle Ausdrücke darin lesen den alten
+    Stand). So zählten in (a) auch Abschnitte ausserhalb der 394 (D 0.58 min statt 0.32 min). (b) war nicht
+    betroffen. Claude Code hat den Fehler beim Lesen der Tabellen bemerkt und korrigiert; die Zahlen oben stammen aus
+    dem korrigierten Lauf.
+  - die Gegenprobe zu Fall (ii) direkt in den Zeilen; die Entwürfe dieses Befunds und dieses Eintrags (von schwagia zu
+    lesen und freizugeben) und die Nachführung von A9.
