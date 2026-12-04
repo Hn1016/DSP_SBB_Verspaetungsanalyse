@@ -4748,8 +4748,11 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
   Vergleich 222. Über die ganze Schweiz im Zeitraum: 5'440'397 Fahrten ohne Ausfall, 60'971 ganz ausgefallen
   (nur gezählt), Teilausfälle *Ende* 105'339, *Anfang* 83'465, *Lücke* 11'810, *Gemischt* 4'075.
 - **Was das für A7 heisst (nach dem Lauf gerechnet, nicht Teil der Hypothese):** Mit der Rechnung aus dem Nachtrag zu
-  #69 verschieben die Teilausfälle das Tagesmittel von A7 um etwa 1.93 % × 0.29 min = 0.006 min, von −0.378 auf etwa
-  −0.37 min; die Klassengrenze liegt bei −0.25 min. D = 10 min aus #69 war um mehr als das Dreissigfache zu hoch.
+  #69 verschieben die Teilausfälle das Tagesmittel von A7 um etwa 1.93 % × 0.29 min = 0.006 min (D als Tagesmittel),
+  von −0.378 auf etwa −0.372 min. Mit D über die Fahrten sind es 1.93 % × 0.42 min ≈ 0.008 min, also etwa −0.370
+  min; dieses Mittel gewichtet Tage mit vielen Teilausfällen stärker, das Tagesmittel zählt jeden Tag gleich. Beide
+  Werte liegen weit von der Klassengrenze bei −0.25 min; (b) bleibt unverändert. D = 10 min aus #69 war um mehr als
+  das Zwanzigfache zu hoch.
 - **Grenzen, wie in der Hypothese:** D ist auf dem Abschnitt vor dem Ausfall gemessen, nicht auf A7; die Übertragung
   bleibt eine Annahme. Ist der Abschnitt davor selbst gestört, ist D eher zu hoch geschätzt; auch so liegt es weit
   unter der Grenze. Das Vergleichsmittel gilt für den ganzen Zeitraum, die Lage des Tages steckt in D.
@@ -4766,7 +4769,9 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
 - **Mine:**
   - das Issue (Hn1016, Folge aus Review PR #70), die Vorgaben 1–7 und die Entscheide 1–6 zum Plan (schwagia; im
     Einzelnen im Eintrag «Entscheidung: Zuwachs vor Teilausfällen, Durchführung», «Herkunft»);
-  - der Push der Hypothese vor dem Rechnen (schwagia, 10:21:38 laut Reflog).
+  - der Push der Hypothese vor dem Rechnen (schwagia, 10:21:38 laut Reflog);
+  - A9 auf «gestützt» mit Evidenz «mittel» (Entscheid schwagia nach dem Befund, auf Vorschlag von Claude Code);
+  - im Review des Befunds: die Verschiebung von A7 auch mit D über die Fahrten nennen (schwagia).
 - **Delegated:**
   - Claude Code hat `notebooks/22_zuwachs_vor_ausfall.py` geschrieben (Muster je Fahrt aus den Tagesdateien,
     Schätzer (i) auf der Abschnittsdatei mit `ranking.class_means()`, Fall (ii) mit `quality.delays()`, Intervall
@@ -4777,4 +4782,5 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
     betroffen. Claude Code hat den Fehler beim Lesen der Tabellen bemerkt und korrigiert; die Zahlen oben stammen aus
     dem korrigierten Lauf.
   - die Gegenprobe zu Fall (ii) direkt in den Zeilen; die Entwürfe dieses Befunds und dieses Eintrags (von schwagia zu
-    lesen und freizugeben) und die Nachführung von A9.
+    lesen und freizugeben) und der Vorschlag für A9 («gestützt», Evidenz «mittel»), umgesetzt nach dem Entscheid
+    von schwagia.
