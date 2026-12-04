@@ -7,12 +7,13 @@ app = marimo.App(width="medium")
 @app.cell
 def _():
     import math
+    from datetime import date
 
     import marimo as mo
     import polars as pl
     from scipy import stats
 
-    from sbb_delays import build, quality, ranking
+    from sbb_delays import build, paths, quality, ranking
     from sbb_delays.download import service_points_snapshot
     from sbb_delays.period import END, START
     from sbb_delays.sections import period_days
@@ -21,8 +22,10 @@ def _():
         END,
         START,
         build,
+        date,
         math,
         mo,
+        paths,
         period_days,
         pl,
         quality,
@@ -51,6 +54,12 @@ def _(mo):
     vor dem ersten ausgefallenen Halt, minus das Mittel der Fahrten ohne Ausfall auf demselben
     Abschnitt über den ganzen Zeitraum. **Intervall:** D je Fahrt, Mittel je Betriebstag, Mittel
     der Tagesmittel, 95 % mit der t-Verteilung über die Tage wie in `ranking.py`.
+
+    **Laufzeit und Speicher** (Review PR #72): etwa 12 s für das ganze Notebook, getestet mit
+    `memory_limit = 6GB`, entspricht etwa einem Rechner mit 8 GB. Dafür zählt das Notebook nur
+    Fahrten mit mindestens einem Halt im Kanton Zürich (ganze Fahrten) und legt die bereinigten
+    Halte aus `quality.delays()` einmal als schmale Tabelle an. DuckDB lagert Zwischendateien
+    nach `.tmp/duckdb` aus (in `.gitignore`).
     """)
     return
 
@@ -64,8 +73,11 @@ def _():
 
 
 @app.cell
-def _(END, START, build, period_days, pl, quality, ranking, service_points_snapshot):
+def _(END, START, build, paths, period_days, pl, quality, ranking, service_points_snapshot):
     con = quality.connect()
+    # Review PR #72: runs on a computer with 8 GB; DuckDB spills to disk instead of failing.
+    con.execute("set memory_limit = '6GB'")
+    con.execute(f"set temp_directory = '{paths.ROOT / '.tmp' / 'duckdb'}'")
     first, last = period_days(START, END)
     sp_file = service_points_snapshot()
     con.sql(
@@ -76,11 +88,18 @@ def _(END, START, build, period_days, pl, quality, ranking, service_points_snaps
         where cantonAbbreviation = 'ZH'
         """
     )
-    # All rows of the daily files, neighbours by ZEILE over the whole trip (incl. cancelled and
-    # foreign rows), as in sections.sections().
+    # All rows of the trips with at least one stop in the canton of Zurich (review PR #72: all
+    # rows of Switzerland do not fit into 8 GB). Whole trips are kept, so the neighbours by ZEILE
+    # (incl. cancelled and foreign rows, as in sections.sections()) and the pattern stay the same.
     con.sql(
         f"""
         create or replace temp table rows as
+        with zh_trips as (
+            select distinct BETRIEBSTAG, FAHRT_BEZEICHNER
+            from rail
+            where BETRIEBSTAG between date '{first}' and date '{last}'
+              and BPUIC in (from zh)
+        )
         select BETRIEBSTAG, FAHRT_BEZEICHNER, ZEILE, BPUIC,
                coalesce(FAELLT_AUS_TF, false) as aus,
                lag(coalesce(FAELLT_AUS_TF, false)) over w as prev_aus,
@@ -88,6 +107,7 @@ def _(END, START, build, period_days, pl, quality, ranking, service_points_snaps
                row_number() over w as rn,
                count(*) over (partition by {quality.TRIP}) as n
         from rail
+        semi join zh_trips using (BETRIEBSTAG, FAHRT_BEZEICHNER)
         where BETRIEBSTAG between date '{first}' and date '{last}'
         window w as (partition by {quality.TRIP} order by ZEILE)
         """
@@ -433,7 +453,17 @@ def _(mo):
 
 @app.cell
 def _(A7, a7, con, pl, quality):
-    quality.delays(con).create_view("stops", replace=True)
+    # Cleaned stop events only of the trips in `rows`, computed once and with the columns needed
+    # here (review PR #72, memory: as a view it ran twice over all of Switzerland and failed
+    # with memory_limit = 6GB).
+    quality.delays(con).create_view("stops_all", replace=True)
+    con.sql(
+        """
+        create or replace temp table stops as
+        select BETRIEBSTAG, ZEILE, ABFAHRTSZEIT, ANKUNFTSZEIT, ab_delay, an_delay
+        from stops_all semi join trips using (BETRIEBSTAG, FAHRT_BEZEICHNER)
+        """
+    )
     # Triples P, B, N around Hardbrücke or Oerlikon for all trips, with the measured stretch.
     triples = con.sql(
         f"""
@@ -608,6 +638,150 @@ def _(a7_ii, a_table, b_result, b_status, mo, over_days, pl):
     ).with_columns(pl.col(pl.Float64).round(2))
     mo.ui.table(summary, selection=None)
     return (summary,)
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## Nach dem Lauf ergänzt (Review PR #72, nicht Teil der Hypothese)
+
+    ### Verschiebung des Tagesmittels von A7
+
+    Die Klasse entsteht aus dem Mittel der Tagesmittel. Darum hier je Tag: Anteil der geplanten
+    Durchfahrten über A7 mit Teilausfall aus Fall (i) × D des Tages, gemittelt über alle Tage mit
+    einer geplanten Durchfahrt; Tage ohne Fall (i) tragen 0 bei. Daneben die Variante, in der auch
+    die Fahrten unter «andere» (ohne eigenes D) das D ihres Tages bekommen.
+    """)
+    return
+
+
+@app.cell
+def _(a7, a7_all, a7_i, base, date, mo, pl):
+    _day = (
+        a7_all.group_by("BETRIEBSTAG")
+        .agg(geplant=pl.len())
+        .join(
+            a7.group_by("BETRIEBSTAG").agg(
+                teil=pl.len(), teil_i=(pl.col("fall") == "(i) Ende").sum()
+            ),
+            on="BETRIEBSTAG",
+            how="left",
+        )
+        .join(
+            a7_i.filter(pl.col("kategorie") == "mit D")
+            .group_by("BETRIEBSTAG")
+            .agg(d_tag=pl.col("d").mean()),
+            on="BETRIEBSTAG",
+            how="left",
+        )
+        .fill_null(0)
+        .with_columns(
+            quote_i=pl.col("teil_i") / pl.col("geplant"),
+            beitrag=pl.col("teil_i") / pl.col("geplant") * pl.col("d_tag"),
+            beitrag_alle=pl.col("teil") / pl.col("geplant") * pl.col("d_tag"),
+        )
+    )
+    shift_day = _day["beitrag"].mean()
+    _shift_all = _day["beitrag_alle"].mean()
+    _a7 = base.filter(pl.col("a_id") == 8503020, pl.col("b_id") == 8503006).row(0, named=True)
+    _may = [date(2026, 5, d) for d in (2, 3, 9, 10)]
+    _may_share = _day.filter(pl.col("BETRIEBSTAG").is_in(_may))["beitrag"].sum() / (
+        _day["beitrag"].sum()
+    )
+    mo.vstack(
+        [
+            mo.md(
+                f"Verschiebung je Tag gemittelt über **{_day.height} Tage**: "
+                f"**{shift_day:.4f} min** (mit «andere»: {_shift_all:.4f} min). Tagesmittel von A7 "
+                f"damit {_a7['tagesmittel'] + shift_day:.3f} statt {_a7['tagesmittel']:.3f} min; "
+                f"Grenze −0.25 min. Die vier Tage 2./3. und 9./10. Mai 2026 tragen "
+                f"{_may_share:.0%} dazu bei."
+            ),
+            _day.sort("teil", descending=True).head(10).with_columns(pl.col(pl.Float64).round(3)),
+        ]
+    )
+    return (shift_day,)
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ### Welche Absorber würden mit D über alle Abschnitte neutral?
+
+    Teilausfallquote je Abschnitt wie in Notebook 21 (Anteil der geplanten Durchfahrten, bei denen
+    A oder B ausfällt, ohne ganz ausgefallene Fahrten), aus `rows` gezählt: Jede Fahrt über einen
+    Zürcher Abschnitt hat einen Halt im Kanton. D ist die obere Grenze des Intervalls von (a).
+    Neutral, wenn das verschobene Tagesmittel über −0.25 min liegt oder die verschobene obere
+    Grenze des Abschnitts nicht mehr unter 0.
+    """)
+    return
+
+
+@app.cell
+def _(base, con, mo, over_days, pl, with_names, zh_trips):
+    con.register("ranked", base.select("a_id", "b_id").to_arrow())
+    _quota = con.sql(
+        """
+        with pairs as (
+            select BETRIEBSTAG, FAHRT_BEZEICHNER, BPUIC as a_id, aus as a_aus,
+                   lead(BPUIC) over w as b_id, lead(aus) over w as b_aus
+            from rows
+            window w as (partition by BETRIEBSTAG, FAHRT_BEZEICHNER order by ZEILE)
+        )
+        select a_id, b_id, count(*) as geplant,
+               count(*) filter (where (a_aus or b_aus) and t.muster <> 'ganz') as teil
+        from pairs p
+        join trips t using (BETRIEBSTAG, FAHRT_BEZEICHNER)
+        join ranked using (a_id, b_id)
+        group by all
+        """
+    ).pl()
+    # unrounded upper bound of (a)
+    d_upper = over_days(zh_trips.filter(pl.col("kategorie") == "in D"))["ki_oben"]
+    _abs = (
+        base.filter(pl.col("klasse") == "Absorber")
+        .join(_quota, on=["a_id", "b_id"], how="left")
+        .with_columns(quote_teil=pl.col("teil") / pl.col("geplant"))
+        .with_columns(
+            tagesmittel_verschoben=pl.col("tagesmittel") + pl.col("quote_teil") * d_upper,
+            ki_oben_verschoben=pl.col("ki_oben") + pl.col("quote_teil") * d_upper,
+        )
+        .with_columns(
+            neutral=(pl.col("tagesmittel_verschoben") > -0.25) | (pl.col("ki_oben_verschoben") >= 0)
+        )
+    )
+    # arithmetic check: A7 as in the count above and notebook 21
+    _a7 = _quota.filter(pl.col("a_id") == 8503020, pl.col("b_id") == 8503006).row(0, named=True)
+    assert (_a7["geplant"], _a7["teil"]) == (73967, 1431), _a7
+    _top10 = set(
+        base.filter(pl.col("klasse") == "Absorber")
+        .sort("zuwachs")
+        .head(10)
+        .select(pl.concat_str("a_id", "b_id", separator="-"))
+        .to_series()
+    )
+    neutral_abs = with_names(_abs.filter(pl.col("neutral"))).with_columns(
+        top10=pl.concat_str("a_id", "b_id", separator="-").is_in(_top10)
+    )
+    mo.vstack(
+        [
+            mo.md(
+                f"D = {d_upper:.3f} min (obere Grenze von (a)). Von **{_abs.height} Absorbern** "
+                f"würden **{neutral_abs.height}** neutral."
+            ),
+            neutral_abs.select(
+                "abschnitt",
+                "rang",
+                "top10",
+                pl.col("quote_teil").round(4),
+                pl.col("tagesmittel").round(3),
+                pl.col("tagesmittel_verschoben").round(3),
+                pl.col("ki_oben").round(3),
+                pl.col("ki_oben_verschoben").round(3),
+            ),
+        ]
+    )
+    return d_upper, neutral_abs
 
 
 if __name__ == "__main__":
