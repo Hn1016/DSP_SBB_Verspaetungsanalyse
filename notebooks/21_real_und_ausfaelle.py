@@ -95,12 +95,16 @@ def _(END, START, base, period_days, quality):
         with r as (
             select BETRIEBSTAG, FAHRT_BEZEICHNER, ZEILE, BPUIC,
                    coalesce(FAELLT_AUS_TF, false) as aus,
+                   -- whole trip cancelled (planned, e.g. construction) vs partly (short turn)
+                   bool_and(coalesce(FAELLT_AUS_TF, false)) over (
+                       partition by {quality.TRIP}
+                   ) as ganz,
                    AB_PROGNOSE_STATUS, AN_PROGNOSE_STATUS
             from rail
             where BETRIEBSTAG between date '{first}' and date '{last}'
         ),
         pairs as (
-            select BPUIC as a_id, aus as a_aus, AB_PROGNOSE_STATUS as a_status,
+            select BPUIC as a_id, aus as a_aus, ganz, AB_PROGNOSE_STATUS as a_status,
                    lead(BPUIC) over w as b_id, lead(aus) over w as b_aus,
                    lead(AN_PROGNOSE_STATUS) over w as b_status
             from r
@@ -109,6 +113,7 @@ def _(END, START, base, period_days, quality):
         select p.a_id, p.b_id,
                count(*) as geplant,
                count(*) filter (where a_aus or b_aus) as ausgefallen,
+               count(*) filter (where (a_aus or b_aus) and not ganz) as ausgefallen_teil,
                count(*) filter (where not a_aus and not b_aus) as nicht_ausgefallen,
                count(*) filter (
                    where not a_aus and not b_aus and a_status = 'REAL' and b_status = 'REAL'
@@ -139,6 +144,7 @@ def _(base, per_section, pl, service_points_snapshot, top):
         .with_columns(
             anteil_real=pl.col("real_beide") / pl.col("nicht_ausgefallen"),
             ausfallquote=pl.col("ausgefallen") / pl.col("geplant"),
+            ausfallquote_teil=pl.col("ausgefallen_teil") / pl.col("geplant"),
             abschnitt=pl.concat_str("a_name", pl.lit(" → "), "b_name"),
         )
     )
@@ -227,9 +233,15 @@ def _(mo):
     mo.md("""
     ### Nach dem Lauf ergänzt: Abstand zur Klassengrenze
 
-    Nicht Teil der Hypothese (Befund vom 03.12.2026). Die Schwelle von 2.5 % in (b) vergleicht
-    c × 10 min mit 0.25 min. Ob ein Absorber an den Ausfällen hängt, entscheidet aber, ob das
-    Tagesmittel plus c × 10 min noch unter −0.25 min liegt. Unter derselben Annahme D = 10 min:
+    Nicht Teil der Hypothese (Befund vom 03.12.2026, Review PR #70). Die Schwelle von 2.5 % in (b)
+    vergleicht c × 10 min mit 0.25 min. Ob ein Absorber an den Ausfällen hängt, entscheidet aber,
+    ob das Tagesmittel plus c × D noch unter −0.25 min liegt.
+
+    - **D** ist der Zuwachs, den die ausgefallenen Durchfahrten auf genau diesem Abschnitt mehr
+      gehabt hätten als die gemessenen, nicht ihre Verspätung. 10 min ist eine obere Annahme.
+    - **c** zählt hier nur Teilausfälle (Kurzwenden): Fällt eine Fahrt ganz aus, ist sie meist
+      geplant (Bau, Ersatzbus) und hat mit der Verspätung nichts zu tun.
+    - **d_kritisch:** das D, ab dem der Abschnitt neutral würde, (−0.25 − Tagesmittel) / c_teil.
     """)
     return
 
@@ -241,10 +253,16 @@ def _(pl, table):
         "abschnitt",
         pl.col("tagesmittel").round(3),
         pl.col("ausfallquote").round(4),
+        pl.col("ausfallquote_teil").round(4),
         (pl.col("tagesmittel") + 10 * pl.col("ausfallquote"))
         .round(3)
         .alias("tagesmittel_plus_c_x_10"),
-        ((pl.col("tagesmittel") + 10 * pl.col("ausfallquote")) <= -0.25).alias("bleibt_absorber"),
+        (pl.col("tagesmittel") + 10 * pl.col("ausfallquote_teil"))
+        .round(3)
+        .alias("tagesmittel_plus_c_teil_x_10"),
+        ((-0.25 - pl.col("tagesmittel")) / pl.col("ausfallquote_teil"))
+        .round(1)
+        .alias("d_kritisch_min"),
     )
     return
 

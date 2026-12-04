@@ -4523,3 +4523,36 @@ gepusht). (a) und (c) gehalten, (b) knapp widerlegt; die Herleitung der Schwelle
   Tagesdateien, Rangliste ohne Abschnitte unter 80 % mit `ranking.ranking()`), headless ausgeführt, die
   falsche Herleitung in (b) bemerkt, die Zelle «Nach dem Lauf ergänzt» geschrieben und A9 in
   `docs/assumptions.md` nachgeführt.
+
+## 2026-12-04 — Nachtrag zum Befund: Ausfälle und A7 (Issue #69, Review PR #70)
+
+Zwei Fragen von schwagia im Review zum Punkt «Die Schwelle in (b) war falsch hergeleitet». Zahlen im Notebook,
+Zelle «Nach dem Lauf ergänzt», nicht Teil der Hypothese.
+
+- **D meint den Zuwachs auf dem Abschnitt, nicht die Verspätung.** Die Rangliste misst, wie viel eine Fahrt auf dem
+  Abschnitt dazugewinnt. Eine Fahrt, die wegen Verspätung gewendet wird, ist an A schon spät, gewinnt auf dem
+  Abschnitt aber nicht zwingend mehr. Bei Mitteln im Bereich von ±1 min ist D = 10 min eine obere Annahme, keine
+  Schätzung.
+- **Nur Teilausfälle zählen.** Fällt eine Fahrt ganz aus, ist das meist geplant (Bau, Ersatzbus) und hängt nicht an
+  der Verspätung. Aufgeteilt: A7 Zürich Hardbrücke → Zürich Oerlikon 0.32 % ganze Fahrt und 1.93 % Teilausfall,
+  A10 Winterthur Grüze → Winterthur 0.96 % und 1.62 %. Median aller 394 Abschnitte: 0.78 % Teilausfall von 1.45 %.
+- **Ab welchem D ein Absorber neutral würde** ((−0.25 − Tagesmittel) / Teilausfallquote): A7 6.6 min, alle anderen
+  Top-10-Absorber 27 min oder mehr (A10 27.4 min). Mit Teilausfällen und D = 10 min läge A7 bei −0.18 min, also
+  neutral; dafür müssten die gewendeten Fahrten auf 3.5 km Luftlinie aber im Mittel 6.6 min mehr dazugewinnen als die
+  anderen.
+- **Folge, ersetzt die zwei ersten Punkte unter «Folge» im Befund:**
+  - A7 steht im Bericht unter «Offenes» (Ausfallquote, Teilausfälle, D ab 6.6 min), ohne Einschränkung im Satz zu
+    den Absorbern. Eine Einschränkung auf eine Annahme, die wir für zu hoch halten, schreiben wir nicht.
+  - A10 wird mit seiner Ausfallquote genannt (Hypothese), mit dem Hinweis, dass er auch bei D = 10 min Absorber
+    bleibt.
+  - Das Folge-Issue misst D direkt: bei teilweise ausgefallenen Fahrten den Zuwachs auf den gemessenen Abschnitten
+    kurz vor dem Ausfall mit normalen Fahrten auf denselben Abschnitten vergleichen. Eine Rangliste ohne
+    Störungstage zeigte nur, ob sich die Rangliste an schlechten Tagen anders verhält, und misst D nicht.
+
+## 2026-12-04 — KI-Einsatz: Nachtrag Issue #69 (Review PR #70)
+
+- **Mine:** die zwei Fragen im Review (schwagia: D als Zuwachs, nur Teilausfälle, A7 unter «Offenes», D direkt
+  messen); der Entscheid, beide zu übernehmen (Hn1016).
+- **Delegated:** Claude Code hat die Aufteilung in ganze Fahrt und Teilausfall und das kritische D ins Notebook
+  geschrieben, es ausgeführt, diesen Nachtrag und die Antworten im Review entworfen (von Hn1016 gelesen und
+  freigegeben) und A9 in `docs/assumptions.md` nachgeführt.
