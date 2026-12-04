@@ -4556,3 +4556,27 @@ Zelle «Nach dem Lauf ergänzt», nicht Teil der Hypothese.
 - **Delegated:** Claude Code hat die Aufteilung in ganze Fahrt und Teilausfall und das kritische D ins Notebook
   geschrieben, es ausgeführt, diesen Nachtrag und die Antworten im Review entworfen (von Hn1016 gelesen und
   freigegeben) und A9 in `docs/assumptions.md` nachgeführt.
+
+## 2026-12-04 — Entscheidung: Schwelle 80 % `REAL`, A7 und Folge-Issue (Issue #69)
+
+Nach dem Befund und dem Nachtrag vom 04.12. (Review PR #70).
+
+1. **Schwelle 80 % `REAL` nicht in die Regeln (Hn1016, im Review von schwagia nicht beanstandet).** Sie trifft im
+   Kanton Zürich einen einzigen Abschnitt (Opfikon → Zürich Flughafen, Rang 210), ohne ihn bleiben beide Top 10 und
+   der Anteil von 21.58 % gleich. Damit ist erbracht, was die Entscheidung vom 2026-11-10 verlangt hat: Der
+   Vergleich belegt, dass die Schwelle nichts verändert.
+   - *Alternative:* die Schwelle in `ranking.py` aufnehmen, damit die Rangliste auch bei einem anderen Zeitraum
+     oder Raum geschützt ist. Verworfen, weil das eine Regel ohne Wirkung in die Pipeline brächte und jede Datei
+     neu gebaut werden müsste; für einen anderen Raum wäre der Vergleich zu wiederholen.
+2. **A7 unter «Offenes», nicht als Einschränkung im Satz zu den Absorbern (Team: schwagia, Hn1016).** A7 Zürich
+   Hardbrücke → Zürich Oerlikon würde erst neutral, wenn die Fahrten mit Teilausfall dort im Mittel 6.6 min mehr
+   dazugewonnen hätten; das beruht auf einer Annahme, die wir für zu hoch halten. A10 wird mit seiner Ausfallquote
+   genannt und bleibt auch bei D = 10 min Absorber.
+   - *Alternative:* der Hinweis «könnte zum Teil an Ausfällen liegen» bei A7, wie im Befund vom 03.12. zuerst
+     vorgesehen. Verworfen im Review PR #70 (schwagia), weil der Bericht sonst eine Einschränkung enthielte, die auf
+     einer zu hohen Annahme beruht.
+3. **Folge-Issue misst D direkt (Team: schwagia, Hn1016).** Zuwachs auf dem letzten gemessenen Abschnitt vor einem
+   Teilausfall gegen Fahrten ohne Ausfall auf demselben Abschnitt; schwagia übernimmt es.
+   - *Alternative:* eine Rangliste ohne Störungstage, wie in der Hypothese vom 03.12. vorgesehen. Verworfen im Review
+     PR #70 (schwagia), weil sie nur zeigt, ob sich die Rangliste an schlechten Tagen anders verhält, und D nicht
+     misst.
