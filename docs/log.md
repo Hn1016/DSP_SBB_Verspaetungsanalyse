@@ -4852,6 +4852,17 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
   Schnappschusses von data.sbb.ch (#66).
 - **Alternative:** die Struktur behalten und nur nachführen. Verworfen, weil die Regeln allein über eine halbe Seite
   brauchten und die Antwort sonst nicht auf die erste Seite des Berichts passt.
+- **Nachtrag (Review PR #74, schwagia):**
+  - «Annahme 7» statt «A7», weil A7 auf der Karte und in #69/#71 der Absorber Zürich Hardbrücke → Zürich Oerlikon
+    ist. Regel: In Texten für Leserinnen (One-Pager, Bericht) heisst eine Annahme «Annahme N»; Log und
+    `docs/assumptions.md` bleiben, wie sie sind, weil dort die Spalte «#» und der Zusammenhang die Annahme eindeutig
+    machen.
+  - Absorber in der Antwort (124, vorne Zürich Hardbrücke → Zürich HB, −0.68 min, #38, #53), weil die Frage nach
+    beiden fragt.
+  - Unter «Bekannte Grenzen» ersetzt die Grenze aus #55 (ein Teil des Abbaus ist Haltezeit, Hardbrücke → Oerlikon
+    wird als «Ankunft A → Ankunft B» neutral) den Satz zu den Ausfällen (#71), weil sie eine Top-10-Zeile kippt und
+    die Ausfälle nur 0.008 min verschieben; die Luftlinie (#53) und der Halbsatz zum frischen Clone sind gestrichen,
+    damit die Seite voll bleibt. 734 Wörter, eine Seite.
 
 ## 2026-12-04 — KI-Einsatz: Issue #73
 

@@ -15,12 +15,14 @@ IstDaten.
 - **Stabilität:** Die Reihenfolge hält über den Fahrplanwechsel (Spearman 0.979, 9 der Top 10 in beiden Fahrplänen,
   #48) und über Tageszeit, Wochentag und Jahreszeit (mindestens 0.974 und 8 der Top 10, #59).
 - **Ursache:** Warum diese Abschnitte Verspätung aufbauen, zeigen die Daten nicht (#48).
+- **Absorber:** 124, vorne Zürich Hardbrücke → Zürich HB, −0.68 min pro Fahrt über Referenz (#38, #53), teils
+  Haltezeit (#55).
 - **Halte:** 4 von 152 Halten sind Verstärker (Zürich Hardbrücke, Zürich Flughafen, Dietikon Stoffelbach, Horgen
   Oberdorf; 0.29 bis 0.59 min über Referenz). Erkennbar war jede Abweichung ab 0.25 min über Referenz, die halbe
   Breite des 95-%-Intervalls ist höchstens 0.032 min (#61).
-- **Gescheiterte Hypothese:** A7, «die Soll-Fahrzeit verzerrt die Streckenverspätung nicht», hielt nicht: In einer
-  Septemberwoche lagen Abschnitte mit 1 min Soll-Fahrzeit gemessen 1.03 min über solchen mit 5 min und mehr, die rohe
-  Rangliste bevorzugte kurze Abschnitte (#18). Seither rechnet jede Rangliste über Referenz (#23).
+- **Gescheiterte Hypothese:** Annahme 7, «die Soll-Fahrzeit verzerrt die Streckenverspätung nicht», hielt nicht: In
+  einer Septemberwoche lagen Abschnitte mit 1 min Soll-Fahrzeit gemessen 1.03 min über solchen mit 5 min und mehr, die
+  rohe Rangliste bevorzugte kurze Abschnitte (#18). Seither rechnet jede Rangliste über Referenz (#23).
 
 ## Warum (Why)
 
@@ -55,16 +57,15 @@ in `quality.delays()`) und baut beide Ranglisten; die Notebooks prüfen die zent
 - Stabilität: **erfüllt** für Abschnitte (#48, #59), Halte nicht geprüft.
 - Jede zentrale Zahl mit einer Prüfung, die scheitern kann: **erfüllt** (#48, #53, #59, #61), zweiter Rechenweg (#64).
 - Karte: **erfüllt** (#63). Massnahme je Top-10-Eintrag: **nicht erfüllt**.
-- Nachbau aus `git clone`: **teilweise**; Clone, `uv sync --locked` und Tests laufen (#66), der Bau aus den Rohdaten
-  im frischen Clone ist nicht geprüft.
+- Nachbau aus `git clone`: **teilweise**; `uv sync --locked` und Tests laufen (#66), der Bau aus den Rohdaten nicht.
 - Wert oder Grund: **erfüllt**; 394 von 524 Abschnitten mit Wert, 130 «zu wenige Fahrten» (#38); 5 Halte ohne
   `REAL` genannt (#61).
 
 **Bekannte Grenzen:** Gemessen erklären die Top 10 nur 11.93 %, 2 von ihnen holen gemessen Zeit auf (#53). Die
 Tagesmittel hängen zusammen (Autokorrelation 0.13 bis 0.55), das Intervall ist zu schmal; die Klasse der Top 10
 (0.39 bis 1.78 min) ändert das nicht (#48). Ein Fahrplanwechsel (#48); Platz 10 und 11 liegen 0.03 % auseinander
-(#59). Luftlinie im Median 95.9 % der Streckenlänge (#53). Bei Halten entscheidet die Schwelle: 122 der 133 neutralen
-haben ein Intervall ohne 0 (#61). Ausfälle verschieben Zürich Hardbrücke → Zürich Oerlikon um 0.008 min über Referenz;
-Uerikon → Feldbach liegt als Absorber an der Grenze (#71).
+(#59). Bei Halten entscheidet die Schwelle: 122 der 133 neutralen haben ein Intervall ohne 0 (#61). Ein Teil des
+Abbaus der Absorber ist Haltezeit, die der Abschnitt danach hereinholt: Als «Ankunft A → Ankunft B» wird Hardbrücke →
+Oerlikon neutral (−0.38 → −0.01 min), bei Hardbrücke → HB bleibt etwa die Hälfte (−0.68 → −0.32 min, #55).
 
 **Offen:** Massnahmen (Bericht Teil 2), Kennzahlen der Absorber-Top-10, Release-Kopie von data.sbb.ch (#66).
