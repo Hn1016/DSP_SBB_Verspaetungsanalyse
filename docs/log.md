@@ -4429,3 +4429,154 @@ Erwartung im Nachtrag zur Hypothese (Commit `bc0e409`, vor dem Rechnen gepusht).
   Lücken für den Code vorgegeben, den Code von hasan8953 ins Notebook übertragen, eine Erklärzelle zu (1b)
   ergänzt, `ruff`, `marimo check` und das Notebook laufen lassen, die Commits gemacht und diesen Befund aus den
   Stichworten von hasan8953 formuliert (von hasan8953 gelesen und freigegeben).
+
+## 2026-12-03 — Hypothese: Rangliste ohne Abschnitte unter 80 % `REAL` und Ausfälle (Issue #69, vor der Analyse notiert)
+
+Basis: Zürcher Abschnitte mit Wert (394), Fenster «ganzer Zeitraum», 1.8.2025 bis 31.7.2026. Der Anteil `REAL` und
+die Ausfallquote werden aus den Tagesdateien in `data/processed/istdaten_rail/` gezählt, nicht aus der
+Abschnittsdatei: `sections` bildet nur Abschnitte zwischen Halten, die nicht ausgefallen sind, und kennt darum den
+Nenner nicht. Vorab geprüft, welche Erwartung scheitern kann und welche den Satz im Bericht ändert (Hinweis
+schwagia im Issue).
+
+- **Erwartung (Hn1016):**
+  - **(a) `REAL`:** Keiner der Top 10 Verstärker- und keiner der Top 10 Absorber-Abschnitte liegt unter 80 %
+    `REAL` (Durchfahrten mit `REAL` an A und an B, geteilt durch alle nicht ausgefallenen Durchfahrten).
+  - **(b) Ausfälle bei den Absorbern:** Kein Top-10-Absorber hat eine Ausfallquote über 2.5 % (Anteil der geplanten
+    Durchfahrten, bei denen A oder B ausfällt). Herleitung: Fällt ein Anteil c der Fahrten aus, die im Mittel D
+    Minuten später gewesen wären, sieht das Mittel um etwa c × D besser aus. Mit der Annahme D = 10 min kann ein
+    Abschnitt ab c = 2.5 % die ganze Schwelle von 0.25 min den Ausfällen verdanken.
+  - **(c) Ausfälle über alle Abschnitte:** Spearman zwischen Ausfallquote und `mittel_referenz` über die 394
+    Abschnitte liegt über −0.2. Einseitig, weil nur ein negativer Zusammenhang (viele Ausfälle, besseres Mittel) die
+    Rangliste in Frage stellt; ein positiver heisst nur, dass gestörte Abschnitte auch verspätet sind.
+- **Was schon bekannt ist:** Zürich hat über 99 % `REAL` (Befund #30), aber fehlende `REAL`-Zeiten häufen sich an
+  wenigen Halten (52 Schweizer Halte nie gemessen, 108 teilweise; Log 2026-10-25). 2.15 % der Zeilen sind
+  ausgefallen, 4.98 % der Fahrten betroffen (H3). Die Ausfallquoten je Abschnitt sind vor diesem Eintrag nicht
+  angeschaut worden.
+- **Was die Prüfung kann:** (a) scheitert, wenn ein Top-10-Abschnitt an einem der schlecht gemessenen Halte beginnt
+  oder endet. (b) scheitert, wenn ein Absorber auf einer Linie mit vielen Ausfällen liegt; die Schwelle liegt nahe
+  der Landesquote von 2.15 %. 5 der 10 Absorber beginnen in Zürich Hardbrücke oder Zürich Wiedikon, sie sind also
+  eher 5 als 10 unabhängige Fälle. (c) scheitert bei einem echten negativen Zusammenhang; der Standardfehler bei 394
+  Abschnitten liegt bei etwa 0.05.
+- **Nur beschrieben, nicht geprüft:**
+  - Die Zahl der Abschnitte unter 80 % `REAL`. Bei über 99 % `REAL` ist sie fast sicher klein, und ein Abschnitt
+    mit wenig `REAL` ist auf seinen `REAL`-Fahrten trotzdem richtig gemessen (A2, H6b: das Fehlen hängt kaum von der
+    Verspätung ab). Sie ändert keinen Satz.
+  - Die Rangliste ohne diese Abschnitte (Referenz je Klasse neu berechnet), der Anteil der Top 10 am positiven
+    Zuwachs und die Top 10 im Vergleich. Der Anteil (21.58 %) verschiebt sich erst um 1 Prozentpunkt, wenn
+    74'225 min positiver Zuwachs wegfallen, mehr als der grösste Abschnitt (V1, 70'872 min); das ist nur möglich,
+    wenn (a) scheitert. Platz 10 und 11 liegen 6 min auseinander (20'631 und 20'625 min), ein Tausch dort sagt
+    darum nichts über A9.
+- *Folge bei Widerlegung:*
+  - (a) Der betroffene Abschnitt bekommt im Bericht und auf der Karte einen Hinweis auf die dünne Messung; die
+    Rangliste wird nicht geändert.
+  - (b) Der Satz zu den Absorbern wird eingeschränkt («könnte zum Teil an Ausfällen liegen»), mit Abschnitt und
+    Quote. Eine Rangliste ohne Störungstage kommt als neues Issue.
+  - (c) A9 gilt als widerlegt für die ganze Rangliste; neues Issue für eine Rangliste ohne Störungstage.
+  - Gehalten: A9 in `docs/assumptions.md` wird auf «gestützt» gesetzt, mit Verweis auf den Befund.
+
+## 2026-12-03 — Befund: Anteil `REAL` und Ausfälle je Abschnitt (Issue #69)
+
+Notebook `notebooks/21_real_und_ausfaelle.py`. Erwartung im Eintrag davor (Commit `0f7fab7`, vor dem Rechnen
+gepusht). (a) und (c) gehalten, (b) knapp widerlegt; die Herleitung der Schwelle in (b) war falsch (Punkt unten).
+
+- **(a) `REAL` der Top 10: gehalten.** Tiefster Anteil unter den 20 Top-Abschnitten 95.88 % (A4 Dietikon
+  Schöneggstrasse → Dietikon), alle anderen über 99.9 %.
+- **(b) Ausfallquote der Top-10-Absorber: widerlegt.** A10 Winterthur Grüze → Winterthur hat 2.59 % (erwartet
+  höchstens 2.5 %), die anderen neun 0.35 % bis 2.26 %. Median aller 394 Abschnitte 1.45 % (10 % und 90 % Quantil:
+  0.52 % und 6.19 %); Median der Absorber 1.34 %, der Verstärker 1.49 %, der neutralen 1.63 %. Absorber sind also
+  nicht die Abschnitte mit den meisten Ausfällen.
+- **(c) Ausfallquote und Mittel über alle Abschnitte: gehalten.** Spearman +0.037 (p = 0.46) über 394 Abschnitte,
+  kein negativer Zusammenhang.
+- **Die Schwelle in (b) war falsch hergeleitet** (nach dem Lauf bemerkt, nicht Teil der Hypothese). Sie vergleicht
+  c × 10 min mit der Schwelle 0.25 min. Ob ein Absorber an den Ausfällen hängt, entscheidet aber, ob sein
+  Tagesmittel plus c × 10 min noch unter −0.25 min liegt. So gerechnet (Notebook, Zelle «Nach dem Lauf ergänzt»):
+  A10 bleibt Absorber (−0.69 + 0.26 = −0.44 min); A7 Zürich Hardbrücke → Zürich Oerlikon, das (b) besteht (2.26 %),
+  würde neutral (−0.38 + 0.23 = −0.15 min). Die übrigen acht bleiben bei −0.51 min oder tiefer. Die Prüfung hat
+  also am falschen Abschnitt angeschlagen; gefährdet ist A7, nicht A10. D = 10 min bleibt eine Annahme.
+- **Nur beschrieben:** Unter 80 % `REAL` liegt nur Opfikon → Zürich Flughafen (22.1 %, 245 Fahrten, Verstärker auf
+  Rang 210). Ohne diesen Abschnitt (Referenz je Klasse neu berechnet): Top 10 Verstärker und Top 10 Absorber gleich
+  und in derselben Reihenfolge, Zuwachs je Abschnitt um weniger als 1 min verschoben, Anteil der Top 10 am
+  positiven Zuwachs 21.58 % wie vorher.
+- **Folge:**
+  - Nach der Hypothese (Widerlegung von (b)): A10 wird im Bericht mit seiner Ausfallquote genannt. Nach dem Punkt
+    oben trägt der Hinweis «könnte zum Teil an Ausfällen liegen» aber A7, nicht A10; A10 bekommt nur die Zahl.
+  - Neues Issue für eine Rangliste ohne Störungstage, wie in der Hypothese vorgesehen. Es misst D, statt 10 min
+    anzunehmen, und klärt A7.
+  - A9 in `docs/assumptions.md`: «teilweise», Evidenz «mittel».
+  - Die Schwelle von 80 % `REAL` trifft im Kanton Zürich einen einzigen Abschnitt und ändert die Rangliste nicht;
+    sie wird nicht in die Regeln aufgenommen.
+
+## 2026-12-03 — KI-Einsatz: Issue #69
+
+- **Aufgabe:** Anteil `REAL` und Ausfallquote je Zürcher Abschnitt, Rangliste ohne Abschnitte unter 80 % `REAL`,
+  Notebook 21 und Befund.
+- **Mine:**
+  - das Issue und die vier Erwartungen darin (schwagia), der Kommentar, dass die Erwartungen vor dem Commit der
+    Hypothese scheitern können müssen (schwagia).
+  - der Entscheid, die Hypothese auf drei Erwartungen zu kürzen (Anzahl unter 80 % und Anteil der Top 10 nur
+    beschrieben) und (b) aus dem Mechanismus c × D herzuleiten, die Annahme D = 10 min, die Freigabe des Pushs
+    (Hn1016; Vorschlag und Rechnung zur Empfindlichkeit des Anteils von Claude Code).
+  - Lesen der Ergebnisse und der Entscheid, (b) als widerlegt stehen zu lassen und die falsche Herleitung im
+    Befund offen zu nennen statt die Erwartung nachträglich anzupassen (Hn1016).
+- **Delegated:** Claude Code hat die Texte der Hypothese, des Befunds und dieses Eintrags entworfen (von Hn1016
+  gelesen und freigegeben), `notebooks/21_real_und_ausfaelle.py` geschrieben (geplante Durchfahrten aus den
+  Tagesdateien, Rangliste ohne Abschnitte unter 80 % mit `ranking.ranking()`), headless ausgeführt, die
+  falsche Herleitung in (b) bemerkt, die Zelle «Nach dem Lauf ergänzt» geschrieben und A9 in
+  `docs/assumptions.md` nachgeführt.
+
+## 2026-12-04 — Nachtrag zum Befund: Ausfälle und A7 (Issue #69, Review PR #70)
+
+Zwei Fragen von schwagia im Review zum Punkt «Die Schwelle in (b) war falsch hergeleitet». Zahlen im Notebook,
+Zelle «Nach dem Lauf ergänzt», nicht Teil der Hypothese.
+
+- **D meint den Zuwachs auf dem Abschnitt, nicht die Verspätung.** Die Rangliste misst, wie viel eine Fahrt auf dem
+  Abschnitt dazugewinnt. Eine Fahrt, die wegen Verspätung gewendet wird, ist an A schon spät, gewinnt auf dem
+  Abschnitt aber nicht zwingend mehr. Bei Mitteln im Bereich von ±1 min ist D = 10 min eine obere Annahme, keine
+  Schätzung.
+- **Nur Teilausfälle zählen.** Fällt eine Fahrt ganz aus, ist das meist geplant (Bau, Ersatzbus) und hängt nicht an
+  der Verspätung. Aufgeteilt: A7 Zürich Hardbrücke → Zürich Oerlikon 0.32 % ganze Fahrt und 1.93 % Teilausfall,
+  A10 Winterthur Grüze → Winterthur 0.96 % und 1.62 %. Median aller 394 Abschnitte: 0.78 % Teilausfall von 1.45 %.
+- **Ab welchem D ein Absorber neutral würde** ((−0.25 − Tagesmittel) / Teilausfallquote): A7 6.6 min, alle anderen
+  Top-10-Absorber 27 min oder mehr (A10 27.4 min). Mit Teilausfällen und D = 10 min läge A7 bei −0.18 min, also
+  neutral; dafür müssten die gewendeten Fahrten auf 3.5 km Luftlinie aber im Mittel 6.6 min mehr dazugewinnen als die
+  anderen.
+- **Folge, ersetzt die zwei ersten Punkte unter «Folge» im Befund:**
+  - A7 steht im Bericht unter «Offenes» (Ausfallquote, Teilausfälle, D ab 6.6 min), ohne Einschränkung im Satz zu
+    den Absorbern. Eine Einschränkung auf eine Annahme, die wir für zu hoch halten, schreiben wir nicht.
+  - A10 wird mit seiner Ausfallquote genannt (Hypothese), mit dem Hinweis, dass er auch bei D = 10 min Absorber
+    bleibt.
+  - Das Folge-Issue misst D direkt: bei teilweise ausgefallenen Fahrten den Zuwachs auf den gemessenen Abschnitten
+    kurz vor dem Ausfall mit normalen Fahrten auf denselben Abschnitten vergleichen. Eine Rangliste ohne
+    Störungstage zeigte nur, ob sich die Rangliste an schlechten Tagen anders verhält, und misst D nicht.
+
+## 2026-12-04 — KI-Einsatz: Nachtrag Issue #69 (Review PR #70)
+
+- **Mine:** die zwei Fragen im Review (schwagia: D als Zuwachs, nur Teilausfälle, A7 unter «Offenes», D direkt
+  messen); der Entscheid, beide zu übernehmen (Hn1016).
+- **Delegated:** Claude Code hat die Aufteilung in ganze Fahrt und Teilausfall und das kritische D ins Notebook
+  geschrieben, es ausgeführt, diesen Nachtrag und die Antworten im Review entworfen (von Hn1016 gelesen und
+  freigegeben) und A9 in `docs/assumptions.md` nachgeführt.
+
+## 2026-12-04 — Entscheidung: Schwelle 80 % `REAL`, A7 und Folge-Issue (Issue #69)
+
+Nach dem Befund und dem Nachtrag vom 04.12. (Review PR #70).
+
+1. **Schwelle 80 % `REAL` nicht in die Regeln (Hn1016, im Review von schwagia nicht beanstandet).** Sie trifft im
+   Kanton Zürich einen einzigen Abschnitt (Opfikon → Zürich Flughafen, Rang 210), ohne ihn bleiben beide Top 10 und
+   der Anteil von 21.58 % gleich. Damit ist erbracht, was die Entscheidung vom 2026-11-10 verlangt hat: Der
+   Vergleich belegt, dass die Schwelle nichts verändert.
+   - *Alternative:* die Schwelle in `ranking.py` aufnehmen, damit die Rangliste auch bei einem anderen Zeitraum
+     oder Raum geschützt ist. Verworfen, weil das eine Regel ohne Wirkung in die Pipeline brächte und jede Datei
+     neu gebaut werden müsste; für einen anderen Raum wäre der Vergleich zu wiederholen.
+2. **A7 unter «Offenes», nicht als Einschränkung im Satz zu den Absorbern (Team: schwagia, Hn1016).** A7 Zürich
+   Hardbrücke → Zürich Oerlikon würde erst neutral, wenn die Fahrten mit Teilausfall dort im Mittel 6.6 min mehr
+   dazugewonnen hätten; das beruht auf einer Annahme, die wir für zu hoch halten. A10 wird mit seiner Ausfallquote
+   genannt und bleibt auch bei D = 10 min Absorber.
+   - *Alternative:* der Hinweis «könnte zum Teil an Ausfällen liegen» bei A7, wie im Befund vom 03.12. zuerst
+     vorgesehen. Verworfen im Review PR #70 (schwagia), weil der Bericht sonst eine Einschränkung enthielte, die auf
+     einer zu hohen Annahme beruht.
+3. **Folge-Issue misst D direkt (Team: schwagia, Hn1016).** Zuwachs auf dem letzten gemessenen Abschnitt vor einem
+   Teilausfall gegen Fahrten ohne Ausfall auf demselben Abschnitt; schwagia übernimmt es.
+   - *Alternative:* eine Rangliste ohne Störungstage, wie in der Hypothese vom 03.12. vorgesehen. Verworfen im Review
+     PR #70 (schwagia), weil sie nur zeigt, ob sich die Rangliste an schlechten Tagen anders verhält, und D nicht
+     misst.
