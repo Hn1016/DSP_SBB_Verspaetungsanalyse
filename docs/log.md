@@ -4745,14 +4745,21 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
 - **Nur beschrieben: die Fälle (Vorgabe 5).** Teilausfälle mit erstem ausgefallenem Halt im Kanton Zürich: 32'613.
   In D 16'578 (davon 817 mit einem Abschnitt, der nicht direkt vor dem Ausfall liegt); erster Halt der Fahrt fällt aus
   8'836; Abschnitt vor dem Ausfall nicht unter den 394: 4'925; Halte davor, aber nichts gemessen 2'052; ohne
-  Vergleich 222. Über die ganze Schweiz im Zeitraum: 5'440'397 Fahrten ohne Ausfall, 60'971 ganz ausgefallen
-  (nur gezählt), Teilausfälle *Ende* 105'339, *Anfang* 83'465, *Lücke* 11'810, *Gemischt* 4'075.
-- **Was das für A7 heisst (nach dem Lauf gerechnet, nicht Teil der Hypothese):** Mit der Rechnung aus dem Nachtrag zu
-  #69 verschieben die Teilausfälle das Tagesmittel von A7 um etwa 1.93 % × 0.29 min = 0.006 min (D als Tagesmittel),
-  von −0.378 auf etwa −0.372 min. Mit D über die Fahrten sind es 1.93 % × 0.42 min ≈ 0.008 min, also etwa −0.370
-  min; dieses Mittel gewichtet Tage mit vielen Teilausfällen stärker, das Tagesmittel zählt jeden Tag gleich. Beide
-  Werte liegen weit von der Klassengrenze bei −0.25 min; (b) bleibt unverändert. D = 10 min aus #69 war um mehr als
-  das Zwanzigfache zu hoch.
+  Vergleich 222. Fahrten mit mindestens einem Halt im Kanton Zürich: 1'047'463 ohne Ausfall, 9'719 ganz ausgefallen
+  (nur gezählt), Teilausfälle *Ende* 28'937, *Anfang* 23'394, *Lücke* 9'273, *Gemischt* 1'958. Vorher über die ganze
+  Schweiz gezählt; geändert wegen Speicher (Review PR #72, Hn1016), keine Erwartung betroffen.
+- **Was das für A7 heisst (nach dem Lauf gerechnet, nicht Teil der Hypothese; Hauptwert im Review PR #72 ergänzt):**
+  - **Hauptwert:** Mittel über die 365 Tage von (Teilausfallquote des Tages × D des Tages) = **0.0079 min**. Er rechnet
+    so, wie die Klasse entsteht (Mittel der Tagesmittel). Teilausfallquote des Tages: Anteil der geplanten
+    Durchfahrten über A7 mit Fall (i), denn nur diese Fahrten haben ein D; Tage ohne Fall (i) tragen 0 bei. Bekommen
+    auch die 28 Fahrten unter «andere» das D ihres Tages, sind es 0.0083 min. Tagesmittel von A7 damit −0.370 statt
+    −0.378 min, weit von der Klassengrenze bei −0.25 min; (b) bleibt unverändert.
+  - Die Teilausfälle häufen sich an wenigen Tagen, zum Beispiel am 2./3. Mai 2026 (je 73 von 200 Durchfahrten) und am
+    9./10. Mai 2026 (je 73 von 201); diese vier Tage tragen 21 % zum Hauptwert bei.
+  - **Näherungen** mit der Quote über den ganzen Zeitraum (Rechnung aus dem Nachtrag zu #69): 1.93 % × 0.29 min =
+    0.006 min (D als Tagesmittel) und 1.93 % × 0.42 min ≈ 0.008 min (D über die Fahrten; dieses Mittel gewichtet
+    Tage mit vielen Teilausfällen stärker, das Tagesmittel zählt jeden Tag gleich).
+  - D = 10 min aus #69 war um mehr als das Zwanzigfache zu hoch.
 - **Grenzen, wie in der Hypothese:** D ist auf dem Abschnitt vor dem Ausfall gemessen, nicht auf A7; die Übertragung
   bleibt eine Annahme. Ist der Abschnitt davor selbst gestört, ist D eher zu hoch geschätzt; auch so liegt es weit
   unter der Grenze. Das Vergleichsmittel gilt für den ganzen Zeitraum, die Lage des Tages steckt in D.
@@ -4761,6 +4768,12 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
     des Issues); dazu eine Zeile, warum (a) nicht geprüft wurde.
   - A9 in `docs/assumptions.md`: «gestützt», Evidenz «mittel» (D gemessen, aber auf dem Abschnitt davor; ganze
     Ausfälle nicht erfasst).
+- **Nachtrag: Absorber, die mit D über alle Abschnitte neutral würden (Review PR #72, Hn1016; nach dem Lauf
+  gerechnet, nicht Teil der Hypothese).** Mit der oberen Grenze von (a) (D = 0.435 min) und der Teilausfallquote je
+  Abschnitt wie in Notebook 21 würde von 124 Absorbern genau einer neutral: Uerikon → Feldbach (Rang 268, 8.3 %
+  Teilausfälle, Tagesmittel −0.257 min, verschoben −0.221 min). Er liegt schon ohne Ausfälle nur 0.007 min von der
+  Grenze. Kein Top-10-Abschnitt und kein Satz im Bericht sind betroffen. A9 bleibt «gestützt»: Der Status beruht auf
+  den geprüften Zahlen, (c) aus #69 und (b) aus #71; D über alle Abschnitte ist nur Einordnung.
 
 ## 2026-12-04 — KI-Einsatz: Issue #71
 
@@ -4771,7 +4784,14 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
     Einzelnen im Eintrag «Entscheidung: Zuwachs vor Teilausfällen, Durchführung», «Herkunft»);
   - der Push der Hypothese vor dem Rechnen (schwagia, 10:21:38 laut Reflog);
   - A9 auf «gestützt» mit Evidenz «mittel» (Entscheid schwagia nach dem Befund, auf Vorschlag von Claude Code);
-  - im Review des Befunds: die Verschiebung von A7 auch mit D über die Fahrten nennen (schwagia).
+  - im Review des Befunds: die Verschiebung von A7 auch mit D über die Fahrten nennen (schwagia);
+  - die Annahme der drei Punkte aus dem Review PR #72 (schwagia) und die Entscheide zum Speicher: Zählung nach Muster
+    nur noch für Fahrten mit Zürcher Halt, zuerst Semi-Join, sonst `memory_limit` und `temp_directory` (schwagia);
+  - Übernahme der Temp-Tabelle für Fall (ii) nach Prüfung (schwagia);
+  - Übernahme der zwei Abweichungen beim Nachtrag zu A9: Teilausfallquote je Abschnitt aus `rows` statt aus
+    Notebook 21, D ungerundet 0.435 min statt 0.44 min (schwagia).
+- **Review PR #72 (Hn1016):** Notebook 22 bricht auf 8 GB ab; Verschiebung von A7 als Mittel über die Tage (0.0079
+  min, Häufung im Mai); Uerikon → Feldbach als einziger Absorber, der mit D über alle Abschnitte neutral würde.
 - **Delegated:**
   - Claude Code hat `notebooks/22_zuwachs_vor_ausfall.py` geschrieben (Muster je Fahrt aus den Tagesdateien,
     Schätzer (i) auf der Abschnittsdatei mit `ranking.class_means()`, Fall (ii) mit `quality.delays()`, Intervall
@@ -4784,3 +4804,14 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
   - die Gegenprobe zu Fall (ii) direkt in den Zeilen; die Entwürfe dieses Befunds und dieses Eintrags (von schwagia zu
     lesen und freizugeben) und der Vorschlag für A9 («gestützt», Evidenz «mittel»), umgesetzt nach dem Entscheid
     von schwagia.
+  - **Nach dem Review PR #72:** Claude Code hat die drei Punkte umgesetzt und dabei gemessen: alte Fassung 29.8 s und
+    Abbruch mit `memory_limit = 6GB`. Weder die Einschränkung von `rows` noch der Semi-Join auf `quality.delays()`
+    noch `memory_limit` mit `temp_directory` reichten; der Abbruch lag in der Zelle zu Fall (ii), wo die View der
+    bereinigten Halte zweimal über die ganze Schweiz lief. Vorschlag von Claude Code, über die freigegebenen Schritte
+    hinaus: die bereinigten Halte einmal als schmale Temp-Tabelle anlegen (sechs Spalten, nur Fahrten in `rows`);
+    umgesetzt und von schwagia nach Prüfung übernommen. Danach etwa 12 s mit `memory_limit = 6GB`, alle Zahlen zu (a), (b), Fall (ii) und der Rechenprobe
+    unverändert (Unterschiede nur in der 15. Stelle). Die Variante 0.0083 min (mit «andere») und die Prüfung, dass
+    sich die Teilausfallquote von A7 aus `rows` wie in Notebook 21 ergibt (73'967 und 1'431), stammen von Claude Code.
+  - Beim Nachtrag zu A9 als Vorschlag von Claude Code, abweichend von der Vorgabe im Review: die Teilausfallquote je
+    Abschnitt aus `rows` statt aus Notebook 21 (Notebook 21 braucht alle Zeilen der Schweiz) und D als ungerundete
+    obere Grenze von (a), 0.435 min statt 0.44 min.
