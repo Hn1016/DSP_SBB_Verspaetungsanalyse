@@ -4815,3 +4815,64 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
   - Beim Nachtrag zu A9 als Vorschlag von Claude Code, abweichend von der Vorgabe im Review: die Teilausfallquote je
     Abschnitt aus `rows` statt aus Notebook 21 (Notebook 21 braucht alle Zeilen der Schweiz) und D als ungerundete
     obere Grenze von (a), 0.435 min statt 0.44 min.
+
+## 2026-12-04 — Entscheidung: Hauptleserin (Issue #73)
+
+- **Entscheidung (Hn1016, Vorschlag schwagia im Issue):** Die Hauptleserin ist die Fahrplanung eines Bahnbetreibers,
+  exemplarisch SBB Personenverkehr. Betriebssteuerung und Infrastrukturplanung lesen mit.
+- **Grund:** Die Top 10 addieren einen etwa konstanten Betrag pro Fahrt und verstärken nicht proportional (Befund #53,
+  Regression je Abschnitt). Ein konstanter Betrag zielt auf Fahrzeit oder Reserve im Abschnitt, und die legt die
+  Fahrplanung fest. Die Rangliste sagt ihr, wo sie zuerst prüft.
+- **Alternativen:**
+  - *Betriebssteuerung:* verworfen, weil sie im Tagesbetrieb auf einzelne Störungen reagiert; die Rangliste zeigt
+    ein Muster über ein Jahr, das über Fahrpläne und Zeitfenster stabil ist (Befunde #48, #59).
+  - *Infrastrukturplanung:* verworfen als Hauptleserin, weil die Daten nur Halte enthalten und keine Ursache zeigen;
+    ob ein Abschnitt Infrastruktur braucht, kann die Rangliste nicht sagen (Nicht-Ziel «Ursachenanalyse»).
+- **Folge:** One-Pager, Abschnitt «Warum». Der Bericht formuliert die Massnahmen je Top-10-Eintrag für die
+  Fahrplanung (Bericht Teil 2, offen).
+
+## 2026-12-04 — Entscheidung: One-Pager gekürzt (Issue #73)
+
+- **Entscheidung (Hn1016):** `docs/one-pager.md` steht auf dem Stand nach Befund #71, beginnt mit der Antwort und
+  passt als PDF auf eine A4-Seite: 708 Wörter (`wc -w`, vorher 1'391). Gerendert aus Markdown mit Chrome, Schrift 9 pt,
+  Rand 1.5 cm (Befehl im PR).
+- **Neu:** Abschnitt «Antwort» direkt nach dem Titel (Anteil der Top 10, konstanter Betrag, Stabilität, Ursache als
+  eigener Satz, Halte, gescheiterte Hypothese A7); bei jeder Zahl der Befund und ob sie «gemessen» oder «über
+  Referenz» ist, beide Begriffe oben erklärt; «Fertig» mit Stand je Punkt; «Bekannte Grenzen» mit ihrer Grösse.
+- **Ins Log verschoben, im One-Pager nur noch als Verweis:** die Regeln der Rangliste (Richtung, positiver Zuwachs,
+  Hauptkennzahl, Systematisch, Zeitfenster, Stabil; Log 2026-11-10, #32), die Regeln der Top 10 und die Bezugsgrösse
+  des Anteils (Log 2026-11-15, #45), die Eingrenzung (Raum, Zeitraum, Durchfahrten; Log 2026-11-10), die Quellen von
+  data.sbb.ch (#42) und die sieben Schritte (README, «Befehle je Ergebnis»).
+- **Gestrichen:** die Stand-Zeile mit sechs Daten (ersetzt durch ein Datum); «Offen» zu A8/#46 (erledigt, #61), zur
+  Schwelle 80 % `REAL` (erledigt, #69) und zur Hauptleserin (Eintrag davor); der Anteil `REAL` als Spalte je Abschnitt
+  und Halt (nicht gebaut, Vergleich in Notebook 21, #69); die zehn Halte (es gibt 4 Verstärker, nicht aufgefüllt,
+  #61); das Beispiel Zürich HB → Zürich Hardbrücke als neutraler Abschnitt vor der Top 10 (steht in #45); «keine
+  Betriebspunkte zwischen Halten» als Nicht-Ziel (folgt aus der Einheit).
+- **Offen bleibt:** Massnahmen je Top-10-Eintrag (Bericht Teil 2), Kennzahlen der Absorber-Top-10, Release-Kopie des
+  Schnappschusses von data.sbb.ch (#66).
+- **Alternative:** die Struktur behalten und nur nachführen. Verworfen, weil die Regeln allein über eine halbe Seite
+  brauchten und die Antwort sonst nicht auf die erste Seite des Berichts passt.
+- **Nachtrag (Review PR #74, schwagia):**
+  - «Annahme 7» statt «A7», weil A7 auf der Karte und in #69/#71 der Absorber Zürich Hardbrücke → Zürich Oerlikon
+    ist. Regel: In Texten für Leserinnen (One-Pager, Bericht) heisst eine Annahme «Annahme N»; Log und
+    `docs/assumptions.md` bleiben, wie sie sind, weil dort die Spalte «#» und der Zusammenhang die Annahme eindeutig
+    machen.
+  - Absorber in der Antwort (124, vorne Zürich Hardbrücke → Zürich HB, −0.68 min, #38, #53), weil die Frage nach
+    beiden fragt.
+  - Unter «Bekannte Grenzen» ersetzt die Grenze aus #55 (ein Teil des Abbaus ist Haltezeit, Hardbrücke → Oerlikon
+    wird als «Ankunft A → Ankunft B» neutral) den Satz zu den Ausfällen (#71), weil sie eine Top-10-Zeile kippt und
+    die Ausfälle nur 0.008 min verschieben; die Luftlinie (#53) und der Halbsatz zum frischen Clone sind gestrichen,
+    damit die Seite voll bleibt. 734 Wörter, eine Seite.
+
+## 2026-12-04 — KI-Einsatz: Issue #73
+
+- **Aufgabe:** One-Pager auf Endstand und auf eine Seite, mit der Antwort zuerst.
+- **Mine:**
+  - das Issue mit dem Inhalt der Antwort, den Fertig-Kriterien und dem Vorschlag zur Hauptleserin (schwagia);
+  - die Entscheidung zur Hauptleserin und der Auftrag, alle Fertig-Kriterien zu erfüllen (Hn1016);
+  - Lesen und Freigabe des One-Pagers und dieser Einträge vor dem Commit (Hn1016).
+- **Delegated:** Claude Code hat die Zahlen aus den Befunden #18 bis #71 zusammengetragen, den One-Pager neu
+  geschrieben und gekürzt, als gescheiterte Hypothese A7 (#18) gewählt, weil sie die Methode am stärksten geändert hat
+  (Referenz je Soll-Fahrzeit seit #23), den Text zu den verworfenen Hauptleserinnen und diese Einträge entworfen und
+  den One-Pager mit einem Skript im Scratchpad als PDF gerendert (zwei Durchgänge mit Kürzung, bis er auf eine Seite
+  passte). Nicht geprüft: die Darstellung mit pandoc; nur mit Chrome gerendert.
