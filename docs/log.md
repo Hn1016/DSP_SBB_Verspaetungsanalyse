@@ -4876,3 +4876,41 @@ vor dem Rechnen gepusht, 10:21:38 laut Reflog). (b) gehalten; Fall (ii) kommt be
   (Referenz je Soll-Fahrzeit seit #23), den Text zu den verworfenen Hauptleserinnen und diese Einträge entworfen und
   den One-Pager mit einem Skript im Scratchpad als PDF gerendert (zwei Durchgänge mit Kürzung, bis er auf eine Seite
   passte). Nicht geprüft: die Darstellung mit pandoc; nur mit Chrome gerendert.
+
+## 2026-12-05 — Nachtrag: Werkzeugwahl (Issue #75)
+
+Nachtrag zum Eintrag «2026-09-27 — Entscheidung: Umgebung und Werkzeuge» (Zeilen 14–18), der den Stand vom
+Projektstart zeigt. Der Eintrag selbst bleibt unverändert.
+
+- **Karte: folium entschieden, nicht mehr «vorläufig».** Entschieden in «2026-12-01 — Entscheidung: Interaktive
+  Netzkarte, Werkzeug und Darstellung (Issue #63)», Punkt 1: folium speichert die Karte als eine HTML-Datei
+  `docs/karte.html` mit Tooltips und Ebenen, ohne Server. Verworfen: plotly (schwerere Datei) und eine statische
+  Karte mit matplotlib/geopandas (nicht interaktiv). pydeck und kepler.gl aus dem Eintrag vom 2026-09-27 hat #63 nicht
+  als Alternative geprüft.
+- **DVC, dbt und GCP: nicht eingesetzt.** Die Pipeline ist `uv run build`; abgeleitete Daten liegen als Parquet in
+  `data/processed/`, die Rohdateien mit URL, Datum und SHA-256 in `data/raw/manifest.csv` (`sbb_delays.download`).
+  Alles läuft auf dem Laptop mit DuckDB.
+- **Grosse Extrakte als Release-Auszug.** Die Haltestellenliste liegt als fester Schnappschuss im Release
+  `service-points-2026-10-05` dieses Repositorys, als Auszug statt als Rohdatei (Nutzungsbedingungen). Entschieden in
+  «2026-11-08 — Entscheidung: Haltestellenliste als fester Schnappschuss, Manifest ohne doppelte Zeilen (Issue #26)»,
+  öffentliches Release nach Review PR #27 beibehalten.
+
+## 2026-12-05 — KI-Einsatz: Issue #75
+
+- **Aufgabe:** README («Befehle je Ergebnis»), `AGENTS.md` («Workflow»), Kopf von `docs/assumptions.md` und
+  Werkzeugwahl im Log auf den Stand des Repos nach #74 bringen.
+- Keine Hypothese: Das Paket ändert keine Zahl und keinen Code.
+- **Mine:**
+  - das Issue (Hn1016, nach Review vom 04.12., Befunde S1, S2, S6, K2) und die Vorgaben zum Plan (schwagia);
+  - die Entscheide nach dem Plan (schwagia): (1) Wortlaut der vier Regeln nach der Tutorial-`CLAUDE.md`, von «I/my»
+    auf «the team» angepasst, mit Begründung in Klammern; (2) «Plan before …» und «One package …» nach dem Punkt zu
+    Issue und PR, «Fixtures …» und «Where the team …» am Ende von «Workflow»; (3) die Notebooks 04 (#18) und
+    08 (#39) auch in die Tabelle, weil der One-Pager auf sie verweist, 20 statt 18 Zeilen; (4) der Hinweis zu
+    Notebook 22 mit «getestet mit DuckDB `memory_limit = 6GB`», nicht «läuft mit 8 GB»; (5) Typ «Nachtrag:
+    Werkzeugwahl»;
+  - Lesen und Freigabe der Änderungen vor dem PR (schwagia).
+- **Delegated:** Claude Code hat den Plan mit den offenen Punkten (Wortlaut, Stelle in `AGENTS.md`, Verweise des
+  One-Pagers auf #18 und #39, Hinweis zu Notebook 22) geschrieben, die Zeilen in README und `AGENTS.md`, die
+  Kopfzeile von `docs/assumptions.md` und diese Einträge entworfen und die Prüfungen ausgeführt: `ls` über alle Pfade
+  der Tabelle, `uv run marimo check` über die Notebooks 20, 21 und 22, `uv run pytest`, `ruff check`,
+  `ruff format --check`, `git diff --stat main`.
