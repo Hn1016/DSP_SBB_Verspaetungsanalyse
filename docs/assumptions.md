@@ -2,8 +2,8 @@
 
 Was wahr sein muss, damit die Schritte in «Wie» (`docs/one-pager.md`) die Tabelle in «Was» ergeben. Abgeleitet aus
 dem One-Pager, ohne die Daten zu öffnen. Die Wichtigkeit ist die Einschätzung des Teams (2026-10-17). Status und
-Evidenz sind nach den Einträgen in `docs/log.md` nachgeführt (2026-11-08); wo kein Eintrag etwas belegt, gilt «offen»
-bzw. «tief».
+Evidenz sind nach den Einträgen in `docs/log.md` nachgeführt bis Befund #71 (2026-12-04); wo kein Eintrag etwas
+belegt, gilt «offen» bzw. «tief».
 
 - **Status:** was die Prüfungen im Log zur Annahme ergeben haben, mit Verweis auf den Eintrag. «offen» = nicht geprüft
   oder nur ein Hinweis; «gestützt» = geprüft und gehalten; «teilweise» = ein Teil gehalten, ein Teil nicht;
