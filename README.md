@@ -97,12 +97,17 @@ jeweiligen Issue.
 | Ergebnis | Befehl |
 |---|---|
 | Alles aus den Rohdaten bauen | `uv run build` (`--force`: `data/processed` neu) |
+| Streckenverspätung nach Soll-Fahrzeit, Annahme 7 (Issue #18) | `uv run marimo edit notebooks/04_soll_fahrzeit.py` |
 | Rangliste der Abschnitte mit Referenzwert (Issue #23) | `uv run marimo edit notebooks/07_rangliste_referenzwert.py` |
 | Prüfung der Rangliste aus dem Build (Issue #38) | `uv run marimo edit notebooks/10_rangliste_pruefung.py` |
 | Kennzahlen der Rangliste (Issue #53) | `uv run marimo edit notebooks/15_kennzahlen.py` |
 | Zuordnung der Abschnitte zu data.sbb.ch (Issue #42) | `uv run marimo edit notebooks/11_zuordnung_data_sbb.py` |
 | Stabilität der Rangliste (Issue #48) | `uv run marimo edit notebooks/13_stabilitaet.py` |
 | Muster über Tageszeit, Wochentag und Jahreszeit (Issue #59) | `uv run marimo edit notebooks/17_zeitfenster.py` |
+| Genug Betriebstage je Abschnitt und Zeitfenster, Annahme 10 (Issue #39) | `uv run marimo edit notebooks/08_a10_betriebstage.py` |
+| Zweiter Rechenweg der zentralen Zahlen (Issue #64) | `uv run marimo edit notebooks/20_zweite_rechnung.py` |
+| Rangliste ohne Abschnitte unter 80 % `REAL` und Ausfälle (Issue #69) | `uv run marimo edit notebooks/21_real_und_ausfaelle.py` |
+| Zuwachs vor Teilausfällen (Issue #71) | `uv run marimo edit notebooks/22_zuwachs_vor_ausfall.py` (etwa 12 s, getestet mit DuckDB `memory_limit = 6GB`; Zwischendateien in `.tmp/duckdb`) |
 | Halte: Referenzwert je Soll-Haltezeit (Issue #46) | `uv run marimo edit notebooks/12_referenzwert_halte.py` |
 | Halte: Prüfung der Rangliste aus dem Build (Issue #61) | `uv run marimo edit notebooks/18_halte_rangliste_pruefung.py` |
 | Halt und folgender Abschnitt (Issue #55) | `uv run marimo edit notebooks/14_halt_und_abschnitt.py` |
