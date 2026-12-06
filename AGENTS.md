@@ -42,7 +42,8 @@ Full requirements: `docs/requirements.md` (German). Read it before non-trivial w
 - A package starts as an issue that a person writes with the Package form before the branch exists,
   and its pull request closes that issue. The pull request text starts with `Closes #N` and has a
   section «Was vom Issue abweicht».
-- Plan before changing files, and wait for the team's go. (The team decides what changes.)
+- Plan before changing files, and wait for the go of the person working on the package. (That person decides
+  what changes.)
 - One package per pull request: one purpose, under about 200 changed lines. Above that, propose a split,
   and when a split does not help, the pull request gives the reason. (Small PRs stay reviewable.)
 - Small, focused commits.

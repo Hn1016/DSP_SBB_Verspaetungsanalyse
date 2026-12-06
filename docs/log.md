@@ -4908,7 +4908,13 @@ Projektstart zeigt. Der Eintrag selbst bleibt unverändert.
     08 (#39) auch in die Tabelle, weil der One-Pager auf sie verweist, 20 statt 18 Zeilen; (4) der Hinweis zu
     Notebook 22 mit «getestet mit DuckDB `memory_limit = 6GB`», nicht «läuft mit 8 GB»; (5) Typ «Nachtrag:
     Werkzeugwahl»;
-  - Lesen und Freigabe der Änderungen vor dem PR (schwagia).
+  - Lesen und Freigabe der Änderungen vor dem PR (schwagia);
+  - die Annahme der beiden Punkte aus dem Review PR #76 (schwagia).
+- **Review PR #76 (Hn1016):** Der Hinweis zu Notebook 22 nennt die geprüften Läufe statt «etwa 12 s»; in `AGENTS.md`
+  wartet «Plan before …» auf das Go der Person, die am Paket arbeitet, nicht des Teams («Fixtures …» und «Where the
+  team …» bleiben beim Team). Notebook 22 ist damit auf einem Rechner mit 8 GB geprüft (Hn1016, MacBook, 92 s,
+  höchstens 2.7 GB). Damit ist der offene Punkt aus PR #72 (Prüfung: Lauf auf 8 GB stand aus) erledigt. Der Befund
+  zu #71 bleibt unverändert.
 - **Delegated:** Claude Code hat den Plan mit den offenen Punkten (Wortlaut, Stelle in `AGENTS.md`, Verweise des
   One-Pagers auf #18 und #39, Hinweis zu Notebook 22) geschrieben, die Zeilen in README und `AGENTS.md`, die
   Kopfzeile von `docs/assumptions.md` und diese Einträge entworfen und die Prüfungen ausgeführt: `ls` über alle Pfade
