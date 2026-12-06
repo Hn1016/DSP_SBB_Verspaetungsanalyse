@@ -4920,3 +4920,77 @@ Projektstart zeigt. Der Eintrag selbst bleibt unverändert.
   Kopfzeile von `docs/assumptions.md` und diese Einträge entworfen und die Prüfungen ausgeführt: `ls` über alle Pfade
   der Tabelle, `uv run marimo check` über die Notebooks 20, 21 und 22, `uv run pytest`, `ruff check`,
   `ruff format --check`, `git diff --stat main`.
+
+## 2026-12-06 — Entscheidung: Massnahmenarten und Zuordnung (Issue #77, vor der Analyse notiert)
+
+Anlass: Issue #77 (schwagia, bearbeitet von Hn1016). Aufgabenstellung, Output: «kurzer Bericht mit den zehn
+wichtigsten Abschnitten und einer Einschätzung, welche Art Massnahme dort infrage kommt». Leserin ist die Fahrplanung
+(Entscheidung «Hauptleserin», Log 2026-12-04). Basis: die zehn Verstärker-Abschnitte aus Befund #53, Fenster «ganzer
+Zeitraum», 1.8.2025 bis 31.7.2026. Alle Entscheide von Hn1016; Vorschläge des Agenten sind so markiert.
+
+1. **Vier Arten Massnahme**, je Abschnitt genau eine, in dieser Reihenfolge geprüft (die erste, die zutrifft, gilt):
+   1. **Nur relativ:** rohes Mittel ≤ 0 (`mittel_roh`, #53). Die Züge holen dort in Minuten gemessen auf, nur weniger
+      als ein durchschnittlicher Abschnitt gleicher Soll-Fahrzeit. Massnahme: prüfen, ob hier weniger Fahrzeitreserve
+      liegt als auf Abschnitten gleicher Soll-Fahrzeit; keine zusätzliche Zeit.
+   2. **Fahrzeit und Haltezeit gemeinsam prüfen:** Halt A oder Halt B ist ein Halt-Verstärker im Fenster «ganzer
+      Zeitraum» (Halte-Rangliste, #61). Die Haltezeit steht nicht in der Streckenverspätung (sie steckt in der
+      Abfahrtsverspätung an A bzw. liegt nach der Ankunft an B); Halt und Abschnitt bauen aber beide Verspätung auf,
+      und die Fahrplanung kann die Reserve in die Fahrzeit oder in die Haltezeit legen (Vorschlag des Agenten).
+   3. **Fahrzeit oder Reserve nur in bestimmten Zeitfenstern prüfen:** Der Abschnitt ist in weniger als allen vier
+      Tageszeitfenstern Verstärker (Morgenspitze, Tag, Abendspitze, Abend/Nacht; Fenster wie in #59). Die Massnahme
+      nennt die Fenster, in denen er Verstärker ist.
+   4. **Fahrzeit oder Reserve ganztags prüfen:** alle übrigen, also Verstärker in allen vier Tageszeitfenstern.
+2. **Verstärker in einem Fenster** heisst `klasse = 'Verstärker'` in der Ranglistendatei für dieses Fenster. Ohne Wert
+   im Fenster (zu wenige Fahrten oder Tage, #39) zählt als nicht Verstärker.
+3. **Steigung als Voraussetzung, nicht als Regel:** Alle vier Arten setzen einen etwa konstanten Betrag pro Fahrt
+   voraus. Bedingung: |Steigung| < 0.2 min pro Minute (Regression der Streckenverspätung auf die Abfahrtsverspätung
+   an A, wie #53). Nach #53 erfüllen alle zehn das (−0.162 bis +0.007), die Steigung trennt die Abschnitte also nicht.
+   Erfüllt einer sie im Notebook nicht, steht das im Befund, und die Zuordnung dieses Abschnitts geht ans Team zurück
+   (Vorschlag des Agenten).
+4. **Ohne die Einheit «Ankunft A → Ankunft B» (#55):** Sie steht in keiner Datei, nur in Notebook 14 und dort nur für
+   die Absorber ausgegeben. Neu rechnen würde das Notebook etwa verdoppeln, und für Verstärker entscheidet sie keine
+   der vier Arten. Abweichung vom Issue, im PR unter «Was vom Issue abweicht» (Vorschlag des Agenten).
+5. **Belege je Zeile:** Mittel über Referenz und roh, Fahrten, Zuwachs, Steigung, Median der Soll-Fahrzeit
+   (`scheduled_min` der Abschnittsdatei), Zahl der Tageszeitfenster als Verstärker und welche, Halt-Verstärker an A
+   oder B, Befunde.
+6. **Keine Minutenangabe und keine Wirkung:** Die Tabelle sagt, welche Art Massnahme die Fahrplanung prüft, nicht
+   wie viel Zeit und nicht, was sie bringt (Nicht-Ziele Prognose und Ursachenanalyse, #48).
+
+- **Alternativen:**
+  - *Keine Art «Haltezeit», die zwei Abschnitte an Halt-Verstärkern nach Regel 3 oder 4:* verworfen, weil die
+    Fahrplanung an Zürich Hardbrücke und Zürich Flughafen Halt und Abschnitt zusammen ansehen muss; sonst sagt der
+    Bericht dort «Fahrzeit», obwohl der Halt daneben selbst Verstärker ist.
+  - *Zeitfenster vor Haltezeit prüfen:* verworfen, weil die Haltezeit nur an zwei Abschnitten greift und schon aus
+    #61 feststeht; die Fenster sollen über die übrigen entscheiden.
+
+## 2026-12-06 — Hypothese: Massnahme je Top-10-Abschnitt (Issue #77, vor der Analyse notiert)
+
+Basis: Ranglistendatei (`ranking_*.parquet`), Fenster «ganzer Zeitraum» und die vier Tageszeitfenster, Halte-Rangliste
+und Abschnittsdatei, 1.8.2025 bis 31.7.2026; Regeln im Eintrag davor. Nicht angeschaut: die Klasse der Top 10 in den
+einzelnen Tageszeitfenstern.
+
+- **Erwartung (Hn1016, aus dem Issue):**
+  - **(a) Ganztags:** Mindestens 7 der Top 10 sind in allen vier Tageszeitfenstern Verstärker (Regel 2 im Eintrag
+    davor). Gezählt über alle zehn, unabhängig davon, welche Art Massnahme sie bekommen.
+- **Rechenprobe (`assert` im Notebook):** Die zehn Abschnitte, ihre Fahrten und ihr Zuwachs (auf die Minute) sind
+  dieselben wie in der Tabelle des Befunds #53.
+- **Was schon bekannt ist:**
+  - Befund #59: In jedem Tageszeitfenster stehen mindestens 8 der Top 10 auch in dessen Top 10; Zürich Stadelhofen →
+    Uster steht in 7 der 10 Fenster auf Rang 11 bis 14. Die Top 10 eines Fensters zu verlassen heisst nicht, kein
+    Verstärker mehr zu sein.
+  - Aus #53 und #61 stehen vier Zuordnungen schon fest: Nur relativ für Zürich Stadelhofen → Stettbach (−0.35) und
+    Zürich Stadelhofen → Uster (−0.01); Fahrzeit und Haltezeit für Zürich Oerlikon → Zürich Hardbrücke (B
+    Halt-Verstärker) und Zürich Flughafen → Zürich Oerlikon (A Halt-Verstärker). Die Fenster entscheiden über die
+    übrigen sechs.
+- **Was die Prüfung kann:** (a) scheitert, wenn 4 oder mehr der Top 10 in mindestens einem Tageszeitfenster kein
+  Verstärker sind. Das ist möglich: #59 zählt nur die Überschneidung der Top 10, und die fehlenden Abschnitte können
+  je Fenster andere sein; in den Randzeiten (Abend/Nacht) haben die Abschnitte weniger Fahrten, und die Schwelle von
+  0.25 min und das Intervall über 0 sind dort schwerer zu erreichen.
+- **Nur beschrieben, nicht geprüft:** wie viele der sechs übrigen Abschnitte Art 3 und Art 4 bekommen; die
+  Soll-Fahrzeit je Abschnitt; welche Fenster bei Art 3 fehlen.
+- *Folge:*
+  - Gehalten: Der Satz im Bericht (Teil 2) lautet «Die meisten Top-10-Abschnitte bauen in allen Tageszeiten
+    Verspätung auf; die Massnahme gilt dort ganztags», mit der Tabelle. Höchstens 6 bekommen Art 4, weil vier schon
+    Art 1 oder 2 haben; der Satz zählt darum die Fenster, nicht die Art.
+  - Widerlegt: Der Satz nennt die Zeitfenster; die Mehrheit braucht eine Massnahme je Fenster. Die Erwartung wird
+    nicht repariert.
