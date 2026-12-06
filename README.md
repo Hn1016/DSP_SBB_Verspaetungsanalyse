@@ -108,6 +108,7 @@ jeweiligen Issue.
 | Zweiter Rechenweg der zentralen Zahlen (Issue #64) | `uv run marimo edit notebooks/20_zweite_rechnung.py` |
 | Rangliste ohne Abschnitte unter 80 % `REAL` und Ausfälle (Issue #69) | `uv run marimo edit notebooks/21_real_und_ausfaelle.py` |
 | Zuwachs vor Teilausfällen (Issue #71) | `uv run marimo edit notebooks/22_zuwachs_vor_ausfall.py` (getestet mit DuckDB `memory_limit = 6GB` und auf einem MacBook mit 8 GB (92 s, höchstens 2.7 GB; Review PR #76); Zwischendateien in `.tmp/duckdb`) |
+| Massnahme je Top-10-Abschnitt (Issue #77) | `uv run marimo edit notebooks/23_massnahmen.py` |
 | Halte: Referenzwert je Soll-Haltezeit (Issue #46) | `uv run marimo edit notebooks/12_referenzwert_halte.py` |
 | Halte: Prüfung der Rangliste aus dem Build (Issue #61) | `uv run marimo edit notebooks/18_halte_rangliste_pruefung.py` |
 | Halt und folgender Abschnitt (Issue #55) | `uv run marimo edit notebooks/14_halt_und_abschnitt.py` |
