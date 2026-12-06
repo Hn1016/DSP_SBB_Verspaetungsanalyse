@@ -5043,6 +5043,31 @@ Halte-Rangliste und Abschnittsdatei, 1.8.2025 bis 31.7.2026.
     keine Ursache (Entscheidung, Punkt 6).
 - **One-Pager nachgeführt (Entscheid Hn1016, Abweichung vom Issue):** «Massnahme je Top-10-Eintrag» unter «Fertig»
   steht auf «erfüllt, ganztags (#77)», «Massnahmen» ist aus «Offen» gestrichen.
+- **Nachtrag (Review PR #78, schwagia; Entscheid Hn1016):** Entscheidung und Hypothese bleiben, wie sie vor dem
+  Notebook gepusht wurden; die Arten sind nach den Regeln zugeordnet und ändern sich nicht. Ergänzt sind der Text zu
+  Art 1, ein Hinweis bei zwei Abschnitten und eine Korrektur.
+  - **Korrektur zu Entscheidung, Punkt 4:** «dort nur für die Absorber ausgegeben» stimmt nicht ganz. Die Einheit
+    «Ankunft A → Ankunft B» steht in #55 nur für die Absorber; die Einheiten, die an Zürich Hardbrücke und Zürich
+    Wiedikon enden (Abfahrt A → Abfahrt B, mit deren Haltezeit), stehen dort auch, alle Verstärker (Log 2026-11-22,
+    Befund #55, Absatz «Einheiten, die an Hardbrücke oder Wiedikon enden»).
+  - **Hinweis bei V2 und V5 (Spalte `hinweis`, Zahlen aus #55):** Zürich Oerlikon → Zürich Hardbrücke ist als Einheit
+    bis zur Abfahrt in Hardbrücke +1.15 min über Referenz, Zürich HB → Zürich Wiedikon bis zur Abfahrt in Wiedikon
+    +0.87. Direkt danach sind die Abschnitte mit Wert Absorber (ab Hardbrücke → Zürich HB, → Zürich Altstetten,
+    → Zürich Oerlikon; ab Wiedikon → Zürich Enge, → Zürich HB). Als «Ankunft A → Ankunft B» ist an Hardbrücke etwa
+    die Hälfte dieses Abbaus Haltezeit, die wieder hereingeholt wird (−144'801 → −56'627 min), an Wiedikon etwa ein
+    Fünftel (−90'810 → −72'718 min). Für die Fahrplanung heisst das: Die Reserve liegt dort eher hinter dem Halt als
+    davor. Massnahme bei V2: Reserve vom Abschnitt nach Hardbrücke in den Abschnitt davor oder in die Haltezeit
+    verschieben prüfen; bei V5: Reserve vom Abschnitt nach Wiedikon in den Abschnitt davor verschieben prüfen. Die Art
+    bleibt (V2 «Fahrzeit und Haltezeit gemeinsam», V5 «ganztags»); der Hinweis sagt, woher die Zeit kommen kann.
+  - **Text zu Art 1 (V9, V10):** statt «prüfen, ob hier weniger Fahrzeitreserve liegt als auf Abschnitten gleicher
+    Soll-Fahrzeit» (das heisst «über Referenz» bei allen zehn) jetzt «Keine zusätzliche Zeit nötig, Priorität tief:
+    Die Züge verlieren dort gemessen keine Zeit (roh −0.35 und −0.01 min), nur die Reserve ist kleiner als üblich».
+  - **Grenze:** Das Muster «Verstärker vor dem Halt, Absorber danach» ist nur an Zürich Hardbrücke und Zürich
+    Wiedikon angeschaut, weil #55 nur diese zwei Halte aufteilt. Ob es bei anderen Top-10-Abschnitten auch vorkommt,
+    ist nicht geprüft (offen, neue Rechnung).
+  - **KI-Einsatz:** Claude Code hat die Aussagen des Reviews gegen #55 geprüft (an Wiedikon ein Fünftel, nicht die
+    Hälfte), den Weg ohne Änderung der Regeln vorgeschlagen, den Nachtrag und die Spalte `hinweis` geschrieben und das
+    Notebook erneut ausgeführt; Entscheid Hn1016.
 
 ## 2026-12-06 — KI-Einsatz: Issue #77
 

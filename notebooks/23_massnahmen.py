@@ -27,7 +27,9 @@ def _(mo):
 
     Je Abschnitt genau eine Art Massnahme, die erste, die zutrifft:
 
-    1. **Nur relativ:** rohes Mittel ≤ 0.
+    1. **Nur relativ:** rohes Mittel ≤ 0. Keine zusätzliche Zeit nötig, Priorität tief: Die Züge
+       verlieren dort gemessen keine Zeit, nur die Reserve ist kleiner als üblich (Text nach
+       Review PR #78).
     2. **Fahrzeit und Haltezeit gemeinsam prüfen:** Halt A oder B ist ein Halt-Verstärker (#61).
     3. **Fahrzeit oder Reserve nur in bestimmten Zeitfenstern prüfen:** Verstärker in weniger als
        allen vier Tageszeitfenstern.
@@ -206,6 +208,24 @@ def _(TAGESZEIT, fit, pl, stop_amplifiers, top10, windows):
         .sort("rang_top")
     )
     assert table.height == 10 and table["art"].null_count() == 0
+    # Added in review PR #78: units ending at the stop and the absorbers after it, numbers from
+    # finding #55 (log 2026-11-22), which covers only Zürich Hardbrücke and Zürich Wiedikon.
+    _notes = {
+        "Zürich Oerlikon → Zürich Hardbrücke": (
+            "#55: bis Abfahrt Hardbrücke +1.15; die drei Abschnitte ab Hardbrücke sind Absorber, "
+            "etwa die Hälfte davon ist Haltezeit. Reserve vom Abschnitt nach Hardbrücke in den "
+            "Abschnitt davor oder die Haltezeit verschieben prüfen"
+        ),
+        "Zürich HB → Zürich Wiedikon": (
+            "#55: bis Abfahrt Wiedikon +0.87; die zwei Abschnitte ab Wiedikon sind Absorber, "
+            "etwa ein Fünftel davon ist Haltezeit. Reserve vom Abschnitt nach Wiedikon in den "
+            "Abschnitt davor verschieben prüfen"
+        ),
+    }
+    table = table.with_columns(
+        hinweis=pl.col("abschnitt").replace_strict(_notes, default="–", return_dtype=pl.String)
+    )
+    assert (table["hinweis"] != "–").sum() == len(_notes)
     return (table,)
 
 
@@ -216,7 +236,8 @@ def _(mo):
 
     Mittel pro Fahrt in Minuten, über Referenz und roh; Zuwachs in Minuten im Zeitraum; Steigung
     in Minuten pro Minute; Fenster = Zahl der Tageszeitfenster, in denen der Abschnitt Verstärker
-    ist (von 4), und die, in denen er es nicht ist.
+    ist (von 4), und die, in denen er es nicht ist. Hinweis = Muster aus #55 an Zürich Hardbrücke
+    und Zürich Wiedikon (im Review PR #78 ergänzt; #55 deckt nur diese zwei Halte ab).
     """)
     return
 
@@ -238,6 +259,7 @@ def _(pl, table):
         "halt",
         "art",
         "belege",
+        "hinweis",
     )
     return
 
