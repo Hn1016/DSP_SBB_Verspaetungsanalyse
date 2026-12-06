@@ -42,6 +42,10 @@ Full requirements: `docs/requirements.md` (German). Read it before non-trivial w
 - A package starts as an issue that a person writes with the Package form before the branch exists,
   and its pull request closes that issue. The pull request text starts with `Closes #N` and has a
   section «Was vom Issue abweicht».
+- Plan before changing files, and wait for the go of the person working on the package. (That person decides
+  what changes.)
+- One package per pull request: one purpose, under about 200 changed lines. Above that, propose a split,
+  and when a split does not help, the pull request gives the reason. (Small PRs stay reviewable.)
 - Small, focused commits.
 - Log decisions, assumptions, hypotheses and AI use in `docs/log.md` in the same PR as the code
   (dated entries, no prompt transcripts). Hypotheses are logged *before* the analysis.
@@ -50,3 +54,6 @@ Full requirements: `docs/requirements.md` (German). Read it before non-trivial w
   arithmetic check, stability). For each check ask: can it fail here, and would my sentence change
   if it did? Do the first with two yeses; the others get one line in the report saying why not.
   A check that cannot fail is no check (guidelines v3, section 3).
+- Fixtures and expected values belong to the team: do not change them, and tell the team when code and
+  fixture disagree. (They are the specification.)
+- Where the team has not decided something, ask or mark it as open; do not fill the gap. (Gaps stay visible.)
