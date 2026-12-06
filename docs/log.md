@@ -4994,3 +4994,68 @@ einzelnen Tageszeitfenstern.
     Art 1 oder 2 haben; der Satz zählt darum die Fenster, nicht die Art.
   - Widerlegt: Der Satz nennt die Zeitfenster; die Mehrheit braucht eine Massnahme je Fenster. Die Erwartung wird
     nicht repariert.
+
+## 2026-12-06 — Befund: Massnahme je Top-10-Abschnitt (Issue #77)
+
+Notebook `notebooks/23_massnahmen.py`. Entscheidung und Hypothese vor dem Notebook gepusht (`1d45a8c`, Commit
+12:09:22 am 2026-12-06). Basis: Ranglistendatei, Fenster «ganzer Zeitraum» und die vier Tageszeitfenster,
+Halte-Rangliste und Abschnittsdatei, 1.8.2025 bis 31.7.2026.
+
+| Prüfung | Ergebnis | Erwartung | gehalten |
+|---|---|---|---|
+| (a) Top 10, in allen vier Tageszeitfenstern Verstärker | 10 | ≥ 7 | ja |
+| Voraussetzung: \|Steigung\| < 0.2 | 10 von 10 | 10 | ja |
+
+- **Rechenprobe:** Die zehn Abschnitte, Fahrten und Zuwachs sind dieselben wie in der Tabelle des Befunds #53
+  (`assert` im Notebook). Die Steigungen stimmen mit #53 überein (−0.162 bis +0.007).
+- **(a) gehalten, mit Abstand:** Jeder der zehn ist in Morgenspitze, Tag, Abendspitze und Abend/Nacht Verstärker,
+  auch Zürich Stadelhofen → Uster, der in #59 in 7 von 10 Fenstern nicht in der Top 10 stand. Rang in einem Fenster
+  und Klasse sind also verschieden: Er fällt aus der Top 10, bleibt aber Verstärker. Art 3 («nur in Zeitfenstern»)
+  bekommt darum kein Abschnitt.
+- **Tabelle (Mittel pro Fahrt in min; Soll-Fahrzeit als Median in min):**
+
+  | Rang | Abschnitt | Mittel ref. | Mittel roh | Steigung | Soll-Fahrzeit | Fenster | Halt-Verstärker | Art Massnahme | Belege |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 | Zürich HB → Zürich Oerlikon | 0.94 | 0.18 | +0.002 | 5 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 2 | Zürich Oerlikon → Zürich Hardbrücke | 0.89 | 0.25 | −0.046 | 4 | 4 von 4 | B Zürich Hardbrücke | Fahrzeit und Haltezeit gemeinsam | #53, #61 |
+  | 3 | Zürich Flughafen → Zürich Oerlikon | 0.82 | 0.09 | −0.040 | 4 | 4 von 4 | A Zürich Flughafen | Fahrzeit und Haltezeit gemeinsam | #53, #61 |
+  | 4 | Effretikon → Dietlikon | 0.84 | 0.13 | −0.001 | 4 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 5 | Zürich HB → Zürich Wiedikon | 0.71 | 0.45 | +0.002 | 2 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 6 | Winterthur → Stettbach | 0.99 | 0.21 | +0.007 | 11 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 7 | Thalwil → Zürich Enge | 1.78 | 1.00 | −0.162 | 6 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 8 | Uster → Zürich Stadelhofen | 0.87 | 0.09 | −0.047 | 11 | 4 von 4 | – | Fahrzeit oder Reserve ganztags | #53, #59 |
+  | 9 | Zürich Stadelhofen → Stettbach | 0.39 | −0.35 | −0.009 | 4 | 4 von 4 | – | Nur relativ | #53 |
+  | 10 | Zürich Stadelhofen → Uster | 0.76 | −0.01 | −0.094 | 11 | 4 von 4 | – | Nur relativ | #53 |
+
+- **Verteilung:** 6 × Fahrzeit oder Reserve ganztags, 2 × Fahrzeit und Haltezeit gemeinsam, 2 × Nur relativ,
+  0 × nur in Zeitfenstern. Die vier Zuordnungen aus #53 und #61 (Hypothese, «Was schon bekannt ist») sind eingetreten;
+  die Fenster haben die übrigen sechs alle zu «ganztags» gemacht.
+- **Satz für den Bericht (Folge aus der Hypothese):** «Die zehn grössten Verstärker bauen in allen Tageszeiten
+  Verspätung auf; die Massnahme gilt dort ganztags.» Bei sechs prüft die Fahrplanung Fahrzeit oder Reserve im
+  Abschnitt, an Zürich Hardbrücke und Zürich Flughafen Fahrzeit und Haltezeit gemeinsam, bei Zürich Stadelhofen →
+  Stettbach und → Uster, ob dort weniger Reserve liegt als auf Abschnitten gleicher Soll-Fahrzeit.
+- **Grenzen:**
+  - (a) war mit 10 von 10 weit über der Schwelle. Die Prüfung hätte scheitern können (Begründung in der Hypothese),
+    sie trennt die Abschnitte hier aber nicht; die Art Massnahme entscheiden die Regeln 1 und 2.
+  - Die Tageszeitfenster stehen in derselben Ranglistendatei wie die Rangliste, mit denselben Regeln; die Tagesmittel
+    hängen zusammen (#48), das Intervall je Fenster ist darum eher zu schmal.
+  - Die Art Massnahme ist eine Einordnung für die Prüfung durch die Fahrplanung, keine Empfehlung mit Minuten und
+    keine Ursache (Entscheidung, Punkt 6).
+- **One-Pager nachgeführt (Entscheid Hn1016, Abweichung vom Issue):** «Massnahme je Top-10-Eintrag» unter «Fertig»
+  steht auf «erfüllt, ganztags (#77)», «Massnahmen» ist aus «Offen» gestrichen.
+
+## 2026-12-06 — KI-Einsatz: Issue #77
+
+- **Aufgabe:** je Top-10-Abschnitt eine Art Massnahme für die Fahrplanung, nach Regeln vor dem Notebook.
+- **Mine:**
+  - das Issue mit den vier Arten als Vorschlag und der Erwartung (a) (geschrieben von schwagia, bearbeitet von Hn1016);
+  - die vier Entscheide nach dem Plan (Hn1016): Reihenfolge der Regeln (relativ, Haltezeit, Zeitfenster,
+    ganztags); «Haltezeit» als «Fahrzeit und Haltezeit gemeinsam prüfen»; ohne die Einheit «Ankunft A → Ankunft B»;
+    Steigung als Voraussetzung mit |Steigung| < 0.2;
+  - Lesen und Freigabe der Entscheidung und Hypothese vor dem Push und der Änderungen vor dem PR (Hn1016).
+- **Delegated:** Claude Code hat den Plan mit den offenen Punkten geschrieben (darunter, dass die Haltezeit nicht in
+  der Streckenverspätung steht, und dass die Einheit aus #55 in keiner Datei liegt), Entscheidung, Hypothese,
+  Befund und diesen Eintrag entworfen, `notebooks/23_massnahmen.py` geschrieben und ausgeführt (headless, etwa 5 s)
+  und die README-Zeile ergänzt. Beim Entwurf der Hypothese korrigiert: Weil vier Abschnitte schon Art 1 oder 2 haben,
+  können höchstens sechs «ganztags» als Art bekommen; der Satz für den Bericht zählt darum die Fenster, nicht die
+  Art. Die Klasse der Top 10 je Tageszeitfenster wurde vor dem Push der Hypothese nicht angeschaut.
