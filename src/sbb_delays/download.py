@@ -6,7 +6,8 @@ checksum are already in the manifest adds no second row.
 
 The stop list is a fixed snapshot (date and checksum in sbb_delays.period). The provider only
 serves the current list, so the snapshot is kept as an extract (Swiss stops, the columns the
-code reads) in a release of this repository and checked against its checksum.
+code reads) in a release of this repository and checked against its checksum. The datasets of
+data.sbb.ch are kept the same way, as whole files (date and checksums in sbb_delays.period).
 
 Usage:
     uv run python -m sbb_delays.download --from 2026-09 --to 2026-09
@@ -15,7 +16,7 @@ Usage:
 import argparse
 import csv
 import hashlib
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -23,7 +24,12 @@ import requests
 from tqdm import tqdm
 
 from sbb_delays.paths import MANIFEST, RAW, SBB_DATA_RAW, SERVICE_POINTS_RAW
-from sbb_delays.period import SERVICE_POINTS_DATE, SERVICE_POINTS_SHA256
+from sbb_delays.period import (
+    SBB_DATA_DATE,
+    SBB_DATA_SHA256,
+    SERVICE_POINTS_DATE,
+    SERVICE_POINTS_SHA256,
+)
 
 # Monthly archive of IstDaten (v2 format, available from 2025-07). The daily files on
 # data.opentransportdata.swiss have random resource ids and cannot be derived from a date.
@@ -50,10 +56,15 @@ SERVICE_POINTS_COLUMNS = [
     "validTo",
 ]
 
-# CSV export of a dataset of data.sbb.ch (issue #42). The provider serves only the current
-# state, so a download is kept as a snapshot named after its retrieval date.
+# CSV export of a dataset of data.sbb.ch (issue #42), the source of the snapshot. The provider
+# serves only the current state; the code no longer downloads it (issue #79).
 SBB_DATA_URL = (
     "https://data.sbb.ch/api/explore/v2.1/catalog/datasets/{dataset}/exports/csv?delimiter=%3B"
+)
+# Release of this repository that holds the snapshot, whole files as retrieved (issue #79).
+SBB_DATA_RELEASE_URL = (
+    "https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/download/"
+    "data-sbb-{date}/{dataset}_{date}.csv"
 )
 
 MANIFEST_FIELDS = ["file", "url", "retrieved_at", "sha256", "bytes"]
@@ -145,7 +156,7 @@ def fetch_istdaten(year: int, month: int) -> Path:
 
 
 class SnapshotUnavailable(RuntimeError):
-    """The fixed snapshot of the stop list is missing or has another checksum."""
+    """A fixed snapshot (stop list, data.sbb.ch) is missing or has another checksum."""
 
 
 def service_points_snapshot(directory: Path = SERVICE_POINTS_RAW) -> Path:
@@ -178,11 +189,26 @@ def fetch_service_points(directory: Path = SERVICE_POINTS_RAW) -> Path:
 
 
 def fetch_sbb_dataset(dataset: str, directory: Path = SBB_DATA_RAW) -> Path:
-    """Return the newest local snapshot of a data.sbb.ch dataset; download one if none exists."""
-    if snapshots := sorted(directory.glob(f"{dataset}_20[0-9][0-9]-*.csv")):
-        return snapshots[-1]
-    url = SBB_DATA_URL.format(dataset=dataset)
-    return fetch(url, directory / f"{dataset}_{date.today():%Y-%m-%d}.csv")
+    """Return the fixed snapshot of a data.sbb.ch dataset; download it from the release if missing.
+
+    Other local snapshots are ignored. A file with another checksum raises SnapshotUnavailable.
+    """
+    sha256 = SBB_DATA_SHA256[dataset]
+    path = directory / f"{dataset}_{SBB_DATA_DATE}.csv"
+    if path.exists():
+        if sha256sum(path) != sha256:
+            raise SnapshotUnavailable(
+                f"{path} hat nicht die Prüfsumme aus sbb_delays.period ({sha256}). "
+                "Datei löschen und erneut ausführen."
+            )
+        return path
+    url = SBB_DATA_RELEASE_URL.format(date=SBB_DATA_DATE, dataset=dataset)
+    try:
+        return fetch(url, path, sha256=sha256)
+    except (requests.RequestException, ValueError) as e:
+        raise SnapshotUnavailable(
+            f"Schnappschuss {dataset} {SBB_DATA_DATE} nicht verfügbar ({url}): {e}"
+        ) from e
 
 
 def extract_service_points(source: Path, dest: Path) -> Path:

@@ -146,24 +146,56 @@ def test_pinned_checksum_is_the_one_in_the_manifest():
     assert row["url"] == download.SERVICE_POINTS_RELEASE_URL.format(date=period.SERVICE_POINTS_DATE)
 
 
-def test_fetch_sbb_dataset_returns_the_newest_snapshot_without_download(tmp_path, monkeypatch):
-    for day in ["2026-11-14", "2026-12-01"]:
-        (tmp_path / f"zugzahlen_{day}.csv").write_text("jahr;anzahl_zuege\n")
-    (tmp_path / "zugzahlen_pro_monat_2026-12-24.csv").write_text("x\n")  # another dataset
-    monkeypatch.setattr(download, "fetch", lambda *args, **kwargs: pytest.fail("no download"))
+@pytest.fixture
+def sbb_mirror(mirror, monkeypatch):
+    """The release of data.sbb.ch serves `served["content"]` as the pinned zugzahlen snapshot."""
+    monkeypatch.setattr(
+        download, "SBB_DATA_SHA256", {"zugzahlen": hashlib.sha256(SNAPSHOT).hexdigest()}
+    )
+    return {**mirror, "dir": mirror["dir"].parent / "data_sbb"}
 
-    assert download.fetch_sbb_dataset("zugzahlen", tmp_path).name == "zugzahlen_2026-12-01.csv"
+
+def test_fetch_sbb_dataset_downloads_the_pinned_snapshot(sbb_mirror):
+    directory = sbb_mirror["dir"]
+    directory.mkdir()
+    (directory / "zugzahlen_2026-12-01.csv").write_text("newer state\n")  # ignored
+
+    path = download.fetch_sbb_dataset("zugzahlen", directory)
+
+    assert path == directory / f"zugzahlen_{period.SBB_DATA_DATE}.csv"
+    assert path.read_bytes() == SNAPSHOT
+    assert sbb_mirror["served"]["urls"] == [
+        download.SBB_DATA_RELEASE_URL.format(date=period.SBB_DATA_DATE, dataset="zugzahlen")
+    ]
+    # a second call: no download, same file, no second manifest row
+    assert download.fetch_sbb_dataset("zugzahlen", directory) == path
+    assert len(sbb_mirror["served"]["urls"]) == 1
+    assert len(list(csv.DictReader(sbb_mirror["manifest"].open()))) == 1
 
 
-def test_fetch_sbb_dataset_downloads_a_dated_snapshot(tmp_path, monkeypatch):
-    calls = []
-    monkeypatch.setattr(download, "fetch", lambda url, dest: calls.append((url, dest)) or dest)
+@pytest.mark.parametrize("content", [b"jahr;anzahl_zuege\n2025;1\n", None])
+def test_fetch_sbb_dataset_aborts_on_other_checksum_or_missing_release(sbb_mirror, content):
+    sbb_mirror["served"]["content"] = content
 
-    path = download.fetch_sbb_dataset("zugzahlen", tmp_path)
+    with pytest.raises(SnapshotUnavailable, match="nicht verfügbar"):
+        download.fetch_sbb_dataset("zugzahlen", sbb_mirror["dir"])
+    assert not any(sbb_mirror["dir"].iterdir())  # neither the file nor a .part is left
+    assert not sbb_mirror["manifest"].exists()
 
-    assert path.parent == tmp_path
-    assert path.name.startswith("zugzahlen_20") and path.suffix == ".csv"
-    assert calls[0][0].startswith("https://data.sbb.ch/") and "/zugzahlen/" in calls[0][0]
+
+def test_fetch_sbb_dataset_rejects_a_changed_local_file(sbb_mirror):
+    sbb_mirror["dir"].mkdir()
+    (sbb_mirror["dir"] / f"zugzahlen_{period.SBB_DATA_DATE}.csv").write_bytes(b"edited\n")
+
+    with pytest.raises(SnapshotUnavailable, match="Prüfsumme"):
+        download.fetch_sbb_dataset("zugzahlen", sbb_mirror["dir"])
+    assert sbb_mirror["served"]["urls"] == []
+
+
+def test_pinned_sbb_data_checksums_are_the_ones_in_the_manifest():
+    rows = {r["file"]: r for r in csv.DictReader(MANIFEST.open())}
+    for dataset, sha256 in period.SBB_DATA_SHA256.items():
+        assert rows[f"data_sbb/{dataset}_{period.SBB_DATA_DATE}.csv"]["sha256"] == sha256
 
 
 def test_fetch_with_overwrite_replaces_an_existing_file(tmp_path, monkeypatch):

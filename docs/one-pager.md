@@ -57,7 +57,7 @@ in `quality.delays()`) und baut beide Ranglisten; die Notebooks prüfen die zent
 - Stabilität: **erfüllt** für Abschnitte (#48, #59), Halte nicht geprüft.
 - Jede zentrale Zahl mit einer Prüfung, die scheitern kann: **erfüllt** (#48, #53, #59, #61), zweiter Rechenweg (#64).
 - Karte: **erfüllt** (#63). Massnahme je Top-10-Eintrag: **erfüllt**, ganztags (#77).
-- Nachbau aus `git clone`: **teilweise**; `uv sync --locked` und Tests laufen (#66), Bau aus Rohdaten ungeprüft.
+- Nachbau aus `git clone`: **erfüllt auf macOS** (#79), Klassen und Ränge gleich; Windows nicht nachgebaut.
 - Wert oder Grund: **erfüllt**; 394 von 524 Abschnitten mit Wert, 130 «zu wenige Fahrten» (#38); 5 Halte ohne
   `REAL` genannt (#61).
 
@@ -68,4 +68,4 @@ Tagesmittel hängen zusammen (Autokorrelation 0.13 bis 0.55), das Intervall ist 
 Abbaus der Absorber ist Haltezeit, die der Abschnitt danach hereinholt: Als «Ankunft A → Ankunft B» wird Hardbrücke →
 Oerlikon neutral (−0.38 → −0.01 min), bei Hardbrücke → HB bleibt etwa die Hälfte (−0.68 → −0.32 min, #55).
 
-**Offen:** Kennzahlen der Absorber-Top-10, Release-Kopie von data.sbb.ch (#66).
+**Offen:** Kennzahlen der Absorber-Top-10.
