@@ -5084,3 +5084,120 @@ Halte-Rangliste und Abschnittsdatei, 1.8.2025 bis 31.7.2026.
   und die README-Zeile ergänzt. Beim Entwurf der Hypothese korrigiert: Weil vier Abschnitte schon Art 1 oder 2 haben,
   können höchstens sechs «ganztags» als Art bekommen; der Satz für den Bericht zählt darum die Fenster, nicht die
   Art. Die Klasse der Top 10 je Tageszeitfenster wurde vor dem Push der Hypothese nicht angeschaut.
+
+## 2026-12-10 — Entscheidung: Release-Kopie von data.sbb.ch und Nachbau aus einem frischen Clone (Issue #79, vor dem Nachbau notiert)
+
+Anlass: Issue #79 (Hn1016, bearbeitet von schwagia). Richtlinien v3, Abschnitt 6 (nach `git clone` genügen
+`uv sync` und die README-Befehle) und Abschnitt 9 (nicht erneut abrufbare Daten versioniert und gesichert). Im
+One-Pager steht «Nachbau aus `git clone`: teilweise; … Bau aus Rohdaten ungeprüft». Entscheid 1 von Hn1016 (aus dem
+Issue), Entscheide 2 bis 7 von schwagia am 2026-12-10 nach dem Plan von Claude Code; Vorschläge des Agenten sind so
+markiert.
+
+1. **Release, ganze Dateien, unverändert (Hn1016):** `linie-mit-betriebspunkten_2026-11-14.csv` und
+   `zugzahlen_2026-11-14.csv` (Stand Befund #42, SHA-256 `497f0e22…` und `5da2d8bf…` in `data/raw/manifest.csv`)
+   liegen seit 2026-12-08 im Release
+   [`data-sbb-2026-11-14`](https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/tag/data-sbb-2026-11-14),
+   wie die Haltestellen im Release `service-points-2026-10-05` (#26). Die Dateien lagen nur lokal bei Hn1016
+   (`data/raw/` ist nicht in git); Hn1016 hat sie hochgeladen und die Prüfsummen nach dem Download geprüft.
+   - *Begründung:* Ganze Dateien behalten die Prüfsumme des Befunds #42; die Notebooks 11 und 15 erkennen sie ohne
+     Änderung. data.sbb.ch bietet nur den aktuellen Stand an. Ziff. 1 der Nutzungsbedingungen der SBB erlaubt die
+     Publikation; Ziff. 4.1 (Bezugsort data.sbb.ch) steht in den Release-Notizen.
+   - *Alternative:* ein Auszug wie bei den Haltestellen. Verworfen: andere Prüfsumme als im Befund #42, und die
+     Notebooks müssten geändert werden.
+2. **Prüfsumme in `period.py` (schwagia):** `SBB_DATA_DATE = "2026-11-14"` und `SBB_DATA_SHA256` (je Datensatz) in
+   `src/sbb_delays/period.py`; ein Test prüft sie gegen `data/raw/manifest.csv`, wie bei den Haltestellen.
+   - *Alternative (vom Agenten ergänzt):* die Prüfsumme zur Laufzeit aus dem Manifest lesen. Verworfen: Die Analyse
+     hinge von einer Protokolldatei ab.
+3. **`fetch_sbb_dataset` nimmt nur den festen Stand (schwagia):** Es gibt `<Datensatz>_2026-11-14.csv` in
+   `data/raw/data_sbb/` zurück; fehlt die Datei, lädt es sie aus dem Release und prüft die Prüfsumme. Neuere lokale
+   Stände werden nicht mehr bevorzugt, der aktuelle Stand von data.sbb.ch wird nicht mehr geladen. Vor dem Code
+   geprüft (`grep` nach `SBB_DATA_URL`, `SBB_DATA_RAW`, `data_sbb` und den Dateinamen): Ausser
+   `fetch_sbb_dataset` und seinen zwei Tests liest nichts die Dateien direkt; die Notebooks 11 und 15 rufen nur
+   `fetch_sbb_dataset` auf.
+4. **Abbruch bei anderer Prüfsumme (schwagia):** Weicht eine lokale Datei oder der Download ab, bricht
+   `fetch_sbb_dataset` mit einer Meldung ab, wie `fetch_service_points`. Der Hinweis «Anderer Stand als im Befund
+   #42» in den Notebooks 11 und 15 bleibt als zweite Sicherung.
+5. **Zwei Tests ersetzt (schwagia):** `test_fetch_sbb_dataset_returns_the_newest_snapshot_without_download` und
+   `test_fetch_sbb_dataset_downloads_a_dated_snapshot` legen das alte Verhalten fest (neuester lokaler Stand, sonst
+   aktueller Stand von data.sbb.ch). Sie werden durch Tests ohne Netz zum Release ersetzt, im Stil der Tests zu den
+   Haltestellen. Abweichung vom Issue, im PR unter «Was vom Issue abweicht».
+6. **Clone des Branches (schwagia):** Der Nachbau klont `chore/issue-79-nachbau` mit `git clone --branch …` in einen
+   leeren Ordner ausserhalb des bestehenden Checkouts (`~/nachbau-79`), weil `fetch_sbb_dataset` mit dem Release
+   erst auf diesem Branch steht. Das ist eine Abweichung vom README-Befehl, kein Eingriff. Danach nur
+   `uv sync --locked`, `uv run build` und die Notebooks 10, 11, 15, 18 und 20 headless (`marimo export html`).
+   Gemessen: Laufzeit je Schritt und belegter Platz (`du -sh` von `data/raw`, `data/processed`, `.venv`). Vorher
+   `df -h ~`, mindestens 25 GB frei, sonst kein Start.
+7. **Vergleich mit Toleranz, vor dem Lauf festgelegt (schwagia):** siehe Erwartung (b) im nächsten Eintrag.
+   - *Begründung:* Befund #64 zeigt Schwankungen in der 11. bis 16. Stelle bei parallelen Summen (polars, DuckDB).
+     Ein exakter Vergleich der Gleitkommaspalten könnte darum ohne inhaltlichen Unterschied scheitern.
+
+## 2026-12-10 — Hypothese: Nachbau aus einem frischen Clone (Issue #79, vor dem Nachbau notiert)
+
+Basis: frischer Clone von `chore/issue-79-nachbau` in `~/nachbau-79` auf dem Mac von schwagia, Zeitraum 1.8.2025 bis
+31.7.2026 (`period.py`). Vergleich gegen das Pre-Release
+[`referenz-ranglisten-2025-08-2026-07`](https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/tag/referenz-ranglisten-2025-08-2026-07)
+(Build von Hn1016, auf dem die Befunde gerechnet sind).
+
+- **Erwartung (aus dem Issue, Entscheid schwagia):**
+  - **(a) Ohne Eingriff:** Der frische Clone kommt mit den README-Befehlen (`uv sync --locked`, `uv run build`) bis
+    zu den Ranglisten, ohne manuellen Zwischenschritt. Jeder nötige Eingriff steht mit Befehl und Grund im Befund.
+  - **(b) Dieselben Ergebnisse:**
+    - Dateinamen gleich: `ranking_2025-08_2026-07_b176f2ef.parquet` und
+      `stop_ranking_2025-08_2026-07_b8f2387e.parquet` (gleiche Prüfsumme der Regeln). Die SHA-256 der Dateien
+      (`3c3d72b2…`, `24c1fff2…`) werden berichtet; gleiche Bytes sind nicht verlangt.
+    - Nach Sortierung über die Schlüsselspalten, beim Abschnitt `a_id`, `b_id`, `fenster_typ`, `fenster`, beim Halt
+      `BPUIC`, `fenster_typ`, `fenster`: gleiche Zeilenzahl und gleiche Schlüssel; Text- und Ganzzahlspalten
+      (Ids, Fenster, `fahrten`, `tage`, `klasse`, `rang`, `grund`) exakt gleich, leere Werte an denselben Stellen;
+      Gleitkommaspalten (`mittel_roh`, `mittel_referenz`, `tagesmittel`, `ki_unten`, `ki_oben`, `zuwachs`) mit
+      absoluter Abweichung höchstens 1e-9. Zusätzlich wird berichtet, ob `polars.DataFrame.equals` exakt hält.
+    - 394 Abschnitte mit Wert, Anteil der Top 10 21.58 % (#53), 4 Halt-Verstärker (#61).
+  - **(c) data.sbb.ch:** Die Notebooks 11 und 15 zeigen im frischen Clone «hat die Prüfsumme(n) des Befunds #42»,
+    nicht «Anderer Stand als im Befund #42».
+  - **Notebook 20** (zweiter Rechenweg) läuft im frischen Clone und zeigt die Zahlen des Befunds #64 (390 Abschnitte,
+    Spearman 0.979; Luftlinie Top 3 3.72 / 3.56 / 4.53 km; Steigung −0.017 auf 7'738'519 Fahrten).
+- **Was schon bekannt ist:** Im bestehenden Checkout von schwagia heissen die Dateien gleich wie im Pre-Release
+  (`…_b176f2ef`, `…_b8f2387e`); die Regel-Dateien haben sich seither also nicht geändert. Gebaut wurde im
+  bestehenden Checkout zuletzt mit Rohdaten, die am 2026-11-08 und 2026-11-10 geladen wurden (Manifest).
+- **Was die Prüfung kann:**
+  - (a) scheitert, wenn ein Archiv nicht abrufbar ist (die Archive von August 2025 könnten bei opentransportdata.swiss
+    nicht mehr abrufbar sein), wenn ein Archiv eine andere Prüfsumme hat als im Manifest, wenn ein Release fehlt oder
+    wenn der Build eine Datei braucht, die nur im bestehenden Checkout liegt.
+  - (b) scheitert, wenn eine Regel-Datei anders ist (Dateiname), wenn der Anbieter ein Archiv nachträglich geändert
+    hat, oder wenn eine Gleitkommaabweichung an einer Schwelle Klasse oder Rang kippt (Klasse und Rang sind exakt
+    verlangt).
+  - (c) scheitert, wenn `fetch_sbb_dataset` im frischen Clone nicht den Stand aus dem Release holt.
+- **Was die Prüfung nicht kann:** Der Nachbau läuft auf demselben Mac wie die Entwicklung, mit demselben uv-Cache;
+  `uv sync` ist darum schneller als auf einem fremden Rechner, und ein Fehler, der nur unter Windows oder Linux
+  auftritt, bleibt unentdeckt. Daten aus einem bestehenden Checkout werden nicht verwendet.
+- *Folge:*
+  - Gehalten: Im One-Pager lautet die Zeile «Nachbau aus `git clone`: erfüllt auf macOS (#79); Windows nicht
+    nachgebaut», mit Laufzeit und Platz im README.
+  - Widerlegt: Der Befund nennt den Unterschied bzw. den Eingriff; das Team entscheidet. Die Erwartung wird nicht
+    repariert, Regeln, Zeitraum und Ranglisten bleiben unverändert. Ein Eingriff, der Code am Build ändert, wird ein
+    eigenes Issue.
+
+## 2026-12-10 — KI-Einsatz: Issue #79 (Plan, Entscheidung und Hypothese)
+
+- **Aufgabe:** Release-Kopie von data.sbb.ch in `fetch_sbb_dataset` einbinden und Nachbau aus einem frischen Clone.
+- **Mine:**
+  - das Issue mit Entscheid 1 und den Erwartungen (a) bis (c) (Hn1016), und der Ablauf in sechs Schritten mit Halt
+    nach jedem Commit (schwagia);
+  - die Entscheide 2 bis 7 nach dem Plan (schwagia): Prüfsumme in `period.py` mit Test gegen das Manifest; die zwei
+    alten Tests zu `fetch_sbb_dataset` ersetzen; Abbruch bei anderer Prüfsumme, der Hinweis in den Notebooks bleibt
+    als zweite Sicherung; nur der feste Stand, geprüft per `grep`; `--branch` als Abweichung, nicht als Eingriff;
+    Vergleich (b) über die Schlüsselspalten mit Toleranz 1e-9 für Gleitkommaspalten und Bericht zu
+    `DataFrame.equals`;
+  - die Übernahme von zwei Vorschlägen des Agenten (schwagia): die SHA-256 der Ranglisten-Dateien nur berichten,
+    gleiche Bytes nicht verlangen; `grund` zu den exakt gleichen Textspalten und leere Werte an denselben Stellen;
+  - die Formulierung der Folge «gehalten» für den One-Pager: «erfüllt auf macOS (#79); Windows nicht nachgebaut»
+    (schwagia, statt «ja» im Vorschlag des Agenten);
+  - Lesen und Freigabe von Entscheidung und Hypothese vor dem Push (schwagia).
+- **Delegated:** Claude Code hat Issue, Kommentar und Releases (über die GitHub-API, weil `gh` fehlt), README,
+  `download.py` und die Tests gelesen und den Plan mit sieben offenen Punkten geschrieben: wo die Prüfsumme steht, die
+  zwei widersprechenden Tests, Abbruch oder Hinweis bei anderer Prüfsumme, neuere lokale Stände, das Risiko
+  paralleler Summen für `DataFrame.equals` (aus Befund #64), `--branch` und der PR-Entwurf als Text. Dazu hat Claude
+  Code den `grep` aus Entscheid 3 ausgeführt, die Spalten der zwei Ranglisten-Dateien für die Schlüssel in (b)
+  nachgeschaut und Entscheidung, Hypothese und diesen Eintrag entworfen. Drei Lücken hat Claude Code im Entwurf
+  selbst gefüllt und zur Prüfung vorgelegt: gleiche Bytes der Ranglisten-Dateien nicht verlangt (eine Abweichung in
+  der 16. Stelle ändert die Prüfsumme und widerspräche der Toleranz); `grund` exakt gleich und leere Werte an
+  denselben Stellen; im One-Pager «ja» als Folge «gehalten» (von schwagia ersetzt, siehe «Mine»).
