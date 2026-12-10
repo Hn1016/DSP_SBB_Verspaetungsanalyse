@@ -5244,3 +5244,99 @@ Nachbau lief, bevor eine Datei des Nachbaus angeschaut oder verglichen wurde.
   Nachtrag entworfen. Fehler von Claude Code dabei: In der Meldung an schwagia stand die SHA-256 der
   Abschnitts-Rangliste als «gleich», obwohl die Zeile in der gekürzten Ausgabe nicht zu sehen war; nachgeprüft vor
   dem Commit, beide Prüfsummen sind verschieden. Im Nachtrag steht der nachgeprüfte Wert.
+
+## 2026-12-10 — Befund: Nachbau aus einem frischen Clone (Issue #79)
+
+Erwartung in der Hypothese (Commit `be74906`, gepusht 12:14:35) und im Nachtrag zur Toleranz für `zuwachs` (Commit
+`f53fcf3`, gepusht 12:23:12). Der Build lief ab 12:19:10, also schon vor dem Push des Nachtrags; verglichen wurde erst
+nach dem Push (Build fertig 12:40:48). (a) und (c) gehalten, (b) nicht gehalten, Notebook 20 gehalten.
+
+- **Umgebung:** Mac von schwagia (macOS, Apple Silicon), uv 0.13.6, 660 GiB frei (`df -h ~`). Leerer Ordner
+  `~/nachbau-79`, `git clone --branch chore/issue-79-nachbau` (Abweichung vom README-Befehl, Entscheidung 6), Stand
+  `3b8fc9e`. Keine Datei aus dem bestehenden Checkout verwendet.
+- **Laufzeit und Platz:**
+
+  | Schritt | Dauer |
+  |---|---|
+  | `git clone` | 1 s |
+  | `uv sync --locked` (uv-Cache des Rechners gefüllt) | 0.3 s |
+  | `uv run build` gesamt | 21 min 38 s |
+  | – `download` (12 Archive, Haltestellen aus dem Release) | 7 min 18 s |
+  | – `load` (365 Tagesdateien) | 13 min 39 s |
+  | – `sections` / `ranking` / `stop_ranking` | 26 s / 2 s / 13 s |
+  | Notebooks 10, 11, 15, 18, 20 (`marimo export html`) | 2 bis 6 s je Notebook |
+
+  Belegt: `data/raw` 15 GB, `data/processed` 1.5 GB, `.venv` 0.9 GB, zusammen rund 17.4 GB. Höchster Arbeitsspeicher
+  eines Prozesses (maximum resident set size, `/usr/bin/time -l`) 13.0 GB.
+- **(a) Ohne Eingriff: gehalten.** Kein Eingriff, kein Befehl ausser den README-Befehlen. Alle 12 Archive waren
+  abrufbar, auch die von August 2025; der Build meldet keinen fehlenden Kalendertag. `data/raw/manifest.csv` bleibt
+  unverändert (`git status` im Clone leer). Zwei Warnungen, beide ohne Folge: uv meldet, dass
+  `build_system.requires` (`uv-build>=0.10.10,<0.11.0`) uv 0.13.6 nicht enthält; und `VIRTUAL_ENV` aus der Shell des
+  Agenten zeigte auf die `.venv` des bestehenden Checkouts, was uv ignoriert hat (für die Notebooks zurückgesetzt).
+- **(b) Dieselben Ergebnisse: nicht gehalten**, an `zuwachs`.
+  - Dateinamen gleich: `ranking_2025-08_2026-07_b176f2ef.parquet`, `stop_ranking_2025-08_2026-07_b8f2387e.parquet`
+    (auch `sections_…_a62f7773`).
+  - Schlüssel, Ids, Fenster, `fahrten`, `tage`, `klasse`, `rang`, `grund` exakt gleich (6812 bzw. 1976 Zeilen, leere
+    Werte an denselben Stellen). `mittel_roh`, `mittel_referenz`, `tagesmittel`, `ki_unten`, `ki_oben` höchstens
+    1.3e-14 (Abschnitte) bzw. 3.1e-14 (Halte) verschieden.
+  - `zuwachs`, ursprüngliches Kriterium (1e-9 absolut): 9 Zeilen darüber, höchstens 1.6e-9 (Abschnitte); 136 Zeilen,
+    höchstens 7.2e-9 (Halte).
+  - `zuwachs`, Kriterium aus dem Nachtrag (1e-9 + 1e-12 · |b|): 1 Zeile darüber, 1.26-mal das Erlaubte
+    (Abschnitte, Zürich HB → 8503003, ganzer Zeitraum, 127'689 Fahrten, `zuwachs` −264.72); 4 Zeilen, bis 1.52-mal
+    das Erlaubte (Halte). Alle fünf sind neutral.
+  - `DataFrame.equals` exakt: in beiden Dateien nein. SHA-256 verschieden: `3ccc3f0d…` statt `3c3d72b2…`
+    (Abschnitte), `3df891c1…` statt `24c1fff2…` (Halte).
+  - 394 Abschnitte mit Wert, Anteil der Top 10 21.58 %, dieselben 4 Halt-Verstärker (BPUIC 8502186, 8502208,
+    8503016, 8503020).
+  - *Beobachtung:* `zuwachs` ist eine Summe über alle Fahrten (`ranking.py`, `sum(sum_ref)`). Der Rundungsfehler
+    wächst mit der Zahl der Fahrten, nicht mit dem Betrag von `zuwachs`, der klein sein kann, wenn sich positive und
+    negative Werte aufheben. Abweichung geteilt durch die Fahrten: 1.2e-14 bis 3.1e-14 in allen fünf Zeilen, gleich
+    gross wie die Abweichung von `mittel_referenz`. Eine Toleranz relativ zu |b| trifft diese Zeilen nicht.
+  - *Lehre (schwagia):* Die Toleranz für `zuwachs` hätte an die Zahl der Fahrten gebunden sein müssen; die zweite
+    Fehleinschätzung von schwagia bei dieser Toleranz. Kein zweiter Nachtrag zur Hypothese.
+- **(c) data.sbb.ch: gehalten.** `fetch_sbb_dataset` hat beide Dateien aus dem Release geladen, SHA-256 `497f0e22…`
+  und `5da2d8bf…`. Notebook 11: «Die geladenen Datensätze haben die Prüfsummen des Befunds #42»; Notebook 15:
+  «`linie-mit-betriebspunkten` hat die Prüfsumme des Befunds #42». Die Tabelle aus #42 kommt gleich heraus (Länge
+  275/2/117, Zugzahl 340/4/50).
+- **Notebook 20: gehalten.** 390 Abschnitte, Spearman 0.979 (ungerundet 0.97880), auch aus der Abschnittsdatei;
+  Luftlinie 3.72 / 3.56 / 4.53 km, pyproj −0.5 / +3.1 / +0.6 m; Steigung −0.017 auf 7'738'519 Fahrten. Spalte
+  «wie_original» überall wahr.
+- **Übrige Notebooks:** 10 hält (a), (b), (c) wie im Befund #38; 15 hält (1) bis (4b) mit 0.959, 0.988, 21.58 %,
+  3, −0.0824, −0.0166, 10; 18 hält (a) und (b) wie im Befund #61 (152 Halte, 0 Abweichungen, 5, 10). Keine Zelle mit
+  Fehler.
+- **Was die Prüfung nicht absichert:** Der Nachbau lief auf dem Rechner, auf dem entwickelt wird, mit gefülltem
+  uv-Cache; die Zeit für `uv sync` auf einem fremden Rechner ist nicht gemessen, Windows und Linux nicht geprüft. Ob
+  ein Rechner mit 8 GB Arbeitsspeicher den Build schafft, ist offen (13.0 GB maximum resident set size hier).
+- **Für das Review (Hn1016):** Die zwei Ranglisten aus dem Nachbau liegen bei schwagia bereit (SHA-256
+  `3ccc3f0d39bf5a47f8ac0d6a41714a6bb8978512eef9915adb0ceeaa61fa453e` und
+  `3df891c1e30c6143dda046b08222b0377009d3a9277c5f76fd22c23c51909ba3`); schwagia legt das Pre-Release an.
+- *Folge:* siehe nächster Eintrag.
+
+## 2026-12-10 — Entscheidung: Nachbau (Issue #79)
+
+Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
+
+- **Der Nachbau gilt als erfüllt auf macOS**, weil Klasse und Rang in beiden Ranglisten exakt gleich sind und die
+  Abweichungen in `zuwachs` je Fahrt bei 1e-14 liegen. Die Erwartung (b) bleibt als nicht gehalten stehen; sie wird
+  nicht nachträglich angepasst.
+- **One-Pager:** «Nachbau aus `git clone`: erfüllt auf macOS (#79); Windows nicht nachgebaut», wie in der Folge
+  «gehalten» der Hypothese vorgesehen. «Release-Kopie von data.sbb.ch» unter «Offen» gestrichen (erledigt mit dem
+  Release `data-sbb-2026-11-14`; Vorschlag des Agenten).
+- *Alternative:* «teilweise» stehen lassen, weil (b) nicht gehalten ist. Verworfen: Kein Satz im Bericht hängt an
+  der 11. Stelle von `zuwachs`; Klassen, Ränge und alle Kennzahlen kommen gleich heraus.
+
+## 2026-12-10 — KI-Einsatz: Issue #79 (Nachbau und Befund)
+
+- **Aufgabe:** Code und Test für `fetch_sbb_dataset`, Nachbau, Vergleich, Befund und Dokumentation.
+- **Mine:**
+  - Freigabe von Code und Test vor dem Push und die Pushes nach jedem Schritt (schwagia);
+  - nach dem Vergleich: (b) als «nicht gehalten» berichten, kein zweiter Nachtrag, die Lehre zur Toleranz, und die
+    Entscheidung «Nachbau erfüllt auf macOS» mit der One-Pager-Zeile (schwagia);
+  - das Pre-Release mit den Ranglisten aus dem Nachbau legt schwagia selbst an.
+- **Delegated:** Claude Code hat `fetch_sbb_dataset`, die Konstanten in `period.py` und die Tests geschrieben, den
+  Clone, `uv sync --locked` und `uv run build` mit Zeitmessung ausgeführt, die Referenz aus dem Pre-Release geladen
+  und ihre Prüfsummen geprüft, das Vergleichsskript geschrieben und ausgeführt, die Notebooks headless laufen lassen
+  und ihre Ausgaben ausgelesen, bei der Abweichung in (b) angehalten und die fünf Zeilen samt Erklärung (Fehler
+  wächst mit der Zahl der Fahrten) vorgelegt, und Befund, Entscheidung, README, One-Pager und diesen Eintrag
+  entworfen. Das Vergleichsskript liegt nicht im Repository. Mit Vorschlag des Agenten, nicht ausdrücklich verlangt:
+  «Release-Kopie von data.sbb.ch» unter «Offen» im One-Pager gestrichen.

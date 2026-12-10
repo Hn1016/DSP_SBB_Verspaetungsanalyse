@@ -68,6 +68,10 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
   Fehlt im Archiv ein Kalendertag des Zeitraums, erscheint eine Warnung. Fortschrittsbalken und Warnungen erscheinen
   auf stderr.
 - Ein zweiter Lauf lädt nichts neu und meldet fünfmal `übersprungen`.
+- Nachbau aus einem frischen Clone (Issue #79, macOS, 2026-12-10): `uv run build` brauchte 21.6 min (Download
+  7.3 min, `load` 13.7 min, `sections`, `ranking` und `stop_ranking` zusammen 41 s), höchstens 13 GB Arbeitsspeicher
+  (`/usr/bin/time -l`). Danach belegt der Ordner rund 17.4 GB: `data/raw` 15 GB, `data/processed` 1.5 GB, `.venv`
+  0.9 GB. `uv sync --locked` dauerte mit gefülltem uv-Cache unter 1 s; ohne Cache länger (nicht gemessen).
 
 - Quelle IstDaten: Monatsarchiv `https://archive.opentransportdata.swiss/istdaten/<Jahr>/ist-daten-v2-<Jahr>-<Monat>.zip`
   (v2-Format, verfügbar ab 2025-07). Die 12 Archive des Zeitraums sind je 1.17 bis 1.44 GB gross; `data/raw/` hat
@@ -157,11 +161,14 @@ Aus den Nutzungsbedingungen für die Überlassung von als Open Data definierten 
 - Ziff. 4.1: «In Publikationen und Analysen ist die URL data.sbb.ch als Bezugsort der Rohdaten anzugeben.»
 - Ziff. 4.3: Publikation unter dem Namen der Datennutzerin bzw. des Datennutzers.
 
-Stand der Daten von data.sbb.ch: Der Anbieter bietet nur den aktuellen Stand an. `download.fetch_sbb_dataset` nimmt
-den neuesten Schnappschuss in `data/raw/data_sbb/` und lädt den aktuellen Stand, wenn dort noch keiner liegt (in einem
-frischen Clone also immer). Die Zahlen der Notebooks 11 und 15 kommen nur mit dem Stand vom 2026-11-14 gleich heraus
-wie im Befund #42 (SHA-256 `linie-mit-betriebspunkten` `497f0e22…`, `zugzahlen` `5da2d8bf…`, vollständig in
-`data/raw/manifest.csv` und Notebook 11; Notebook 15 verwendet nur `linie-mit-betriebspunkten`). Bei einem anderen
-Stand zeigen die Notebooks einen Hinweis «Anderer Stand als im Befund #42».
+Stand der Daten von data.sbb.ch: Der Anbieter bietet nur den aktuellen Stand an. Darum liegt der Stand vom
+2026-11-14 (Befund #42) als ganze, unveränderte Dateien im Release
+[`data-sbb-2026-11-14`](https://github.com/Hn1016/DSP_SBB_Verspaetungsanalyse/releases/tag/data-sbb-2026-11-14)
+dieses Repositorys (Issue #79, Bezugsort data.sbb.ch in den Release-Notizen). `download.fetch_sbb_dataset` nimmt nur
+diesen Stand: Es lädt `<Datensatz>_2026-11-14.csv` aus dem Release nach `data/raw/data_sbb/`, wenn die Datei fehlt, und
+prüft die SHA-256 aus `src/sbb_delays/period.py` (`linie-mit-betriebspunkten` `497f0e22…`, `zugzahlen` `5da2d8bf…`,
+gleich wie in `data/raw/manifest.csv`). Weicht die Prüfsumme ab oder fehlt das Release, bricht es mit einer Meldung
+ab; andere Stände in `data/raw/data_sbb/` werden nicht verwendet. Die Notebooks 11 und 15 zeigen zusätzlich einen
+Hinweis «Anderer Stand als im Befund #42», falls doch ein anderer Stand ankommt.
 
 Die Auslegung stammt vom Team und ist nicht rechtlich geprüft.
