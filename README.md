@@ -70,7 +70,9 @@ uv run build --force    # baut data/processed für den Zeitraum neu; data/raw bl
 - Ein zweiter Lauf lädt nichts neu und meldet fünfmal `übersprungen`.
 - Nachbau aus einem frischen Clone (Issue #79, macOS, 2026-12-10): `uv run build` brauchte 21.6 min (Download
   7.3 min, `load` 13.7 min, `sections`, `ranking` und `stop_ranking` zusammen 41 s), höchstens 13 GB Arbeitsspeicher
-  (`/usr/bin/time -l`). Danach belegt der Ordner rund 17.4 GB: `data/raw` 15 GB, `data/processed` 1.5 GB, `.venv`
+  (`/usr/bin/time -l`) auf einem Mac mit 24 GB, DuckDB nimmt, was frei ist; die Referenz-Ranglisten sind auf einem
+  Rechner mit 8 GB in Schritten gebaut (Hn1016: `load` monatsweise, dann `build_sections`, `build_ranking`); ein
+  ganzer `uv run build` mit 8 GB ist nicht geprüft. Danach belegt der Ordner rund 17.4 GB: `data/raw` 15 GB, `data/processed` 1.5 GB, `.venv`
   0.9 GB. `uv sync --locked` dauerte mit gefülltem uv-Cache unter 1 s; ohne Cache länger (nicht gemessen).
 
 - Quelle IstDaten: Monatsarchiv `https://archive.opentransportdata.swiss/istdaten/<Jahr>/ist-daten-v2-<Jahr>-<Monat>.zip`

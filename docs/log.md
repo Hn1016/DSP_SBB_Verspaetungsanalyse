@@ -5305,8 +5305,10 @@ nach dem Push (Build fertig 12:40:48). (a) und (c) gehalten, (b) nicht gehalten,
   3, −0.0824, −0.0166, 10; 18 hält (a) und (b) wie im Befund #61 (152 Halte, 0 Abweichungen, 5, 10). Keine Zelle mit
   Fehler.
 - **Was die Prüfung nicht absichert:** Der Nachbau lief auf dem Rechner, auf dem entwickelt wird, mit gefülltem
-  uv-Cache; die Zeit für `uv sync` auf einem fremden Rechner ist nicht gemessen, Windows und Linux nicht geprüft. Ob
-  ein Rechner mit 8 GB Arbeitsspeicher den Build schafft, ist offen (13.0 GB maximum resident set size hier).
+  uv-Cache; die Zeit für `uv sync` auf einem fremden Rechner ist nicht gemessen, Windows und Linux nicht geprüft.
+  Arbeitsspeicher: höchstens 13 GB (maximum resident set size) auf einem Mac mit 24 GB, DuckDB nimmt, was frei ist;
+  die Referenz-Ranglisten sind auf einem Rechner mit 8 GB in Schritten gebaut (Hn1016: `load` monatsweise, dann
+  `build_sections`, `build_ranking`); ein ganzer `uv run build` mit 8 GB ist nicht geprüft (Review PR #80).
 - **Für das Review (Hn1016):** Die zwei Ranglisten aus dem Nachbau liegen bei schwagia bereit (SHA-256
   `3ccc3f0d39bf5a47f8ac0d6a41714a6bb8978512eef9915adb0ceeaa61fa453e` und
   `3df891c1e30c6143dda046b08222b0377009d3a9277c5f76fd22c23c51909ba3`); schwagia legt das Pre-Release an.
@@ -5340,3 +5342,37 @@ Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
   wächst mit der Zahl der Fahrten) vorgelegt, und Befund, Entscheidung, README, One-Pager und diesen Eintrag
   entworfen. Das Vergleichsskript liegt nicht im Repository. Mit Vorschlag des Agenten, nicht ausdrücklich verlangt:
   «Release-Kopie von data.sbb.ch» unter «Offen» im One-Pager gestrichen.
+
+## 2026-12-10 — KI-Einsatz: Review PR #80 (Issue #79)
+
+- **Aufgabe:** zwei Punkte aus dem Review von Hn1016 zu PR #80 übernehmen.
+- **Mine:**
+  - Annahme beider Review-Punkte (schwagia): Satz zum Arbeitsspeicher in README und Befund; Zusatz zu (b) in der
+    One-Pager-Zeile «Nachbau aus `git clone`»;
+  - der Zusatz im One-Pager steht in einem eigenen Commit (nur `docs/one-pager.md`), damit er sich mit einem Revert
+    zurücknehmen lässt (schwagia).
+- **Fund «Review PR #80 (Hn1016)»:**
+  - (b) unabhängig nachgerechnet, mit eigenem Vergleichsskript gegen seinen Build, nach den Schlüsseln der
+    Hypothese sortiert: Schema, Schlüssel, `fahrten`, `tage`, `klasse`, `rang`, `grund` exakt gleich (6812 bzw. 1976
+    Zeilen), leere Werte an denselben Stellen; `zuwachs` über 1e-9: 9 Zeilen, höchstens 1.6e-9 (Abschnitte), 136
+    Zeilen, höchstens 7.2e-9 (Halte); je Fahrt höchstens 1.3e-14 bzw. 3.1e-14; übrige Gleitkommaspalten höchstens
+    1.3e-14 bzw. 3.1e-14. Die Prüfsummen aus `SHA256SUMS.txt` des Pre-Release `nachbau-79-ranglisten` stimmen.
+  - (c) im frischen Clone des Branches (Processed-Dateien und Haltestellen von seinem Build verlinkt,
+    `data/raw/data_sbb/` leer): `fetch_sbb_dataset` lädt beide Dateien aus dem Release (`497f0e22…`, `5da2d8bf…`),
+    `manifest.csv` bleibt unverändert; Notebook 11 und 15 melden die Prüfsumme des Befunds #42. `uv run pytest` im
+    Clone 95 passed, 30 skipped (ohne Daten), ruff grün.
+  - Entscheidung «Nachbau» bestätigt: erfüllt auf macOS, (b) bleibt als nicht gehalten stehen.
+  - Arbeitsspeicher: Seine Referenz-Ranglisten sind auf einem MacBook mit 8 GB in Schritten gebaut (`load`
+    monatsweise, dann `build_sections()`, `build_ranking()`); 13 GB auf dem Mac von schwagia heisst eher «DuckDB nimmt,
+    was frei ist». RAM des Macs von schwagia mit `sysctl hw.memsize` nachgesehen: 24 GB.
+- **Fund von Claude Code:** Die Prüfung «eine Seite» aus PR #74 ist ohne dessen Skript nicht nachbaubar. Der PR nennt
+  nur das Vorgehen (python-markdown nach HTML, Chrome headless nach PDF, A4, Rand 1.5 cm, 9 pt Helvetica, Seitenzahl
+  mit pypdf). Ein Rendering nach dieser Beschreibung ergibt schon für den One-Pager aus dem Merge von PR #74
+  (`4462999`) zwei Seiten, ebenso für `main` und diesen Branch mit und ohne Zusatz. Das Skript liegt nicht im
+  Repository.
+- **Ausstehend:** Prüfung auf eine Seite durch Hn1016 mit seinem Befehl aus PR #74, für den Zusatz in der
+  One-Pager-Zeile (Commit nach diesem, nur `docs/one-pager.md`). Passt es nicht, wird dieser Commit zurückgenommen;
+  die Zeile bleibt dann «**erfüllt auf macOS** (#79); Windows nicht nachgebaut».
+- **Delegated:** Claude Code hat die Kommentare zu PR #80 über die GitHub-API gelesen, die Sätze eingefügt, den
+  One-Pager nach der Beschreibung aus PR #74 gerendert (Skript im Scratchpad, nicht im Repository) und diesen
+  Eintrag entworfen.
