@@ -5350,7 +5350,10 @@ Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
   - Annahme beider Review-Punkte (schwagia): Satz zum Arbeitsspeicher in README und Befund; Zusatz zu (b) in der
     One-Pager-Zeile «Nachbau aus `git clone`»;
   - der Zusatz im One-Pager steht in einem eigenen Commit (nur `docs/one-pager.md`), damit er sich mit einem Revert
-    zurücknehmen lässt (schwagia).
+    zurücknehmen lässt (schwagia);
+  - Übernahme der kürzeren Fassung von Hn1016 in einem neuen Commit statt eines Reverts (schwagia);
+  - das Render-Skript für die Prüfung auf eine Seite kommt mit dem Bericht-Issue ins Repository (Absprache schwagia
+    mit Hn1016).
 - **Fund «Review PR #80 (Hn1016)»:**
   - (b) unabhängig nachgerechnet, mit eigenem Vergleichsskript gegen seinen Build, nach den Schlüsseln der
     Hypothese sortiert: Schema, Schlüssel, `fahrten`, `tage`, `klasse`, `rang`, `grund` exakt gleich (6812 bzw. 1976
@@ -5370,9 +5373,10 @@ Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
   mit pypdf). Ein Rendering nach dieser Beschreibung ergibt schon für den One-Pager aus dem Merge von PR #74
   (`4462999`) zwei Seiten, ebenso für `main` und diesen Branch mit und ohne Zusatz. Das Skript liegt nicht im
   Repository.
-- **Ausstehend:** Prüfung auf eine Seite durch Hn1016 mit seinem Befehl aus PR #74, für den Zusatz in der
-  One-Pager-Zeile (Commit nach diesem, nur `docs/one-pager.md`). Passt es nicht, wird dieser Commit zurückgenommen;
-  die Zeile bleibt dann «**erfüllt auf macOS** (#79); Windows nicht nachgebaut».
+- **Prüfung auf eine Seite (Hn1016, mit seinem Befehl aus PR #74):** `b9f2aeb` (Zusatz mit «Summen je Fahrt um
+  1e-14 verschieden») ergibt zwei Seiten, die Zeile «Offen» steht auf Seite 2; `8801dc1` eine Seite. Seine kürzere
+  Fassung «**erfüllt auf macOS** (#79), Klassen und Ränge gleich; Windows nicht nachgebaut» passt auf eine Seite
+  (von ihm geprüft). Die Summen je Fahrt stehen nur im Befund.
 - **Delegated:** Claude Code hat die Kommentare zu PR #80 über die GitHub-API gelesen, die Sätze eingefügt, den
   One-Pager nach der Beschreibung aus PR #74 gerendert (Skript im Scratchpad, nicht im Repository) und diesen
   Eintrag entworfen.
