@@ -5201,3 +5201,46 @@ Basis: frischer Clone von `chore/issue-79-nachbau` in `~/nachbau-79` auf dem Mac
   selbst gefüllt und zur Prüfung vorgelegt: gleiche Bytes der Ranglisten-Dateien nicht verlangt (eine Abweichung in
   der 16. Stelle ändert die Prüfsumme und widerspräche der Toleranz); `grund` exakt gleich und leere Werte an
   denselben Stellen; im One-Pager «ja» als Folge «gehalten» (von schwagia ersetzt, siehe «Mine»).
+
+## 2026-12-10 — Nachtrag zur Hypothese: Toleranz für `zuwachs` (Issue #79, vor dem Vergleich des Nachbaus notiert)
+
+Entscheid schwagia am 2026-12-10, nach einem Hinweis von Claude Code. Die Hypothese davor (Commit `be74906`) bleibt
+stehen; dieser Nachtrag ändert nur die Toleranz für `zuwachs` in (b). Geschrieben, während `uv run build` im
+Nachbau lief, bevor eine Datei des Nachbaus angeschaut oder verglichen wurde.
+
+- **Anlass:** Probelauf des Vergleichsskripts am **bestehenden Checkout** von schwagia gegen die Referenz im
+  Pre-Release, nicht am Nachbau. Die Dateinamen sind gleich (`…_b176f2ef`, Build 2026-11-14; `…_b8f2387e`, Build
+  2026-12-01). Ergebnis:
+  - Schlüssel, Ids, Fenster, `fahrten`, `tage`, `klasse`, `rang`, `grund` exakt gleich, leere Werte an denselben
+    Stellen.
+  - `mittel_roh`, `mittel_referenz`, `tagesmittel`, `ki_unten`, `ki_oben`: grösste Abweichung 1.2e-14 (Abschnitte)
+    bzw. 3.0e-14 (Halte).
+  - `zuwachs`: grösste Abweichung 1.5e-9 (Abschnitte, 4 Zeilen über 1e-9) bzw. 6.8e-9 (Halte, 125 Zeilen über 1e-9),
+    bei Beträgen bis 88'031 bzw. 67'501 Minuten.
+  - `DataFrame.equals` exakt: in beiden Dateien nein. SHA-256 in beiden Dateien verschieden (`cc2cac1b…` statt
+    `3c3d72b2…`, `8ff61ef6…` statt `24c1fff2…`).
+  - 394 Abschnitte mit Wert, Anteil der Top 10 21.58 %, 4 Halt-Verstärker.
+- **Grund:** `zuwachs` ist eine Summe über alle Fahrten eines Abschnitts bzw. Halts. Die Abweichung liegt etwa in der
+  13. gültigen Stelle, dieselbe Schwankung durch parallele Summen wie im Befund #64. Die absolute Toleranz 1e-9 ist
+  für Summen bis 88'000 Minuten zu eng; schon zwei Builds desselben Codes auf demselben Rechner verfehlen sie
+  (Fehler von schwagia beim Festlegen, laut schwagia).
+- **Neu für `zuwachs`:** |a − b| ≤ 1e-9 + 1e-12 · |b| (wie `numpy.isclose`, atol 1e-9, rtol 1e-12; b ist die
+  Referenz). Für alle anderen Gleitkommaspalten bleibt 1e-9 absolut. Text- und Ganzzahlspalten, `klasse` und `rang`
+  bleiben exakt.
+- **Weiterhin berichtet:** das ursprüngliche Kriterium (1e-9 absolut für alle Gleitkommaspalten) mit grösster
+  Abweichung und Zahl der Zeilen darüber, `DataFrame.equals` und die SHA-256 beider Dateien.
+- **Was die Prüfung kann:** Bei 88'031 Minuten erlaubt die neue Toleranz rund 9e-8 Minuten. Ein Unterschied von
+  einer einzigen Fahrt oder einer Sekunde Verspätung ist um Grössenordnungen grösser und fällt weiter auf, ebenso
+  jede andere Klasse oder jeder andere Rang.
+- *Folge:* wie in der Hypothese davor.
+
+## 2026-12-10 — KI-Einsatz: Nachtrag zur Hypothese (Issue #79)
+
+- **Mine:** Entscheid, einen Nachtrag vor dem Vergleich zu schreiben statt (b) am Nachbau scheitern zu lassen, und
+  die neue Toleranz für `zuwachs` (atol 1e-9, rtol 1e-12) sowie die Auflage, das ursprüngliche Kriterium,
+  `DataFrame.equals` und die SHA-256 weiter zu berichten (schwagia).
+- **Delegated:** Claude Code hat das Vergleichsskript geschrieben und vor dem Ende des Builds am bestehenden
+  Checkout ausprobiert, die zu enge Toleranz gefunden, angehalten und die zwei Optionen vorgelegt, und diesen
+  Nachtrag entworfen. Fehler von Claude Code dabei: In der Meldung an schwagia stand die SHA-256 der
+  Abschnitts-Rangliste als «gleich», obwohl die Zeile in der gekürzten Ausgabe nicht zu sehen war; nachgeprüft vor
+  dem Commit, beide Prüfsummen sind verschieden. Im Nachtrag steht der nachgeprüfte Wert.
