@@ -7,20 +7,20 @@ Soll-Fahrzeit; «gemessen» = Minuten aus den IstDaten. Kanton Zürich, 1.8.2025
 Reihenfolge hält über den Fahrplanwechsel (#48); sie bauen in allen Tageszeiten auf, die Massnahme gilt dort
 ganztags (#77).**
 
-| Rang | Abschnitt | Fahrten | über Ref. | gemessen | Massnahme | Hinweis | Quelle |
-|---|---|---|---|---|---|---|---|
-| 1 | Zürich HB → Zürich Oerlikon | 75'748 | 0.94 | 0.18 | ganztags | – | #53, #77 |
-| 2 | Zürich Oerlikon → Zürich Hardbrücke | 73'486 | 0.89 | 0.25 | mit Haltezeit | Reserve eher hinter Hardbrücke | #53, #61, #77 |
-| 3 | Zürich Flughafen → Zürich Oerlikon | 58'589 | 0.82 | 0.09 | mit Haltezeit | Halt Flughafen Verstärker | #53, #61, #77 |
-| 4 | Effretikon → Dietlikon | 36'704 | 0.84 | 0.13 | ganztags | – | #53, #77 |
-| 5 | Zürich HB → Zürich Wiedikon | 41'688 | 0.71 | 0.45 | ganztags | Reserve eher hinter Wiedikon | #53, #77 |
-| 6 | Winterthur → Stettbach | 26'710 | 0.99 | 0.21 | ganztags | – | #53, #77 |
-| 7 | Thalwil → Zürich Enge | 13'398 | 1.78 | 1.00 | ganztags | – | #53, #77 |
-| 8 | Uster → Zürich Stadelhofen | 27'321 | 0.87 | 0.09 | ganztags | – | #53, #77 |
-| 9 | Zürich Stadelhofen → Stettbach | 56'560 | 0.39 | −0.35 | nur relativ | Priorität tief | #53, #77 |
-| 10 | Zürich Stadelhofen → Uster | 26'986 | 0.76 | −0.01 | nur relativ | Priorität tief | #53, #77 |
+| Rang | Abschnitt | Fahrten | über Ref. | gemessen | Massnahme | Hinweis |
+|---|---|---|---|---|---|---|
+| 1 | Zürich HB → Zürich Oerlikon | 75'748 | 0.94 | 0.18 | ganztags | – |
+| 2 | Zürich Oerlikon → Zürich Hardbrücke | 73'486 | 0.89 | 0.25 | mit Haltezeit | Reserve eher hinter Hardbrücke |
+| 3 | Zürich Flughafen → Zürich Oerlikon | 58'589 | 0.82 | 0.09 | mit Haltezeit | Halt Flughafen Verstärker |
+| 4 | Effretikon → Dietlikon | 36'704 | 0.84 | 0.13 | ganztags | – |
+| 5 | Zürich HB → Zürich Wiedikon | 41'688 | 0.71 | 0.45 | ganztags | Reserve eher hinter Wiedikon |
+| 6 | Winterthur → Stettbach | 26'710 | 0.99 | 0.21 | ganztags | – |
+| 7 | Thalwil → Zürich Enge | 13'398 | 1.78 | 1.00 | ganztags | – |
+| 8 | Uster → Zürich Stadelhofen | 27'321 | 0.87 | 0.09 | ganztags | – |
+| 9 | Zürich Stadelhofen → Stettbach | 56'560 | 0.39 | −0.35 | nur relativ | Priorität tief |
+| 10 | Zürich Stadelhofen → Uster | 26'986 | 0.76 | −0.01 | nur relativ | Priorität tief |
 
-Minuten pro Fahrt. Massnahme (#77): «ganztags» = Fahrzeit oder Reserve im Abschnitt ganztags prüfen; «mit
+Quelle: #53, #77; Halt-Verstärker #61. Minuten pro Fahrt. Massnahme (#77): «ganztags» = Fahrzeit oder Reserve im Abschnitt ganztags prüfen; «mit
 Haltezeit» = Fahrzeit und Haltezeit gemeinsam prüfen, weil ein Halt daneben Verstärker ist (#61); «nur relativ» =
 keine zusätzliche Zeit, die Züge holen dort gemessen Zeit auf, nur weniger als auf Abschnitten gleicher
 Soll-Fahrzeit (#53). «Reserve eher hinter …»: Die Abschnitte nach dem Halt sind Absorber; Reserve von dort in den
@@ -37,8 +37,6 @@ Gescheitert hiesse der Satz «nicht stabil». Mit dem Wechsel fällt Winterthur 
 **Die übrigen Prüfungen, je eine Zeile:**
 
 - Baseline: 3 der Top 10 stehen auch in der Top 10 nach Zahl der Fahrten (erwartet höchstens 4, #53).
-- Permutation: zweiter Fahrplan zufällig vertauscht, Betrag der Korrelation im Median 0.036, höchstens 0.157 (1000
-  Vertauschungen, #48).
 - Placebo: nicht gemacht: Im Netz gibt es keinen Abschnitt, auf dem sicher kein Effekt sein kann; ob das Muster
   zufällig entsteht, deckt die Vertauschung in #48 ab (Log 2026-12-16, «Entscheidung: Placebo im Bericht»).
 - Rechenprobe: Anteil der Top 10 aus der Abschnittsdatei nachgerechnet, 21.58 %, Abweichung 0.000 Prozentpunkte
