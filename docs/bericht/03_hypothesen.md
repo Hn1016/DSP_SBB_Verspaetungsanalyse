@@ -1,9 +1,9 @@
 # Teil 3: Hypothesen
 
 Aus den 30 Hypothesen-Einträgen in `docs/log.md` (mit Nachträgen), je Issue eine Zeile; Erwartung vor dem Lauf,
-Befund aus dem Eintrag danach. Eine eigene Zeile hat jede Hypothese mit einem nicht gehaltenen Teil und jede Prüfung
-einer zentralen Zahl mit nicht gehaltenem Teil; vollständig gehaltene Prüfungen stehen in der letzten Zeile (Regel:
-Log 2026-12-16, «Entscheidung: Abschlussbericht», Punkt 2).
+Befund aus dem Eintrag danach. Eine eigene Zeile hat jede Hypothese mit einem nicht gehaltenen Teil, dazu die
+Prüfungen aus Teil 2 (#48, #77). Die übrigen vollständig gehaltenen Prüfungen stehen in der letzten Zeile, weil die
+Seite sonst nicht reicht (Regel: Log 2026-12-16, «Entscheidung: Abschlussbericht», Punkt 2).
 
 | Hypothese | Erwartung | Befund | gehalten | Entscheidung |
 |---|---|---|---|---|
