@@ -32,7 +32,7 @@ body {{ font-family: Helvetica, Arial, sans-serif; font-size: {pt}pt; line-heigh
 h1 {{ font-size: 1.4em; margin: 0 0 .4em; }} h2 {{ font-size: 1.15em; margin: .8em 0 .3em; }}
 p, ul, ol {{ margin: .3em 0; }} ul, ol {{ padding-left: 1.2em; }} li {{ margin: .1em 0; }}
 code {{ font-size: .95em; }}
-table {{ border-collapse: collapse; margin: .3em 0; }}
+table {{ border-collapse: collapse; margin: .3em 0; width: 100%; }}
 th, td {{ border-bottom: .5pt solid #999; padding: .15em .35em; text-align: left;
   vertical-align: top; }}"""
 
