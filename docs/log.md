@@ -5435,6 +5435,8 @@ Vorschlag des Agenten, zu bestätigen (Entscheidung «Abschlussbericht», Punkt 
 nicht, welche Daten sie bräuchten. Erst nach der Bestätigung durch schwagia, Punkt für Punkt, steht der Text im
 Bericht. «Keine neuen Daten» heisst: Die Rechnung geht mit den Dateien aus `uv run build`.
 
+**Bestätigt (schwagia, 2026-12-16): Punkte 1 bis 9, wie vorgeschlagen; im Bericht in Stichworten.**
+
 1. **Annahme 5, gleicher Weg** (hoch, offen; Log 2026-10-06, H2; Befund #30: Häufung im Mai und Juni 2026 bei
    Zürich Flughafen). Bräuchte den gefahrenen Laufweg je Fahrt über die Betriebspunkte zwischen den Halten oder die
    Umleitungen je Tag; die IstDaten nennen nur Halte. Vorschlag des Agenten, zu bestätigen.
