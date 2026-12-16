@@ -5428,3 +5428,33 @@ Entscheide schwagia am 2026-12-16 nach dem Plan des Agenten; zur Bestätigung du
    - *Grenze:* Der Seitenbereich je Teil reicht bis zur Seite, auf der der nächste Teil beginnt. Unter Windows nicht
      geprüft.
 - **Umfang:** Ein PR über 200 Zeilen, wie im Issue vorgesehen; Begründung im PR.
+
+## 2026-12-16 — Vorschlag: Datenbedarf je offenem Punkt (Issue #81, Bericht Teil 5)
+
+Vorschlag des Agenten, zu bestätigen (Entscheidung «Abschlussbericht», Punkt 3). Für die meisten Punkte nennt das Log
+nicht, welche Daten sie bräuchten. Erst nach der Bestätigung durch schwagia, Punkt für Punkt, steht der Text im
+Bericht. «Keine neuen Daten» heisst: Die Rechnung geht mit den Dateien aus `uv run build`.
+
+1. **Annahme 5, gleicher Weg** (hoch, offen; Log 2026-10-06, H2; Befund #30: Häufung im Mai und Juni 2026 bei
+   Zürich Flughafen). Bräuchte den gefahrenen Laufweg je Fahrt über die Betriebspunkte zwischen den Halten oder die
+   Umleitungen je Tag; die IstDaten nennen nur Halte. Vorschlag des Agenten, zu bestätigen.
+2. **Annahme 1, echte Messung** (hoch, offen; Log 2026-10-06, H5: nur Plausibilität). Bräuchte je Zeit die Art der
+   Erfassung (gemessen oder ergänzt) vom Anbieter, oder eine unabhängige Messung an einigen Halten als Vergleich.
+   Vorschlag des Agenten, zu bestätigen.
+3. **Annahme 8, Haltezeit-Klasse 0** (offen; Befund #46, #61). Bräuchte die geplante Haltezeit genauer als auf die
+   Minute, etwa aus dem Betriebsfahrplan; die IstDaten haben Soll-Zeiten nur in Minuten. Vorschlag des Agenten, zu
+   bestätigen.
+4. **Stabilität der Halte** (One-Pager, «Fertig»: nicht geprüft). Keine neuen Daten: dieselbe Prüfung wie #48 und
+   #59 auf der Ranglistendatei der Halte, die die Fenster schon enthält (#61). Vorschlag des Agenten, zu bestätigen.
+5. **Kennzahlen der Absorber-Top-10** (One-Pager, «Offen»). Keine neuen Daten: dieselben Kennzahlen wie #53 für die
+   Absorber. Vorschlag des Agenten, zu bestätigen.
+6. **«Reserve hinter dem Halt» nur an Zürich Hardbrücke und Zürich Wiedikon** (#77, Nachtrag). Keine neuen Daten:
+   die Einheit aus #55 für die Halte an allen Top-10-Abschnitten. Vorschlag des Agenten, zu bestätigen.
+7. **Uerikon → Feldbach als Grenzfall** (#71, Nachtrag Review PR #72). Keine neuen Daten: D auf diesem Abschnitt
+   selbst messen wie für Zürich Hardbrücke → Zürich Oerlikon in #71; ganze Ausfälle erfasst D nicht. Vorschlag des
+   Agenten, zu bestätigen.
+8. **Nachbau unter Windows, ganzer `uv run build` mit 8 GB** (#79, README). Keine Daten: ein Lauf auf einem Rechner
+   mit Windows bzw. mit 8 GB. Vorschlag des Agenten, zu bestätigen.
+9. **Nutzungsbedingungen und Release der Haltestellen** (README: Auslegung nicht rechtlich geprüft; #28: Frage an den
+   Betreuer unbeantwortet, Issue geschlossen). Keine Daten: eine Antwort des Betreuers oder des Anbieters, oder eine
+   rechtliche Prüfung. Vorschlag des Agenten, zu bestätigen.
