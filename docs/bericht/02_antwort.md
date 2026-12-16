@@ -39,7 +39,8 @@ Gescheitert hiesse der Satz «nicht stabil». Mit dem Wechsel fällt Winterthur 
 - Baseline: 3 der Top 10 stehen auch in der Top 10 nach Zahl der Fahrten (erwartet höchstens 4, #53).
 - Permutation: zweiter Fahrplan zufällig vertauscht, Betrag der Korrelation im Median 0.036, höchstens 0.157 (1000
   Vertauschungen, #48).
-- Placebo: nicht gemacht. PLATZHALTER Begründung (im Log nicht festgehalten, zu bestätigen).
+- Placebo: nicht gemacht: Im Netz gibt es keinen Abschnitt, auf dem sicher kein Effekt sein kann; ob das Muster
+  zufällig entsteht, deckt die Vertauschung in #48 ab (Log 2026-12-16, «Entscheidung: Placebo im Bericht»).
 - Rechenprobe: Anteil der Top 10 aus der Abschnittsdatei nachgerechnet, 21.58 %, Abweichung 0.000 Prozentpunkte
   (#53); Spearman, Luftlinie und Steigung mit einem zweiten Rechenweg gleich (#64).
 - Stabilität über Tageszeit, Wochentag und Jahreszeit: mindestens 0.974 und 8 der Top 10 je Fenster (#59).

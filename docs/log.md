@@ -5460,3 +5460,9 @@ Bericht. «Keine neuen Daten» heisst: Die Rechnung geht mit den Dateien aus `uv
 9. **Nutzungsbedingungen und Release der Haltestellen** (README: Auslegung nicht rechtlich geprüft; #28: Frage an den
    Betreuer unbeantwortet, Issue geschlossen). Keine Daten: eine Antwort des Betreuers oder des Anbieters, oder eine
    rechtliche Prüfung. Vorschlag des Agenten, zu bestätigen.
+
+## 2026-12-16 — Entscheidung: Placebo im Bericht (Issue #81)
+
+- **Entscheidung (schwagia):** Teil 2 nennt die Placebo-Prüfung als nicht gemacht: «Im Netz gibt es keinen
+  Abschnitt, auf dem sicher kein Effekt sein kann; ob das Muster zufällig entsteht, deckt die Vertauschung in #48
+  ab.» Das Log enthielt bis dahin keine Begründung (Fund des Agenten beim Schreiben von Teil 2).
