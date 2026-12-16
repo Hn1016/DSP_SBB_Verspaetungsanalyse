@@ -5380,3 +5380,51 @@ Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
 - **Delegated:** Claude Code hat die Kommentare zu PR #80 über die GitHub-API gelesen, die Sätze eingefügt, den
   One-Pager nach der Beschreibung aus PR #74 gerendert (Skript im Scratchpad, nicht im Repository) und diesen
   Eintrag entworfen.
+
+## 2026-12-16 — Entscheidung: Abschlussbericht, Auswahl und Darstellung (Issue #81, vor dem Schreiben der Teile notiert)
+
+Entscheide schwagia am 2026-12-16 nach dem Plan des Agenten; zur Bestätigung durch Hn1016 im Review. Quelle der Teile
+2 bis 5: `docs/bericht/02_antwort.md` bis `05_offenes.md`; Seite 1 ist `docs/one-pager.md`, unverändert.
+
+1. **Die eine Prüfung in Teil 2 ist #48** (Stabilität über den Fahrplanwechsel, Erwartung und Ergebnis aus dem
+   Befund #48). Teil 2 beantwortet die Entscheidungsfrage (welche Abschnitte, wie stabil), und #48 hätte «diese zehn»
+   kippen können. Der Satz verbindet Antwort und Massnahme: «Die zehn grössten Verstärker erklären 21.58 % des
+   positiven Zuwachses über Referenz (gemessen 11.93 %, #53); ihre Reihenfolge hält über den Fahrplanwechsel (#48);
+   sie bauen in allen Tageszeiten auf, die Massnahme gilt dort ganztags (#77).» #77 (a) bekommt eine eigene kurze
+   Zeile unter der Tabelle. Die übrigen Prüfungen aus Kapitel 9 (Baseline, Permutation, Placebo, Rechenprobe,
+   Stabilität) je eine Zeile, beim Placebo, warum keine gemacht wurde.
+   - *Alternative (Vorschlag des Agenten):* #77 (a) als die eine Prüfung, weil die Hypothese #77 den Satz für Teil 2
+     festlegt («Die zehn grössten Verstärker bauen in allen Tageszeiten Verspätung auf; die Massnahme gilt dort
+     ganztags»). Verworfen: Dieser Satz beantwortet nur die Massnahme, nicht die Frage, und (a) trennte die
+     Abschnitte mit 10 von 10 nicht (Befund #77, «Grenzen»).
+2. **Regel für Teil 3 (Hypothesen):** Tabelle mit Hypothese, Erwartung, Befund, gehalten, Entscheidung, in
+   Stichworten, zusammengestellt aus den 30 Hypothesen-Einträgen im Log (mit Nachträgen), je Issue eine Zeile. Eine
+   eigene Zeile bekommt jede Hypothese mit mindestens einem nicht gehaltenen Teil (mindestens Annahme 7/#18, #46 (b),
+   #55 (b), #69 (b), #79 (b)) und jede Prüfung einer zentralen Zahl (#48, #53, #61, #64, #71, #77). Die übrigen
+   (#33, #36, #38, #54, #63, #66) stehen gesammelt in einer Zeile mit Verweis. Reicht eine Seite nicht, kommen die
+   vollständig gehaltenen Prüfungen #53, #61, #64 und #71 in die Sammelzeile; die Zeilen mit nicht gehaltenen Teilen
+   bleiben alle. Ziel ist eine Seite; harte Grenze sind die vier Seiten der Teile 2 bis 5.
+3. **Teil 5 (Offenes):** die Punkte aus dem Issue und #28 («Frage an den Betreuer unbeantwortet, Issue geschlossen»,
+   zusammen mit «Auslegung nicht rechtlich geprüft», README). Wo das Log nicht sagt, welche Daten ein Punkt bräuchte,
+   schlägt der Agent sie in einem eigenen Eintrag vor, markiert «Vorschlag des Agenten, zu bestätigen»; schwagia
+   bestätigt jeden Punkt einzeln, erst dann steht er im Bericht.
+4. **Namen:** Absorber und Verstärker im Bericht nur mit Namen, nie «A7» oder «V2» (A7 ist in #69/#71 ein Absorber);
+   Annahmen als «Annahme N» (Regel aus Review PR #74).
+5. **Schrift und Satz:** One-Pager 9 pt wie in PR #74, Teile 2 bis 5 10 pt; Helvetica, Zeilenabstand 1.3, A4, Rand
+   1.5 cm. Die Teile 2 bis 5 laufen fortlaufend; ein Seitenumbruch nur nach dem One-Pager.
+   - *Begründung Zeilenabstand:* PR #74 nannte keinen. Probe des Agenten mit dem One-Pager auf `main` (`10528fd`):
+     1.25 und 1.3 ergeben eine Seite, 1.35 und 1.4 zwei. Das erklärt, warum ein Rendering nach der Beschreibung aus
+     PR #74 zwei Seiten ergab (KI-Einsatz Review PR #80). Mit 1.3 fest im Skript ist die Prüfung nachbaubar.
+   - *Alternative:* jeder Teil auf einer neuen Seite. Verworfen, weil die halbseitigen Teile 2 und 5 dann je eine
+     ganze Seite brauchen und bis zur Grenze kein Spielraum bleibt.
+6. **Render-Werkzeug:** `uv run bericht` (`src/sbb_delays/bericht.py`, Eintrag in `[project.scripts]` wie
+   `uv run build`): python-markdown nach HTML, Chrome headless nach PDF, pypdf fügt One-Pager und Teile zusammen und
+   zählt die Seiten. Gibt die Seiten des One-Pagers, den Seitenbereich je Teil und die Gesamtzahl aus und bricht ab,
+   wenn der One-Pager mehr als eine oder der Bericht mehr als fünf Seiten hat. Chrome aus `CHROME_PATH`, sonst der
+   macOS-Standardpfad, sonst `google-chrome`, `chromium` oder `chrome` im `PATH`. `markdown` und `pypdf` in der
+   Gruppe dev (`uv add --group dev`).
+   - *Alternative:* pandoc. Verworfen wie in PR #74: lokal nicht installiert, und die Prüfung auf eine Seite war mit
+     Chrome gemacht.
+   - *Grenze:* Der Seitenbereich je Teil reicht bis zur Seite, auf der der nächste Teil beginnt. Unter Windows nicht
+     geprüft.
+- **Umfang:** Ein PR über 200 Zeilen, wie im Issue vorgesehen; Begründung im PR.

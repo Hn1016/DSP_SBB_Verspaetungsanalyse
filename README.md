@@ -121,6 +121,7 @@ jeweiligen Issue.
 | Interaktive Netzkarte `docs/karte.html` (Issue #63) | `uv run python notebooks/19_karte.py` |
 | Datenqualität (H1–H5) | `uv run marimo edit notebooks/02_data_quality.py` |
 | Halte im Zeitraum, die im Schnappschuss fehlen (Issue #54) | `uv run marimo edit notebooks/16_schnappschuss_abdeckung.py` |
+| Abschlussbericht `docs/bericht.pdf` aus One-Pager und `docs/bericht/` (Issue #81; Chrome, Pfad über `CHROME_PATH`) | `uv run bericht` |
 | Tests | `uv run pytest` |
 | Linting | `uv run ruff check . && uv run ruff format --check .` |
 
