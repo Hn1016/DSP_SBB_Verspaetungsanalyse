@@ -12,5 +12,5 @@ Datenbedarf je offenem Punkt» (bestätigt von schwagia).
 | Kennzahlen der Absorber-Top-10 | nicht gerechnet | One-Pager, «Offen» | keine neuen Daten: wie #53 für die Absorber |
 | «Reserve hinter dem Halt» | nur an Zürich Hardbrücke und Zürich Wiedikon angeschaut | #77, Nachtrag | keine neuen Daten: Einheit aus #55 an allen Top-10-Abschnitten |
 | Uerikon → Feldbach | einziger Absorber, der mit D über alle Abschnitte neutral würde; 0.007 min von der Grenze; D über alle Abschnitte nur beschrieben, nicht geprüft (#71) | #71, Nachtrag | keine neuen Daten: D auf dem Abschnitt selbst messen wie in #71 |
-| Nachbau | unter Windows nicht nachgebaut; ganzer `uv run build` mit 8 GB nicht geprüft | #79, README | keine Daten: ein Lauf unter Windows bzw. mit 8 GB |
-| Nutzungsbedingungen | Auslegung nicht rechtlich geprüft; Frage an den Betreuer unbeantwortet, Issue geschlossen | README; #28 | keine Daten: Antwort von Betreuer oder Anbieter, rechtliche Prüfung |
+| Nachbau | nicht unter Windows, ganzer Build nicht mit 8 GB geprüft | #79, README | ein Lauf unter Windows bzw. mit 8 GB |
+| Nutzungsbedingungen | Auslegung nicht rechtlich geprüft; Frage #28 an den Betreuer unbeantwortet | README; #28 | Antwort von Betreuer oder Anbieter |

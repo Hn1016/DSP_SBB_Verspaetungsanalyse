@@ -5466,3 +5466,19 @@ Bericht. «Keine neuen Daten» heisst: Die Rechnung geht mit den Dateien aus `uv
 - **Entscheidung (schwagia):** Teil 2 nennt die Placebo-Prüfung als nicht gemacht: «Im Netz gibt es keinen
   Abschnitt, auf dem sicher kein Effekt sein kann; ob das Muster zufällig entsteht, deckt die Vertauschung in #48
   ab.» Das Log enthielt bis dahin keine Begründung (Fund des Agenten beim Schreiben von Teil 2).
+
+## 2026-12-18 — Beiträge je Person auf GitHub (Issue #81)
+
+Stand 2026-12-18. Quelle: GitHub-Suche im Repository, von schwagia im Browser geprüft. Verwendet in Teil 4 des
+Berichts (Tabelle «Beiträge je Person»).
+
+| Abfrage | schwagia | Hn1016 | hasan8953 |
+|---|---|---|---|
+| eigene PRs gemergt (`is:pr author:X is:merged`) | 15 | 20 | 6 |
+| PRs anderer mit Review (`is:pr reviewed-by:X -author:X`) | 22 | 19 | 1 |
+| Issues geschrieben (`is:issue author:X`) | 22 | 17 | 0 |
+
+- Die Review von hasan8953 ist ein Kommentar nach dem Merge auf PR #49.
+- Inhalt der Issues #63 und #66 laut KI-Einsatz von schwagia, eröffnet von Hn1016.
+- Die Zahlen zeigen nur, was auf GitHub sichtbar ist; der Code stammt grösstenteils vom Agenten, Besprechungen sind
+  nicht gezählt.

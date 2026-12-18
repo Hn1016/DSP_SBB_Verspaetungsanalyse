@@ -22,8 +22,7 @@ ganztags (#77).**
 
 Quelle: #53, #77; Halt-Verstärker #61. Minuten pro Fahrt. Massnahme (#77): «ganztags» = Fahrzeit oder Reserve im Abschnitt ganztags prüfen; «mit
 Haltezeit» = Fahrzeit und Haltezeit gemeinsam prüfen, weil ein Halt daneben Verstärker ist (#61); «nur relativ» =
-keine zusätzliche Zeit, die Züge holen dort gemessen Zeit auf, nur weniger als auf Abschnitten gleicher
-Soll-Fahrzeit (#53). «Reserve eher hinter …»: Die Abschnitte nach dem Halt sind Absorber; Reserve von dort in den
+Züge holen gemessen auf, keine zusätzliche Zeit (#53). «Reserve eher hinter …»: Die Abschnitte nach dem Halt sind Absorber; Reserve von dort in den
 Abschnitt davor oder in die Haltezeit verschieben prüfen (#55, #77). In allen vier Tageszeitfenstern Verstärker:
 10 von 10 (erwartet mindestens 7, #77).
 
