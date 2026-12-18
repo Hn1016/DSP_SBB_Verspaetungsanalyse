@@ -1,6 +1,6 @@
 # One-Pager: Wo entstehen und wo verschwinden Verspätungen im Schweizer Bahnnetz?
 
-Stand 2026-12-04, nach Befund #71. «#N» = Befund zu Issue N in `docs/log.md`. «über Referenz» = Minuten über dem
+Stand 2026-12-10, nach Befund #79. «#N» = Befund zu Issue N in `docs/log.md`. «über Referenz» = Minuten über dem
 Mittel der Zürcher Abschnitte gleicher Soll-Fahrzeit bzw. Halte gleicher Soll-Haltezeit; «gemessen» = Minuten aus den
 IstDaten.
 
