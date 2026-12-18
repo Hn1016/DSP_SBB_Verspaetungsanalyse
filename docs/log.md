@@ -5482,3 +5482,39 @@ Berichts (Tabelle «Beiträge je Person»).
 - Inhalt der Issues #63 und #66 laut KI-Einsatz von schwagia, eröffnet von Hn1016.
 - Die Zahlen zeigen nur, was auf GitHub sichtbar ist; der Code stammt grösstenteils vom Agenten, Besprechungen sind
   nicht gezählt.
+
+## 2026-12-18 — KI-Einsatz: Issue #81
+
+- **Aufgabe:** Abschlussbericht `docs/bericht.pdf` aus `docs/one-pager.md` und `docs/bericht/02_antwort.md` bis
+  `05_offenes.md` zusammenstellen, mit einem Render-Befehl, der die Seiten zählt.
+- **Mine (schwagia):**
+  - die Vorgaben zum Plan (Dateien, Render-Weg, 9 und 10 pt, Inhalt je Teil, «Annahme N», keine neue Zahl) und die
+    Entscheide nach dem Plan (Log 2026-12-16, «Entscheidung: Abschlussbericht»): die eine Prüfung in Teil 2 ist #48,
+    mit dem Satz aus Antwort und Massnahme; die Regel für Teil 3; Teile 2 bis 5 fortlaufend; Namen statt «A7»/«V2»;
+    #28 als «Frage an den Betreuer unbeantwortet»; ein PR;
+  - Schriftgrösse und Zeilenabstand 1.3 (Probe des Agenten);
+  - die Begründung zum Placebo (Log 2026-12-16, «Entscheidung: Placebo im Bericht»);
+  - die Bestätigung des Datenbedarfs 1 bis 9 (Log 2026-12-16, «Vorschlag: Datenbedarf je offenem Punkt»);
+  - die Tabelle «Beiträge je Person» mit Prüfung der Zahlen im Browser (Log 2026-12-18);
+  - der eigene Absatz in Teil 4;
+  - die Kürzungen für 5 Seiten: Teil 2 ohne Zeile «Permutation» und Spalte «Quelle», kürzere Legende; Teil 4 ohne
+    den Punkt «Erwartungen vor dem Lauf»; Teil 5 kürzere Zeilen «Nachbau» und «Nutzungsbedingungen»; zwei Sätze im
+    eigenen Absatz zusammengezogen.
+- **Delegated:**
+  - Claude Code hat den Plan mit den offenen Punkten geschrieben, das Render-Skript `uv run bericht`
+    (`src/sbb_delays/bericht.py`) mit Test und README-Zeile, die Teile 2, 3 und 5 und die Abschnitte von Teil 4 ohne
+    die Absätze aus den Einträgen im Log zusammengestellt, die Einträge zum Bericht entworfen und nach jedem Teil die
+    Seiten gezählt, auch mit drei Probe-Absätzen.
+  - Die Absätze von Hn1016 und hasan8953: Inhalt von der jeweiligen Person, von schwagia mit Hilfe von Claude (Chat)
+    gekürzt und sprachlich überarbeitet, Endfassungen am 2026-12-18 bestätigt (WhatsApp). Der Fehler «merkte ich»
+    im Absatz von hasan8953 kam aus der Überarbeitung; Claude Code hat ihn beim Abgleich mit dem Log gefunden
+    (Nachtrag zur Hypothese #64: Anlass war das Review von Hn1016 in PR #68).
+- **Funde von Claude Code beim Abgleich mit dem Log:** Die Beschreibung aus PR #74 legt keinen Zeilenabstand fest
+  (1.35 ergibt zwei Seiten); für das Placebo stand keine Begründung im Log; im Log von #23 kam die Mindestzahl des
+  zweiten Laufs aus #32, nicht aus #23; die Erwartungen je Person stimmten nicht überall mit «Mine» überein; die
+  Zahlen im ersten Absatz von schwagia hatten keine Quelle (daraus der Eintrag «Beiträge je Person»).
+- **Prüfung:** `uv run bericht` meldet One-Pager 1 Seite, gesamt 5 Seiten; `uv run pytest`, `ruff check` und
+  `ruff format --check` grün. Nicht geprüft: das Skript unter Windows. Jede Zahl in Teil 2 und jede Zeile in Teil 3
+  prüft Hn1016 im Review gegen die Quelle (Issue #81).
+- **Übernommen/verworfen:** Verworfen (schwagia): #77 (a) als die eine Prüfung in Teil 2 (Vorschlag des Agenten);
+  übernommen: Zeilenabstand 1.3, Teile 2 bis 5 fortlaufend, Datenbedarf als Vorschlag im Log.
