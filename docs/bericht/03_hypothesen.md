@@ -7,7 +7,7 @@ Seite sonst nicht reicht (Regel: Log 2026-12-16, «Entscheidung: Abschlussberich
 
 | Hypothese | Erwartung | Befund | gehalten | Entscheidung |
 |---|---|---|---|---|
-| H1–H6 Datenqualität (Log 2026-10-06, 2026-10-25) | ≥ 85 % `REAL`; Halte über Soll-Zeit ordnen; fehlende `REAL` verteilt | Schweiz 96.2 %, Ausland 10.7 %; Soll-Zeit in Minuten, 0.66 % Gleichstand; 52 Halte nie gemessen | teilweise: H1 Ausland, H2 Ordnung, H6c nein | nur Schweizer Halte, nur `REAL`; Abschnitte nach `ZEILE` |
+| H1–H6 Datenqualität (Log 2026-10-06, 2026-10-25) | ≥ 85 % `REAL`; Halte über Soll-Zeit ordnen; fehlende `REAL` verteilt | Schweiz 96.2 %, Ausland 10.7 %; Soll-Zeit in Minuten, 0.66 % Gleichstand; 52 Halte nie gemessen | teilweise: H1 Ausland, H2 Ordnung nein; H6c formal ja, inhaltlich nein | nur Schweizer Halte, nur `REAL`; Abschnitte nach `ZEILE` |
 | Erste Rangliste, eine Woche (#14) | Rang 1: Zürich Hardbrücke → Zürich HB, Halt Zürich HB | Rang 326 von 373, Rang 13 von 69 | nein | nicht deuten, zuerst Annahme 7 prüfen |
 | Annahme 7, Rundung neutral (#18) | 1-min-Abschnitte ≥ 0.3 min über 5+ min; ≥ 5 der Top 10 ≤ 2 min | 1.03 min; 5 von 10 | Erwartung ja, Annahme 7 widerlegt | Referenzwert je Soll-Fahrzeit (#23) |
 | Rangliste mit Referenzwert (#23) | roh ≥ 4 kurze, mit Referenz ≤ 2; ≤ 5 in beiden Top 10 | 1. Lauf: 3, 0, 7; 2. Lauf (Zeitraum aus #33, Mindestzahl aus #32, Rang nach Zuwachs): 7, 2, 4 | 1. Lauf nein, 2. ja | Referenzwert gilt; Erwartung nicht angepasst |
