@@ -5509,6 +5509,7 @@ Berichts (Tabelle «Beiträge je Person»).
     gekürzt und sprachlich überarbeitet, Endfassungen am 2026-12-18 bestätigt (WhatsApp). Der Fehler «merkte ich»
     im Absatz von hasan8953 kam aus der Überarbeitung; Claude Code hat ihn beim Abgleich mit dem Log gefunden
     (Nachtrag zur Hypothese #64: Anlass war das Review von Hn1016 in PR #68).
+  - Satz zu Annahme 7 im Absatz Hn1016 nach dem Review geändert, Wortlaut von Hn1016 (Review PR #82).
 - **Funde von Claude Code beim Abgleich mit dem Log:** Die Beschreibung aus PR #74 legt keinen Zeilenabstand fest
   (1.35 ergibt zwei Seiten); für das Placebo stand keine Begründung im Log; im Log von #23 kam die Mindestzahl des
   zweiten Laufs aus #32, nicht aus #23; die Erwartungen je Person stimmten nicht überall mit «Mine» überein; die
