@@ -5380,3 +5380,142 @@ Entscheid schwagia am 2026-12-10, zur Bestätigung durch Hn1016 im Review.
 - **Delegated:** Claude Code hat die Kommentare zu PR #80 über die GitHub-API gelesen, die Sätze eingefügt, den
   One-Pager nach der Beschreibung aus PR #74 gerendert (Skript im Scratchpad, nicht im Repository) und diesen
   Eintrag entworfen.
+
+## 2026-12-16 — Entscheidung: Abschlussbericht, Auswahl und Darstellung (Issue #81, vor dem Schreiben der Teile notiert)
+
+Entscheide schwagia am 2026-12-16 nach dem Plan des Agenten; zur Bestätigung durch Hn1016 im Review. Quelle der Teile
+2 bis 5: `docs/bericht/02_antwort.md` bis `05_offenes.md`; Seite 1 ist `docs/one-pager.md`, unverändert.
+
+1. **Die eine Prüfung in Teil 2 ist #48** (Stabilität über den Fahrplanwechsel, Erwartung und Ergebnis aus dem
+   Befund #48). Teil 2 beantwortet die Entscheidungsfrage (welche Abschnitte, wie stabil), und #48 hätte «diese zehn»
+   kippen können. Der Satz verbindet Antwort und Massnahme: «Die zehn grössten Verstärker erklären 21.58 % des
+   positiven Zuwachses über Referenz (gemessen 11.93 %, #53); ihre Reihenfolge hält über den Fahrplanwechsel (#48);
+   sie bauen in allen Tageszeiten auf, die Massnahme gilt dort ganztags (#77).» #77 (a) bekommt eine eigene kurze
+   Zeile unter der Tabelle. Die übrigen Prüfungen aus Kapitel 9 (Baseline, Permutation, Placebo, Rechenprobe,
+   Stabilität) je eine Zeile, beim Placebo, warum keine gemacht wurde.
+   - *Alternative (Vorschlag des Agenten):* #77 (a) als die eine Prüfung, weil die Hypothese #77 den Satz für Teil 2
+     festlegt («Die zehn grössten Verstärker bauen in allen Tageszeiten Verspätung auf; die Massnahme gilt dort
+     ganztags»). Verworfen: Dieser Satz beantwortet nur die Massnahme, nicht die Frage, und (a) trennte die
+     Abschnitte mit 10 von 10 nicht (Befund #77, «Grenzen»).
+2. **Regel für Teil 3 (Hypothesen):** Tabelle mit Hypothese, Erwartung, Befund, gehalten, Entscheidung, in
+   Stichworten, zusammengestellt aus den 30 Hypothesen-Einträgen im Log (mit Nachträgen), je Issue eine Zeile. Eine
+   eigene Zeile bekommt jede Hypothese mit mindestens einem nicht gehaltenen Teil (mindestens Annahme 7/#18, #46 (b),
+   #55 (b), #69 (b), #79 (b)) und jede Prüfung einer zentralen Zahl (#48, #53, #61, #64, #71, #77). Die übrigen
+   (#33, #36, #38, #54, #63, #66) stehen gesammelt in einer Zeile mit Verweis. Reicht eine Seite nicht, kommen die
+   vollständig gehaltenen Prüfungen #53, #61, #64 und #71 in die Sammelzeile; die Zeilen mit nicht gehaltenen Teilen
+   bleiben alle. Ziel ist eine Seite; harte Grenze sind die vier Seiten der Teile 2 bis 5.
+3. **Teil 5 (Offenes):** die Punkte aus dem Issue und #28 («Frage an den Betreuer unbeantwortet, Issue geschlossen»,
+   zusammen mit «Auslegung nicht rechtlich geprüft», README). Wo das Log nicht sagt, welche Daten ein Punkt bräuchte,
+   schlägt der Agent sie in einem eigenen Eintrag vor, markiert «Vorschlag des Agenten, zu bestätigen»; schwagia
+   bestätigt jeden Punkt einzeln, erst dann steht er im Bericht.
+4. **Namen:** Absorber und Verstärker im Bericht nur mit Namen, nie «A7» oder «V2» (A7 ist in #69/#71 ein Absorber);
+   Annahmen als «Annahme N» (Regel aus Review PR #74).
+5. **Schrift und Satz:** One-Pager 9 pt wie in PR #74, Teile 2 bis 5 10 pt; Helvetica, Zeilenabstand 1.3, A4, Rand
+   1.5 cm. Die Teile 2 bis 5 laufen fortlaufend; ein Seitenumbruch nur nach dem One-Pager.
+   - *Begründung Zeilenabstand:* PR #74 nannte keinen. Probe des Agenten mit dem One-Pager auf `main` (`10528fd`):
+     1.25 und 1.3 ergeben eine Seite, 1.35 und 1.4 zwei. Das erklärt, warum ein Rendering nach der Beschreibung aus
+     PR #74 zwei Seiten ergab (KI-Einsatz Review PR #80). Mit 1.3 fest im Skript ist die Prüfung nachbaubar.
+   - *Alternative:* jeder Teil auf einer neuen Seite. Verworfen, weil die halbseitigen Teile 2 und 5 dann je eine
+     ganze Seite brauchen und bis zur Grenze kein Spielraum bleibt.
+6. **Render-Werkzeug:** `uv run bericht` (`src/sbb_delays/bericht.py`, Eintrag in `[project.scripts]` wie
+   `uv run build`): python-markdown nach HTML, Chrome headless nach PDF, pypdf fügt One-Pager und Teile zusammen und
+   zählt die Seiten. Gibt die Seiten des One-Pagers, den Seitenbereich je Teil und die Gesamtzahl aus und bricht ab,
+   wenn der One-Pager mehr als eine oder der Bericht mehr als fünf Seiten hat. Chrome aus `CHROME_PATH`, sonst der
+   macOS-Standardpfad, sonst `google-chrome`, `chromium` oder `chrome` im `PATH`. `markdown` und `pypdf` in der
+   Gruppe dev (`uv add --group dev`).
+   - *Alternative:* pandoc. Verworfen wie in PR #74: lokal nicht installiert, und die Prüfung auf eine Seite war mit
+     Chrome gemacht.
+   - *Grenze:* Der Seitenbereich je Teil reicht bis zur Seite, auf der der nächste Teil beginnt. Unter Windows nicht
+     geprüft.
+- **Umfang:** Ein PR über 200 Zeilen, wie im Issue vorgesehen; Begründung im PR.
+
+## 2026-12-16 — Vorschlag: Datenbedarf je offenem Punkt (Issue #81, Bericht Teil 5)
+
+Vorschlag des Agenten, zu bestätigen (Entscheidung «Abschlussbericht», Punkt 3). Für die meisten Punkte nennt das Log
+nicht, welche Daten sie bräuchten. Erst nach der Bestätigung durch schwagia, Punkt für Punkt, steht der Text im
+Bericht. «Keine neuen Daten» heisst: Die Rechnung geht mit den Dateien aus `uv run build`.
+
+**Bestätigt (schwagia, 2026-12-16): Punkte 1 bis 9, wie vorgeschlagen; im Bericht in Stichworten.**
+
+1. **Annahme 5, gleicher Weg** (hoch, offen; Log 2026-10-06, H2; Befund #30: Häufung im Mai und Juni 2026 bei
+   Zürich Flughafen). Bräuchte den gefahrenen Laufweg je Fahrt über die Betriebspunkte zwischen den Halten oder die
+   Umleitungen je Tag; die IstDaten nennen nur Halte. Vorschlag des Agenten, zu bestätigen.
+2. **Annahme 1, echte Messung** (hoch, offen; Log 2026-10-06, H5: nur Plausibilität). Bräuchte je Zeit die Art der
+   Erfassung (gemessen oder ergänzt) vom Anbieter, oder eine unabhängige Messung an einigen Halten als Vergleich.
+   Vorschlag des Agenten, zu bestätigen.
+3. **Annahme 8, Haltezeit-Klasse 0** (offen; Befund #46, #61). Bräuchte die geplante Haltezeit genauer als auf die
+   Minute, etwa aus dem Betriebsfahrplan; die IstDaten haben Soll-Zeiten nur in Minuten. Vorschlag des Agenten, zu
+   bestätigen.
+4. **Stabilität der Halte** (One-Pager, «Fertig»: nicht geprüft). Keine neuen Daten: dieselbe Prüfung wie #48 und
+   #59 auf der Ranglistendatei der Halte, die die Fenster schon enthält (#61). Vorschlag des Agenten, zu bestätigen.
+5. **Kennzahlen der Absorber-Top-10** (One-Pager, «Offen»). Keine neuen Daten: dieselben Kennzahlen wie #53 für die
+   Absorber. Vorschlag des Agenten, zu bestätigen.
+6. **«Reserve hinter dem Halt» nur an Zürich Hardbrücke und Zürich Wiedikon** (#77, Nachtrag). Keine neuen Daten:
+   die Einheit aus #55 für die Halte an allen Top-10-Abschnitten. Vorschlag des Agenten, zu bestätigen.
+7. **Uerikon → Feldbach als Grenzfall** (#71, Nachtrag Review PR #72). Keine neuen Daten: D auf diesem Abschnitt
+   selbst messen wie für Zürich Hardbrücke → Zürich Oerlikon in #71; ganze Ausfälle erfasst D nicht. Vorschlag des
+   Agenten, zu bestätigen.
+8. **Nachbau unter Windows, ganzer `uv run build` mit 8 GB** (#79, README). Keine Daten: ein Lauf auf einem Rechner
+   mit Windows bzw. mit 8 GB. Vorschlag des Agenten, zu bestätigen.
+9. **Nutzungsbedingungen und Release der Haltestellen** (README: Auslegung nicht rechtlich geprüft; #28: Frage an den
+   Betreuer unbeantwortet, Issue geschlossen). Keine Daten: eine Antwort des Betreuers oder des Anbieters, oder eine
+   rechtliche Prüfung. Vorschlag des Agenten, zu bestätigen.
+
+## 2026-12-16 — Entscheidung: Placebo im Bericht (Issue #81)
+
+- **Entscheidung (schwagia):** Teil 2 nennt die Placebo-Prüfung als nicht gemacht: «Im Netz gibt es keinen
+  Abschnitt, auf dem sicher kein Effekt sein kann; ob das Muster zufällig entsteht, deckt die Vertauschung in #48
+  ab.» Das Log enthielt bis dahin keine Begründung (Fund des Agenten beim Schreiben von Teil 2).
+
+## 2026-12-18 — Beiträge je Person auf GitHub (Issue #81)
+
+Stand 2026-12-18. Quelle: GitHub-Suche im Repository, von schwagia im Browser geprüft. Verwendet in Teil 4 des
+Berichts (Tabelle «Beiträge je Person»).
+
+| Abfrage | schwagia | Hn1016 | hasan8953 |
+|---|---|---|---|
+| eigene PRs gemergt (`is:pr author:X is:merged`) | 15 | 20 | 6 |
+| PRs anderer mit Review (`is:pr reviewed-by:X -author:X`) | 22 | 19 | 1 |
+| Issues geschrieben (`is:issue author:X`) | 22 | 17 | 0 |
+
+- Die Review von hasan8953 ist ein Kommentar nach dem Merge auf PR #49.
+- Inhalt der Issues #63 und #66 laut KI-Einsatz von schwagia, eröffnet von Hn1016.
+- Die Zahlen zeigen nur, was auf GitHub sichtbar ist; der Code stammt grösstenteils vom Agenten, Besprechungen sind
+  nicht gezählt.
+
+## 2026-12-18 — KI-Einsatz: Issue #81
+
+- **Aufgabe:** Abschlussbericht `docs/bericht.pdf` aus `docs/one-pager.md` und `docs/bericht/02_antwort.md` bis
+  `05_offenes.md` zusammenstellen, mit einem Render-Befehl, der die Seiten zählt.
+- **Mine (schwagia):**
+  - die Vorgaben zum Plan (Dateien, Render-Weg, 9 und 10 pt, Inhalt je Teil, «Annahme N», keine neue Zahl) und die
+    Entscheide nach dem Plan (Log 2026-12-16, «Entscheidung: Abschlussbericht»): die eine Prüfung in Teil 2 ist #48,
+    mit dem Satz aus Antwort und Massnahme; die Regel für Teil 3; Teile 2 bis 5 fortlaufend; Namen statt «A7»/«V2»;
+    #28 als «Frage an den Betreuer unbeantwortet»; ein PR;
+  - Schriftgrösse und Zeilenabstand 1.3 (Probe des Agenten);
+  - die Begründung zum Placebo (Log 2026-12-16, «Entscheidung: Placebo im Bericht»);
+  - die Bestätigung des Datenbedarfs 1 bis 9 (Log 2026-12-16, «Vorschlag: Datenbedarf je offenem Punkt»);
+  - die Tabelle «Beiträge je Person» mit Prüfung der Zahlen im Browser (Log 2026-12-18);
+  - der eigene Absatz in Teil 4;
+  - die Kürzungen für 5 Seiten: Teil 2 ohne Zeile «Permutation» und Spalte «Quelle», kürzere Legende; Teil 4 ohne
+    den Punkt «Erwartungen vor dem Lauf»; Teil 5 kürzere Zeilen «Nachbau» und «Nutzungsbedingungen»; zwei Sätze im
+    eigenen Absatz zusammengezogen.
+- **Delegated:**
+  - Claude Code hat den Plan mit den offenen Punkten geschrieben, das Render-Skript `uv run bericht`
+    (`src/sbb_delays/bericht.py`) mit Test und README-Zeile, die Teile 2, 3 und 5 und die Abschnitte von Teil 4 ohne
+    die Absätze aus den Einträgen im Log zusammengestellt, die Einträge zum Bericht entworfen und nach jedem Teil die
+    Seiten gezählt, auch mit drei Probe-Absätzen.
+  - Die Absätze von Hn1016 und hasan8953: Inhalt von der jeweiligen Person, von schwagia mit Hilfe von Claude (Chat)
+    gekürzt und sprachlich überarbeitet, Endfassungen am 2026-12-18 bestätigt (WhatsApp). Der Fehler «merkte ich»
+    im Absatz von hasan8953 kam aus der Überarbeitung; Claude Code hat ihn beim Abgleich mit dem Log gefunden
+    (Nachtrag zur Hypothese #64: Anlass war das Review von Hn1016 in PR #68).
+  - Satz zu Annahme 7 im Absatz Hn1016 nach dem Review geändert, Wortlaut von Hn1016 (Review PR #82).
+- **Funde von Claude Code beim Abgleich mit dem Log:** Die Beschreibung aus PR #74 legt keinen Zeilenabstand fest
+  (1.35 ergibt zwei Seiten); für das Placebo stand keine Begründung im Log; im Log von #23 kam die Mindestzahl des
+  zweiten Laufs aus #32, nicht aus #23; die Erwartungen je Person stimmten nicht überall mit «Mine» überein; die
+  Zahlen im ersten Absatz von schwagia hatten keine Quelle (daraus der Eintrag «Beiträge je Person»).
+- **Prüfung:** `uv run bericht` meldet One-Pager 1 Seite, gesamt 5 Seiten; `uv run pytest`, `ruff check` und
+  `ruff format --check` grün. Nicht geprüft: das Skript unter Windows. Jede Zahl in Teil 2 und jede Zeile in Teil 3
+  prüft Hn1016 im Review gegen die Quelle (Issue #81).
+- **Übernommen/verworfen:** Verworfen (schwagia): #77 (a) als die eine Prüfung in Teil 2 (Vorschlag des Agenten);
+  übernommen: Zeilenabstand 1.3, Teile 2 bis 5 fortlaufend, Datenbedarf als Vorschlag im Log.

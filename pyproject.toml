@@ -22,12 +22,15 @@ dependencies = [
 
 [project.scripts]
 build = "sbb_delays.build:main"
+bericht = "sbb_delays.bericht:main"
 
 [build-system]
 requires = ["uv_build>=0.10.10,<0.11.0"]
 build-backend = "uv_build"
 [dependency-groups]
 dev = [
+    "markdown>=3.11",
+    "pypdf>=7.4.0",
     "pytest>=9.1.1",
     "ruff>=0.16.9",
 ]
